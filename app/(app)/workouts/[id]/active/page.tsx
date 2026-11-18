@@ -13,6 +13,7 @@ import YouTubeLoopEmbed from '@/components/YouTubeLoopEmbed'
 // détail — là où l'on retombe juste après avoir terminé une séance.
 import { enqueuePendingSession, dequeuePendingSession } from '@/components/ResumeSessionBanner'
 import { cutWorkoutFrom, keepBlocks, resolveVersion, type SessionCut } from '@/lib/cuts'
+import { buildSteps, previousStep } from '@/lib/session-steps'
 
 // `equipment` est deja renvoye par GET /api/workouts/[id] (include movement:
 // true) ; il n'etait simplement pas declare ici. « Poids corps » vaut pour 137
@@ -566,6 +567,7 @@ export default function ActivePage() {
         const allComplete = blocMovs.every(m => (updatedDone[m.id] ?? 0) >= (m.sets ?? 3))
         if (roundDone && !allComplete) startRest(wm.id, restDur)
         else setRest(null)
+        setCursorWmId(null)
       } else {
         setDone(d => ({ ...d, [wm.id]: next }))
         if (next < target) startRest(wm.id, restDur)
@@ -643,6 +645,16 @@ export default function ActivePage() {
     ? displayBlocks.flatMap(b => (b ? workout.movements.filter(wm => wm.blockId === b.id) : (hasBlocks ? orphanMovements : workout.movements)))
     : []
 
+  // L'ordre réel des SÉRIES (lib/session-steps.ts) : tour par tour dans un bloc
+  // enchaîné, série par série ailleurs. C'est lui que « Précédent » remonte.
+  const steps = workout
+    ? buildSteps(displayBlocks.map(b => ({
+        circuit: !!(b && supersetBlocs.has(b.id)),
+        movements: b ? workout.movements.filter(wm => wm.blockId === b.id) : (hasBlocks ? orphanMovements : workout.movements),
+      })))
+    : []
+  const prevTarget = previousStep(steps, done, currentWm?.id ?? null)
+
   const handleSet = (wm: WM) => {
     ensureAudio()
     if (wm.duration != null) {
@@ -678,6 +690,11 @@ export default function ActivePage() {
       const allComplete = blocMovs.every(m => (updatedDone[m.id] ?? 0) >= (m.sets ?? 3))
       if (roundDone && !allComplete) startRest(wm.id, restDur)
       else setRest(null)
+      // En circuit, la station suivante est celle du tour : on rend la main à
+      // la déduction. Un curseur posé par « Précédent » ou le rail restait collé
+      // à la station revalidée, et le tour suivant repartait d'elle au lieu de
+      // la première.
+      setCursorWmId(null)
     } else {
       const next = current + 1
       setDone(d => ({ ...d, [wm.id]: next }))
@@ -750,42 +767,38 @@ export default function ActivePage() {
     setCursorWmId(next ? next.id : null)
   }
 
-  // « Precedent » recule sans confirmation et remet a zero le mouvement quitte :
-  // revenir en arriere pour refaire est le seul motif de reculer, et laisser ses
-  // series cochees obligerait a decocher n fois avant de pouvoir reprendre.
-  // « Précédent » remet à ZÉRO le mouvement qu'on quitte — c'est voulu : on y
-  // revient pour le refaire. Mais ça jette toutes ses séries validées sans
-  // jamais le dire, et dans une descente c'est le palier entier qui part. On
-  // demande donc, et uniquement quand il y a quelque chose à perdre : revenir
-  // sur un mouvement pas encore entamé reste un simple déplacement.
-  const goPrev = async () => {
+  // « Précédent » recule d'UNE SÉRIE dans l'ordre réel de la séance — tour par
+  // tour dans un superset, série par série ailleurs (lib/session-steps.ts).
+  //
+  // Il remontait la liste des mouvements et remettait à zéro celui qu'on
+  // quittait : dans un superset il visait le mouvement d'avant dans l'ordre du
+  // bloc au lieu de la station d'avant dans le tour, et la porte d'ordre le
+  // refusait aussitôt. Le bouton semblait ne rien faire, ou effaçait des
+  // séries. Désormais la série d'avant est décochée et le curseur s'y pose :
+  // ses charge et répétitions restent saisies, on corrige et on revalide. Une
+  // seule série en jeu, rien de perdu : pas de confirmation.
+  const goPrev = () => {
     ensureAudio()
-    const i = flatMovs.findIndex(m => m.id === currentWm?.id)
-    const prev = i > 0 ? flatMovs[i - 1] : null
-    if (!prev) return
-
-    const faites = currentWm ? (done[currentWm.id] ?? 0) : 0
-    if (faites > 0) {
-      const ok = await confirm(
-        `${faites} série${faites > 1 ? 's' : ''} validée${faites > 1 ? 's' : ''} sur « ${currentWm!.movement.name} » ${faites > 1 ? 'seront effacées' : 'sera effacée'}.`,
-        { title: 'Revenir au mouvement précédent ?', confirmLabel: 'Revenir', danger: true },
-      )
-      if (!ok) return
-    }
-
-    setSetup(null); setExerciseTimer(null); setRest(null)
-    if (currentWm) setDone(d => ({ ...d, [currentWm.id]: 0 }))
-    setCursorWmId(prev.id)
+    if (!prevTarget) return
+    setSetup(null); setExerciseTimer(null); setRest(null); setCircuitReview(null)
+    if (prevTarget.undo) setDone(d => ({ ...d, [prevTarget.wmId]: Math.max(0, (d[prevTarget.wmId] ?? 0) - 1) }))
+    setCursorWmId(prevTarget.wmId)
   }
 
   // En circuit, la charge est posee a la preparation et ne se retape pas entre
   // deux stations : on la reporte sur le tour suivant au moment de valider.
   // L'ecran de fin de circuit sert a corriger — on ajoute un disque au deuxieme
   // tour et le circuit n'a aucun moment pour l'entendre.
+  //
+  // La CHARGE seulement : recopier toute la ligne écrasait les répétitions
+  // qu'on venait de taper pour ce tour par celles du tour d'avant.
   const validate = (wm: WM) => {
     const inCircuit = !!(wm.blockId && supersetBlocs.has(wm.blockId))
     const i = done[wm.id] ?? 0
-    if (inCircuit && i > 0 && !perfLog[wm.id]?.[i]?.weight) copyPrevSet(wm.id, i)
+    if (inCircuit && i > 0 && !perfLog[wm.id]?.[i]?.weight?.trim()) {
+      const carried = perfLog[wm.id]?.[i - 1]?.weight
+      if (carried?.trim()) setLog(wm.id, i, 'weight', carried)
+    }
     handleSet(wm)
   }
 
@@ -1315,18 +1328,20 @@ export default function ActivePage() {
                       return (
                         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', marginTop: i === 0 ? 0 : 'var(--sp-2)' }}>
                           <span className="tnum" style={{ width: 20, flexShrink: 0, textAlign: 'center', fontSize: 'var(--fs-micro)', fontWeight: 800, color: isPending ? 'var(--text-dim)' : 'var(--green)' }}>{i + 1}</span>
-                          {/* En circuit, la charge est en lecture seule : on
-                              n'a pas les mains libres entre deux stations, et
-                              l'ecran de fin de circuit sert a corriger. */}
-                          {isCircuit ? (
-                            <span className="tnum" style={{ ...fieldStyle, width: 74, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--text-muted)' }}>
-                              {row?.weight?.trim() ? row.weight : (bw ? '—' : '·')}
-                            </span>
-                          ) : (
+                          {/* En circuit aussi, la charge se saisit : elle était en
+                              lecture seule (« · ») tant qu'on ne l'avait pas
+                              réglée avant le départ, et rien ne permettait de
+                              baisser la charge en cours de route — ce qu'un
+                              dropset fait à chaque palier. Le tour précédent
+                              sert d'indice, et il est repris à la validation
+                              si on ne tape rien. */}
+                          {(() => {
+                            const carried = isCircuit && i > 0 ? rows[i - 1]?.weight?.trim() : ''
+                            return (
                             <input type="text" inputMode="decimal" enterKeyHint="next"
                               aria-label={`Charge série ${i + 1} — ${currentWm.movement.name}`}
-                              placeholder={lp?.last?.weight != null ? String(lp.last.weight) : (bw ? '+ lest' : 'kg')}
-                              value={row?.weight ?? ''}
+                              placeholder={carried || (lp?.last?.weight != null ? String(lp.last.weight) : (bw ? '+ lest' : 'kg'))}
+                              value={row?.weight?.trim() ? row.weight : ''}
                               onChange={e => setLog(currentWm.id, i, 'weight', e.target.value)}
                               style={{ ...fieldStyle, width: 74,
                                 // L'or sur la seule serie qui bat le record, pas
@@ -1334,7 +1349,8 @@ export default function ActivePage() {
                                 ...(isPR && num(row?.weight) != null && num(row?.weight) === topTyped
                                   ? { color: 'var(--gold)', borderColor: 'var(--gold-border)' }
                                   : null) }} />
-                          )}
+                            )
+                          })()}
                           {currentWm.duration != null ? (
                             <span style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', fontWeight: 700, whiteSpace: 'nowrap' }}>kg&nbsp;·&nbsp;{currentWm.duration}s</span>
                           ) : (
@@ -1397,7 +1413,7 @@ export default function ActivePage() {
           {infoLine}
         </div>
         <div style={{ display: 'flex', alignItems: 'stretch', gap: 'var(--sp-2)' }}>
-          <button onClick={goPrev} disabled={curIndex <= 0} style={{ ...sideBtn, opacity: curIndex <= 0 ? 0.35 : 1, cursor: curIndex <= 0 ? 'default' : 'pointer' }}>
+          <button onClick={goPrev} disabled={!prevTarget} style={{ ...sideBtn, opacity: !prevTarget ? 0.35 : 1, cursor: !prevTarget ? 'default' : 'pointer' }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             <span>Précédent</span>
           </button>
