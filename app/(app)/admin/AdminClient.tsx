@@ -304,7 +304,7 @@ export default function AdminClient({
               borderBottom: activeTab === key ? '2px solid var(--accent)' : '2px solid transparent',
               color: activeTab === key ? 'var(--accent)' : 'var(--text-muted)',
               fontWeight: activeTab === key ? 700 : 500,
-              fontSize: 14, cursor: 'pointer', transition: 'color 0.15s', marginBottom: -1,
+              fontSize: 'var(--fs-body)', cursor: 'pointer', transition: 'color 0.15s', marginBottom: -1,
             }}>
             {icon}{label}
           </button>
@@ -326,7 +326,7 @@ export default function AdminClient({
                 onClick={() => setShowImportModal(true)}
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8,
-                  padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                  padding: '4px 10px', borderRadius: 20, fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer',
                   background: importResult.errorCount > 0 ? 'rgba(185,28,28,0.1)' : 'rgba(134,160,107,0.12)',
                   border: `1px solid ${importResult.errorCount > 0 ? 'rgba(185,28,28,0.3)' : 'rgba(134,160,107,0.3)'}`,
                   color: importResult.errorCount > 0 ? 'var(--red)' : 'var(--cypress-light, #86A06B)',
@@ -341,15 +341,15 @@ export default function AdminClient({
           <div style={{ display: 'flex', gap: 10 }}>
             <input ref={importRef} type="file" accept=".xlsx,.xls" onChange={handleImport} style={{ display: 'none' }} />
             <a href="/api/movements/export" download
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border-cartouche)', borderRadius: 9, fontWeight: 700, fontSize: 14, cursor: 'pointer', textDecoration: 'none' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border-cartouche)', borderRadius: 9, fontWeight: 700, fontSize: 'var(--fs-body)', cursor: 'pointer', textDecoration: 'none' }}>
               <Download size={15} /> Exporter XLS
             </a>
             <button onClick={() => importRef.current?.click()} disabled={importing}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border-cartouche)', borderRadius: 9, fontWeight: 700, fontSize: 14, cursor: importing ? 'wait' : 'pointer', opacity: importing ? 0.6 : 1 }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border-cartouche)', borderRadius: 9, fontWeight: 700, fontSize: 'var(--fs-body)', cursor: importing ? 'wait' : 'pointer', opacity: importing ? 0.6 : 1 }}>
               <Upload size={15} /> {importing ? 'Import...' : 'Importer XLS'}
             </button>
             <button onClick={() => setShowNew(true)}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 9, fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 9, fontWeight: 800, fontSize: 'var(--fs-body)', cursor: 'pointer' }}>
               <Plus size={16} /> Nouveau mouvement
             </button>
           </div>
@@ -359,7 +359,7 @@ export default function AdminClient({
         <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
           {bioStats.map(({ bt, count }) => (
             <button key={bt} onClick={() => setBioFilter(bioFilter === bt ? '' : bt)}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 20, border: `1px solid ${bioFilter === bt ? BIO_TYPE_COLORS[bt] : 'var(--border)'}`, background: bioFilter === bt ? `${BIO_TYPE_COLORS[bt]}18` : 'var(--bg-card)', color: bioFilter === bt ? BIO_TYPE_COLORS[bt] : 'var(--text-muted)', fontSize: 12, cursor: 'pointer' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 20, border: `1px solid ${bioFilter === bt ? BIO_TYPE_COLORS[bt] : 'var(--border)'}`, background: bioFilter === bt ? `${BIO_TYPE_COLORS[bt]}18` : 'var(--bg-card)', color: bioFilter === bt ? BIO_TYPE_COLORS[bt] : 'var(--text-muted)', fontSize: 'var(--fs-sm)', cursor: 'pointer' }}>
               {BIO_TYPE_ICONS[bt]} {bt}
               <span style={{ fontWeight: 700, color: BIO_TYPE_COLORS[bt] }}>{count}</span>
             </button>
@@ -396,7 +396,7 @@ export default function AdminClient({
           </button>
           {(search || bioFilter || complexityFilter || equipmentFilter || noVideoFilter || enLigneFilter) && (
             <button onClick={() => { setSearch(''); setBioFilter(''); setComplexityFilter(''); setEquipmentFilter(''); setNoVideoFilter(false); setEnLigneFilter(false) }}
-              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 12px', background: 'none', border: '1px solid var(--border)', borderRadius: 9, color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 12px', background: 'none', border: '1px solid var(--border)', borderRadius: 9, color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', cursor: 'pointer' }}>
               <X size={12} /> Réinitialiser
             </button>
           )}
@@ -409,7 +409,7 @@ export default function AdminClient({
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gold)', marginRight: 4 }}>
               {selected.size} sélectionné{selected.size > 1 ? 's' : ''}
             </span>
-            <button onClick={clearSelection} style={{ fontSize: 12, color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
+            <button onClick={clearSelection} style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
               Désélectionner
             </button>
 
@@ -417,12 +417,12 @@ export default function AdminClient({
 
             {/* BioType */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5 }}>TYPE</span>
+              <span style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5 }}>TYPE</span>
               <select
                 value={stagedBioType}
                 onChange={e => setStagedBioType(e.target.value)}
                 disabled={bulkWorking}
-                style={{ padding: '4px 8px', background: 'var(--bg-elevated)', border: `1px solid ${stagedBioType ? 'var(--crimson)' : 'var(--border)'}`, borderRadius: 7, color: stagedBioType ? 'var(--text-primary)' : 'var(--text-muted)', fontSize: 12, outline: 'none', cursor: 'pointer' }}
+                style={{ padding: '4px 8px', background: 'var(--bg-elevated)', border: `1px solid ${stagedBioType ? 'var(--crimson)' : 'var(--border)'}`, borderRadius: 7, color: stagedBioType ? 'var(--text-primary)' : 'var(--text-muted)', fontSize: 'var(--fs-sm)', outline: 'none', cursor: 'pointer' }}
               >
                 <option value="">Changer…</option>
                 {BIO_TYPES.map(bt => <option key={bt} value={bt}>{BIO_TYPE_ICONS[bt]} {bt}</option>)}
@@ -431,12 +431,12 @@ export default function AdminClient({
 
             {/* Complexity */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5 }}>COMPLEXITÉ</span>
+              <span style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5 }}>COMPLEXITÉ</span>
               <select
                 value={stagedComplexity}
                 onChange={e => setStagedComplexity(e.target.value)}
                 disabled={bulkWorking}
-                style={{ padding: '4px 8px', background: 'var(--bg-elevated)', border: `1px solid ${stagedComplexity ? 'var(--crimson)' : 'var(--border)'}`, borderRadius: 7, color: stagedComplexity ? 'var(--text-primary)' : 'var(--text-muted)', fontSize: 12, outline: 'none', cursor: 'pointer' }}
+                style={{ padding: '4px 8px', background: 'var(--bg-elevated)', border: `1px solid ${stagedComplexity ? 'var(--crimson)' : 'var(--border)'}`, borderRadius: 7, color: stagedComplexity ? 'var(--text-primary)' : 'var(--text-muted)', fontSize: 'var(--fs-sm)', outline: 'none', cursor: 'pointer' }}
               >
                 <option value="">Changer…</option>
                 {COMPLEXITIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -445,12 +445,12 @@ export default function AdminClient({
 
             {/* Equipment */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5 }}>ÉQUIPEMENT</span>
+              <span style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5 }}>ÉQUIPEMENT</span>
               <select
                 value={stagedEquipment}
                 onChange={e => setStagedEquipment(e.target.value)}
                 disabled={bulkWorking}
-                style={{ padding: '4px 8px', background: 'var(--bg-elevated)', border: `1px solid ${stagedEquipment ? 'var(--crimson)' : 'var(--border)'}`, borderRadius: 7, color: stagedEquipment ? 'var(--text-primary)' : 'var(--text-muted)', fontSize: 12, outline: 'none', cursor: 'pointer' }}
+                style={{ padding: '4px 8px', background: 'var(--bg-elevated)', border: `1px solid ${stagedEquipment ? 'var(--crimson)' : 'var(--border)'}`, borderRadius: 7, color: stagedEquipment ? 'var(--text-primary)' : 'var(--text-muted)', fontSize: 'var(--fs-sm)', outline: 'none', cursor: 'pointer' }}
               >
                 <option value="">Changer…</option>
                 <option value="__clear__">— Effacer —</option>
@@ -462,7 +462,7 @@ export default function AdminClient({
             {(stagedBioType || stagedComplexity || stagedEquipment) && (
               <button
                 onClick={() => setPendingBulkUpdate({ bioType: stagedBioType || undefined, complexity: stagedComplexity || undefined, equipment: stagedEquipment === '__clear__' ? '' : (stagedEquipment || undefined) })}
-                style={{ padding: '5px 12px', background: 'var(--gold)', border: 'none', borderRadius: 7, color: 'var(--ink)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+                style={{ padding: '5px 12px', background: 'var(--gold)', border: 'none', borderRadius: 7, color: 'var(--ink)', fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: 'pointer' }}
               >
                 Appliquer
               </button>
@@ -473,12 +473,12 @@ export default function AdminClient({
             <button
               onClick={() => setShowBulkDeleteConfirm(true)}
               disabled={bulkWorking}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 7, color: 'var(--red)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 7, color: 'var(--red)', fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: 'pointer' }}
             >
               <Trash2 size={12} /> Supprimer
             </button>
 
-            {bulkWorking && <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>En cours…</span>}
+            {bulkWorking && <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>En cours…</span>}
           </div>
         )}
 
@@ -502,10 +502,10 @@ export default function AdminClient({
                   <SortTh label="NOM" field="name" sort={sort} onSort={toggleSort} />
                   <SortTh label="TYPE" field="bioType" sort={sort} onSort={toggleSort} />
                   <SortTh label="COMPLEXITÉ" field="complexity" sort={sort} onSort={toggleSort} />
-                  <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 11, fontWeight: 700, letterSpacing: 0.6, color: 'var(--text-muted)' }}>ÉQUIPEMENT</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 11, fontWeight: 700, letterSpacing: 0.6, color: 'var(--text-muted)' }}>DESCRIPTION</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 11, fontWeight: 700, letterSpacing: 0.6, color: 'var(--text-muted)' }}>VIDÉO</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'center', fontSize: 11, fontWeight: 700, letterSpacing: 0.6, color: 'var(--text-muted)' }}>USAGES</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.6, color: 'var(--text-muted)' }}>ÉQUIPEMENT</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.6, color: 'var(--text-muted)' }}>DESCRIPTION</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.6, color: 'var(--text-muted)' }}>VIDÉO</th>
+                  <th style={{ padding: '10px 12px', textAlign: 'center', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.6, color: 'var(--text-muted)' }}>USAGES</th>
                   <th style={{ padding: '10px 12px', width: 90 }} />
                 </tr>
               </thead>
@@ -526,7 +526,7 @@ export default function AdminClient({
                         />
                       </td>
                       {/* ID */}
-                      <td style={{ padding: '8px 12px', fontFamily: 'monospace', color: 'var(--text-dim)', fontSize: 12, whiteSpace: 'nowrap' }}>{m.id}</td>
+                      <td style={{ padding: '8px 12px', fontFamily: 'monospace', color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', whiteSpace: 'nowrap' }}>{m.id}</td>
 
                       {/* Name */}
                       <td style={{ padding: '8px 12px', minWidth: 200 }}>
@@ -539,7 +539,7 @@ export default function AdminClient({
                       <td style={{ padding: '8px 12px', whiteSpace: 'nowrap' }}>
                         {isEditing
                           ? <EditableCell value={editBuf.bioType ?? ''} options={BIO_TYPES} onChange={v => setEditBuf(b => ({ ...b, bioType: v }))} onKeyDown={e => handleEditKey(e, m.id)} />
-                          : <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)', fontSize: 12 }}>
+                          : <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>
                               {BIO_TYPE_ICONS[m.bioType]} {m.bioType}
                             </span>}
                       </td>
@@ -548,7 +548,7 @@ export default function AdminClient({
                       <td style={{ padding: '8px 12px', whiteSpace: 'nowrap' }}>
                         {isEditing
                           ? <EditableCell value={editBuf.complexity ?? ''} options={COMPLEXITIES} onChange={v => setEditBuf(b => ({ ...b, complexity: v }))} onKeyDown={e => handleEditKey(e, m.id)} />
-                          : <span style={{ padding: '2px 8px', borderRadius: 20, fontSize: 11, background: `${COMPLEXITY_COLORS[m.complexity] || '#fff'}18`, color: COMPLEXITY_COLORS[m.complexity] || 'var(--text-muted)' }}>
+                          : <span style={{ padding: '2px 8px', borderRadius: 20, fontSize: 'var(--fs-micro)', background: `${COMPLEXITY_COLORS[m.complexity] || '#fff'}18`, color: COMPLEXITY_COLORS[m.complexity] || 'var(--text-muted)' }}>
                               {m.complexity}
                             </span>}
                       </td>
@@ -558,15 +558,15 @@ export default function AdminClient({
                         {isEditing
                           ? <EditableCell value={editBuf.equipment ?? ''} options={['', ...EQUIPMENT_TYPES]} onChange={v => setEditBuf(b => ({ ...b, equipment: v }))} onKeyDown={e => handleEditKey(e, m.id)} />
                           : m.equipment
-                            ? <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{EQUIPMENT_ICONS[m.equipment] || '🔧'} {m.equipment}</span>
-                            : <span style={{ color: 'var(--text-dim)', fontSize: 12 }}>—</span>}
+                            ? <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>{EQUIPMENT_ICONS[m.equipment] || '🔧'} {m.equipment}</span>
+                            : <span style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-sm)' }}>—</span>}
                       </td>
 
                       {/* Description */}
                       <td style={{ padding: '8px 12px', maxWidth: 200 }}>
                         {isEditing
                           ? <EditableCell value={editBuf.description ?? ''} onChange={v => setEditBuf(b => ({ ...b, description: v }))} onKeyDown={e => handleEditKey(e, m.id)} />
-                          : <span style={{ color: 'var(--text-muted)', fontSize: 12, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{m.description || <span style={{ color: 'var(--text-dim)' }}>—</span>}</span>}
+                          : <span style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{m.description || <span style={{ color: 'var(--text-dim)' }}>—</span>}</span>}
                       </td>
 
                       {/* Video */}
@@ -575,19 +575,19 @@ export default function AdminClient({
                           ? <EditableCell value={editBuf.videoUrl ?? ''} onChange={v => setEditBuf(b => ({ ...b, videoUrl: v }))} onKeyDown={e => handleEditKey(e, m.id)} />
                           : m.videoUrl
                             ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                                <a href={m.videoUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', fontSize: 12 }}>▶ Voir</a>
+                                <a href={m.videoUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', fontSize: 'var(--fs-sm)' }}>▶ Voir</a>
                                 {/* Mousse pour « perso » : la charte la réserve à l'accompli,
                                     et une vidéo remplacée par la sienne est exactement ça. */}
                                 <button onClick={() => basculerVideoPerso(m)}
                                   title={m.videoPerso ? 'Ta vidéo — cliquer pour la marquer « en ligne »' : 'Vidéo trouvée en ligne — cliquer pour la marquer comme la tienne'}
-                                  style={{ padding: '2px 8px', borderRadius: 20, cursor: 'pointer', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
+                                  style={{ padding: '2px 8px', borderRadius: 20, cursor: 'pointer', fontSize: 'var(--fs-micro)', fontWeight: 700, whiteSpace: 'nowrap',
                                     border: `1px solid ${m.videoPerso ? 'var(--green)' : 'var(--border-plus)'}`,
                                     background: m.videoPerso ? 'rgba(90,140,90,0.12)' : 'transparent',
                                     color: m.videoPerso ? 'var(--green)' : 'var(--text-dim)' }}>
                                   {m.videoPerso ? '✓ Perso' : 'En ligne'}
                                 </button>
                               </span>
-                            : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 20, background: 'rgba(192,57,43,0.1)', border: '1px solid rgba(192,57,43,0.25)', color: 'var(--red)', fontSize: 11, fontWeight: 600 }}>Sans vidéo</span>}
+                            : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 20, background: 'rgba(192,57,43,0.1)', border: '1px solid rgba(192,57,43,0.25)', color: 'var(--red)', fontSize: 'var(--fs-micro)', fontWeight: 600 }}>Sans vidéo</span>}
                       </td>
 
                       {/* Usage */}
@@ -596,12 +596,12 @@ export default function AdminClient({
                           <button
                             onClick={() => openUsagePanel(m)}
                             title="Voir les séances"
-                            style={{ fontSize: 12, fontWeight: 700, color: usagePanel?.id === m.id ? 'var(--crimson-bright)' : 'var(--blue)', background: usagePanel?.id === m.id ? 'var(--crimson-ghost)' : 'rgba(96,165,250,0.08)', border: `1px solid ${usagePanel?.id === m.id ? 'var(--crimson-border)' : 'rgba(96,165,250,0.2)'}`, borderRadius: 6, padding: '2px 9px', cursor: 'pointer', transition: 'all 0.15s' }}
+                            style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: usagePanel?.id === m.id ? 'var(--crimson-bright)' : 'var(--blue)', background: usagePanel?.id === m.id ? 'var(--crimson-ghost)' : 'rgba(96,165,250,0.08)', border: `1px solid ${usagePanel?.id === m.id ? 'var(--crimson-border)' : 'rgba(96,165,250,0.2)'}`, borderRadius: 6, padding: '2px 9px', cursor: 'pointer', transition: 'all 0.15s' }}
                           >
                             {usage}
                           </button>
                         ) : (
-                          <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>—</span>
+                          <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)' }}>—</span>
                         )}
                       </td>
 
@@ -640,16 +640,16 @@ export default function AdminClient({
           </div>
 
           {filtered.length === 0 && (
-            <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>
+            <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--fs-body)' }}>
               Aucun mouvement trouvé
             </div>
           )}
 
           <div style={{ padding: '10px 16px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>
+            <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)' }}>
               {filtered.length} / {movements.length} mouvements
             </span>
-            <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>Double-clic ou ✏️ pour éditer · Entrée pour valider · Échap pour annuler</span>
+            <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>Double-clic ou ✏️ pour éditer · Entrée pour valider · Échap pour annuler</span>
           </div>
         </div>
 
@@ -694,7 +694,7 @@ export default function AdminClient({
                   </div>
                 )}
               </div>
-              <div style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 22 }}>Cette action modifiera tous les mouvements sélectionnés.</div>
+              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', marginBottom: 22 }}>Cette action modifiera tous les mouvements sélectionnés.</div>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
                 <button onClick={() => { setPendingBulkUpdate(null); setStagedBioType(''); setStagedComplexity('') }} style={{ padding: '8px 20px', background: 'none', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', fontSize: 13, cursor: 'pointer' }}>Annuler</button>
                 <button
@@ -722,7 +722,7 @@ export default function AdminClient({
               <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
               <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Supprimer {selected.size} mouvements ?</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 6 }}>Les mouvements utilisés dans des séances seront ignorés.</div>
-              <div style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 22 }}>Cette action est irréversible.</div>
+              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', marginBottom: 22 }}>Cette action est irréversible.</div>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
                 <button onClick={() => setShowBulkDeleteConfirm(false)} style={{ padding: '8px 20px', background: 'none', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', fontSize: 13, cursor: 'pointer' }}>Annuler</button>
                 <button onClick={handleBulkDelete} disabled={bulkWorking} style={{ padding: '8px 22px', background: 'var(--red)', border: 'none', borderRadius: 8, color: '#fff', fontSize: 13, fontWeight: 700, cursor: bulkWorking ? 'wait' : 'pointer', opacity: bulkWorking ? 0.7 : 1 }}>
@@ -761,8 +761,8 @@ export default function AdminClient({
             {/* Header */}
             <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 10 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 2 }}>Utilisé dans</div>
-                <div style={{ fontWeight: 700, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{usagePanel.name}</div>
+                <div style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 2 }}>Utilisé dans</div>
+                <div style={{ fontWeight: 700, fontSize: 'var(--fs-body)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{usagePanel.name}</div>
               </div>
               <button onClick={() => setUsagePanel(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4, flexShrink: 0 }}>
                 <X size={16} />
@@ -790,7 +790,7 @@ export default function AdminClient({
                         style={{ display: 'block', padding: '11px 16px', borderTop: i > 0 ? '1px solid var(--border)' : 'none', textDecoration: 'none', transition: 'background 0.12s' }}
                       >
                         <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-primary)', marginBottom: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.name}</div>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', gap: 8 }}>
+                        <div style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-muted)', display: 'flex', gap: 8 }}>
                           <span>{date}</span>
                           <span>·</span>
                           <span>{w._count.movements} mouv.</span>
@@ -806,7 +806,7 @@ export default function AdminClient({
 
             {/* Footer count */}
             {!usagePanelLoading && usagePanel.workouts.length > 0 && (
-              <div style={{ padding: '8px 16px', borderTop: '1px solid var(--border)', fontSize: 11, color: 'var(--text-dim)' }}>
+              <div style={{ padding: '8px 16px', borderTop: '1px solid var(--border)', fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>
                 {usagePanel.workouts.length} séance{usagePanel.workouts.length > 1 ? 's' : ''}
               </div>
             )}
