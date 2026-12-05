@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ordreDuCasier, rangsFinaux } from './workout-order'
+import { deplacerBlocDans, ordreDuCasier, rangsFinaux } from './workout-order'
 
 describe('ordreDuCasier', () => {
   it('trie par rang', () => {
@@ -35,5 +35,30 @@ describe('rangsFinaux', () => {
     // Avant : a1=0, b1=1, a2=2 (entrelacés). Après : bloc A d'un tenant.
     const r = rangsFinaux([ordreDuCasier([{ id: 'a1', rang: 0 }, { id: 'a2', rang: 2 }]), ordreDuCasier([{ id: 'b1', rang: 1 }])])
     expect([...r.entries()]).toEqual([['a1', 0], ['a2', 1], ['b1', 2]])
+  })
+})
+
+describe('deplacerBlocDans', () => {
+  // A et B dans PUSH, C et D dans PULL, E sans section.
+  const sections: Record<string, string> = { A: 'PUSH', B: 'PUSH', C: 'PULL', D: 'PULL', E: '' }
+  const sectionDe = (id: string) => sections[id]
+  const ids = ['A', 'B', 'C', 'D', 'E']
+
+  it('entre dans une section : prend celle du bloc au-dessus', () => {
+    // E lâché entre C et D (zone 3).
+    expect(deplacerBlocDans(ids, 'E', 3, sectionDe)).toEqual({ ids: ['A', 'B', 'C', 'E', 'D'], section: 'PULL' })
+  })
+  it('lâché tout en haut : prend celle du bloc en dessous', () => {
+    expect(deplacerBlocDans(ids, 'C', 0, sectionDe)).toEqual({ ids: ['C', 'A', 'B', 'D', 'E'], section: 'PUSH' })
+  })
+  it('sortie vers le bas après un bloc sans section : plus de section', () => {
+    expect(deplacerBlocDans(ids, 'A', 5, sectionDe)).toEqual({ ids: ['B', 'C', 'D', 'E', 'A'], section: '' })
+  })
+  it('reposé à sa place (zone juste avant ou juste après lui) : rien ne change', () => {
+    expect(deplacerBlocDans(ids, 'C', 2, sectionDe)).toBeNull()
+    expect(deplacerBlocDans(ids, 'C', 3, sectionDe)).toBeNull()
+  })
+  it('bloc inconnu : rien', () => {
+    expect(deplacerBlocDans(ids, 'Z', 1, sectionDe)).toBeNull()
   })
 })

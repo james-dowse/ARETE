@@ -5,7 +5,7 @@ import ResumeSessionBanner from '@/components/ResumeSessionBanner'
 import type { PickableMovement } from '@/components/LibraryPicker'
 import { BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, COMPLEXITIES, FAILURE_REPS, effectiveDifficulty } from '@/lib/types'
 import { estimateWorkoutMinutes, type DurationMovement } from '@/lib/duration'
-import { ordreDuCasier, rangsFinaux as calculerRangsFinaux } from '@/lib/workout-order'
+import { deplacerBlocDans, ordreDuCasier, rangsFinaux as calculerRangsFinaux } from '@/lib/workout-order'
 import { combine, cutWorkoutFrom, isCombinable, parseSessionCut, proposeVersions, sessionCutJson, whyNoVersions } from '@/lib/cuts'
 import { useToast } from '@/components/Toast'
 import CreatorBadge, { creatorName } from '@/components/CreatorBadge'
@@ -217,22 +217,18 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
   }
 
   const deplacerBloc = (blocId: string, pos: number) => {
-    const ids = initial.blocks
+    const ordre = initial.blocks
       .filter(b => !removedBlockIds.has(b.id))
       .slice()
       .sort((a, b) => (blockOrder[a.id] ?? a.order) - (blockOrder[b.id] ?? b.order))
       .map(b => b.id)
-    const depuis = ids.indexOf(blocId)
-    if (depuis === -1) return
-    ids.splice(depuis, 1)
-    // La position visée est comptée AVANT le retrait : si on descend un bloc,
-    // tout ce qui le suivait a reculé d’un cran.
-    const vers = Math.max(0, Math.min(pos > depuis ? pos - 1 : pos, ids.length))
-    // Reposé à sa place : rien ne doit changer. Sans ce garde, la règle de
-    // section ci-dessous sortait de sa section le premier bloc d'un groupe
-    // qu'on avait simplement saisi puis relâché sans le bouger.
-    if (vers === depuis) return
-    ids.splice(vers, 0, blocId)
+    // Nouvel ordre et section du bloc : règles et cas limites dans
+    // lib/workout-order.ts (deplacerBlocDans) et son test. null = reposé à sa
+    // place, rien ne doit changer.
+    const parId = new Map(initial.blocks.map(b => [b.id, b]))
+    const res = deplacerBlocDans(ordre, blocId, pos, id => sectionDe(parId.get(id)!))
+    if (!res) return
+    const ids = res.ids
     const rangs: Record<string, number> = {}
     ids.forEach((id, i) => { rangs[id] = i })
     setBlockOrder(prev => ({ ...prev, ...rangs }))
@@ -243,10 +239,8 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
     // La règle : il rejoint le groupe du bloc AU-DESSUS de lui — c'est le groupe
     // qu'il prolonge. Lâché tout en haut, il rejoint celui du bloc en dessous.
     // Entre deux blocs d'une même section, les deux règles donnent la même.
-    const parId = new Map(initial.blocks.map(b => [b.id, b]))
-    const voisin = vers > 0 ? ids[vers - 1] : ids[vers + 1]
-    const sectionCible = voisin ? sectionDe(parId.get(voisin)!) : ''
-    setBlockSection(prev => ({ ...prev, [blocId]: sectionCible }))
+    setBlockSection(prev => ({ ...prev, [blocId]: res.section }))
+
 
     // Les mouvements suivent leur bloc : leur rang global doit être recalculé,
     // sinon l’ordre affiché et l’ordre enregistré divergent.

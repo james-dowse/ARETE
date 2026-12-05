@@ -22,3 +22,27 @@ export function rangsFinaux(casiers: string[][]): Map<string, number> {
   for (const ids of casiers) for (const id of ids) rangs.set(id, n++)
   return rangs
 }
+
+// Déplacer un bloc à la position `pos` (comptée AVANT le retrait, comme la
+// zone de dépôt visée à l'écran). Renvoie le nouvel ordre et la section que
+// prend le bloc, ou null s'il est reposé à sa place : rien ne doit changer,
+// sinon le premier bloc d'une section saisi puis relâché en sortait.
+//
+// La section : celle du bloc AU-DESSUS de sa nouvelle place, le groupe qu'il
+// prolonge ; lâché tout en haut, celle du bloc en dessous. Entre deux blocs
+// d'une même section, les deux règles donnent la même.
+export function deplacerBlocDans(
+  ids: string[],
+  blocId: string,
+  pos: number,
+  sectionDe: (id: string) => string,
+): { ids: string[]; section: string } | null {
+  const depuis = ids.indexOf(blocId)
+  if (depuis === -1) return null
+  const reste = ids.filter(id => id !== blocId)
+  const vers = Math.max(0, Math.min(pos > depuis ? pos - 1 : pos, reste.length))
+  if (vers === depuis) return null
+  reste.splice(vers, 0, blocId)
+  const voisin = vers > 0 ? reste[vers - 1] : reste[vers + 1]
+  return { ids: reste, section: voisin ? sectionDe(voisin) : '' }
+}
