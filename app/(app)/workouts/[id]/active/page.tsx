@@ -371,6 +371,23 @@ export default function ActivePage() {
           toast('Cette version n’existe plus : séance complète.', 'info')
         }
       }
+      // L'ordre de la séance, c'est l'ordre des BLOCS, puis le rang dans le bloc.
+      // Ne pas se fier au rang brut : l'éditeur a longtemps écrit des rangs en
+      // double et des blocs entrelacés (un exercice ajouté au bloc 1 classé après
+      // le bloc 3). Les rangs sont corrigés à l'écriture désormais, mais les
+      // séances déjà abîmées le restent jusqu'à leur prochaine sauvegarde. On
+      // remet donc l'ordre ici, une fois, pour que tous les calculs — mouvement
+      // courant, tour du circuit, dernier palier — voient la même séance.
+      // L'identifiant départage les doublons : sans lui, « le dernier palier »
+      // d'un dropset changeait d'un chargement à l'autre.
+      const rangBloc = new Map((w.blocks as Block[]).map(b => [b.id, b.order]))
+      w = {
+        ...w,
+        movements: [...w.movements].sort((a: WM, b: WM) =>
+          (rangBloc.get(a.blockId ?? '') ?? Infinity) - (rangBloc.get(b.blockId ?? '') ?? Infinity)
+          || a.order - b.order
+          || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+      }
       setWorkout(w)
 
       // Régimes enchaînés persistés sur le workout (colonnes DB) → pré-activés.

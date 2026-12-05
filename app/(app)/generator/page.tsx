@@ -1575,6 +1575,10 @@ export default function GeneratorPage() {
       {(substitutingIndex !== null || addingToBlockIndex !== null) && (
         <LibraryPicker
           currentName={substitutingIndex !== null && generated ? (generated[substitutingIndex]?.name ?? '') : ''}
+          // Toute la séance générée : un exercice déjà tiré dans un autre bloc
+          // serait un doublon tout autant.
+          excludeIds={(generated ?? []).map(g => g.id)}
+          currentId={substitutingIndex !== null && generated ? generated[substitutingIndex]?.id : undefined}
           onPick={handleLibraryPick}
           onClose={() => { setSubstitutingIndex(null); setAddingToBlockIndex(null) }}
         />

@@ -16,6 +16,10 @@ export interface PickableMovement {
 interface Props {
   currentName: string
   currentId?: string   // si fourni, le mouvement est marqué « Actuel » et non sélectionnable
+  // Mouvements déjà présents dans la séance : masqués de la liste. Proposer un
+  // exercice qu'on a déjà mis ailleurs dans la séance fabriquait des doublons
+  // à chaque ajout. Le mouvement « Actuel » (remplacement) reste affiché.
+  excludeIds?: string[]
   onPick: (m: PickableMovement) => void
   onClose: () => void
 }
@@ -36,7 +40,8 @@ function Chip({ active, color, onClick, children }: {
   )
 }
 
-export default function LibraryPicker({ currentName, currentId, onPick, onClose }: Props) {
+export default function LibraryPicker({ currentName, currentId, excludeIds, onPick, onClose }: Props) {
+  const exclus = new Set((excludeIds ?? []).filter(id => id !== currentId))
   const [search, setSearch] = useState('')
   // Multi-sélection : un ensemble vide = pas de restriction sur ce critère
   const [bioFilter, setBioFilter] = useState<Set<string>>(new Set())
@@ -249,7 +254,12 @@ export default function LibraryPicker({ currentName, currentId, onPick, onClose 
               </div>
             </div>
           )}
-          {!loading && results.map(m => {
+          {!loading && exclus.size > 0 && results.some(m => exclus.has(m.id)) && (
+            <div style={{ fontSize: 11, color: 'var(--text-dim)', padding: '2px 10px 6px' }}>
+              {results.filter(m => exclus.has(m.id)).length} déjà dans la séance, masqué{results.filter(m => exclus.has(m.id)).length > 1 ? 's' : ''}
+            </div>
+          )}
+          {!loading && results.filter(m => !exclus.has(m.id)).map(m => {
             const isCurrent = currentId != null && m.id === currentId
             return (
             <button key={m.id} onClick={() => { if (!isCurrent) onPick(m) }}

@@ -11,7 +11,7 @@ export async function POST(
   const authz = await requireWorkoutOwner(id)
   if (!authz.ok) return authz.response
   const body = await req.json()
-  const { movementId, blockId, sets, reps, duration, rest } = body
+  const { movementId, blockId, sets, reps, duration, rest, order } = body
   if (!movementId) return NextResponse.json({ error: 'movementId requis' }, { status: 400 })
 
   if (blockId) {
@@ -19,7 +19,14 @@ export async function POST(
     if (!block || block.workoutId !== id) return NextResponse.json({ error: 'Bloc introuvable' }, { status: 404 })
   }
 
-  const last = await prisma.workoutMovement.findFirst({
+  // Le rang, s'il est fourni, fait foi. L'éditeur envoie ses ajouts EN PARALLÈLE
+  // avec le rang final de chacun : « dernier + 1 » calculé ici, chaque requête
+  // lisait le même dernier avant qu'aucune n'ait écrit — d'où des rangs en
+  // double — et le prenait à la fin de toute la séance, si bien qu'un exercice
+  // ajouté au bloc 1 passait après le bloc 3 et que la séance active sautait
+  // d'un bloc à l'autre en pleine descente. « Dernier + 1 » ne reste qu'un repli
+  // pour un ajout isolé.
+  const last = Number.isInteger(order) ? null : await prisma.workoutMovement.findFirst({
     where: { workoutId: id },
     orderBy: { order: 'desc' },
     select: { order: true },
@@ -30,7 +37,7 @@ export async function POST(
       workoutId: id,
       movementId,
       blockId: blockId ?? null,
-      order: (last?.order ?? -1) + 1,
+      order: Number.isInteger(order) ? order : (last?.order ?? -1) + 1,
       sets: sets ?? 2,
       reps: reps ?? '10',
       duration: duration ?? null,

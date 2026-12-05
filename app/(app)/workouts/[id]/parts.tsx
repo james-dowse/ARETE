@@ -425,6 +425,7 @@ export function MovementRowEdit({ es, original, index, displayNumber, allMovemen
         <LibraryPicker
           currentName={m.name}
           currentId={m.id}
+          excludeIds={allMovementIds}
           onPick={newM => { setShowPicker(false); onUpdate(index, { movementId: newM.id, movement: newM }) }}
           onClose={() => setShowPicker(false)}
         />

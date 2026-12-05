@@ -153,6 +153,9 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         .slice()
         .sort((a, b) => (blockOrder[a.id] ?? a.order) - (blockOrder[b.id] ?? b.order))
         .map(b => b.id),
+      // Les blocs créés dans cette édition, affichés après les autres : sans
+      // eux, glisser un mouvement vers un bloc pas encore enregistré était refusé.
+      ...pendingBlocks.map(pb => pb.tempId),
       // En dernier, comme à l'affichage : les orphelins se lisent après les blocs.
       HORS_BLOC,
     ]
@@ -235,48 +238,6 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
     let n = 0
     for (const bid of ids) for (const mid of getBlockOrderedIds(bid)) rangsMvt[mid] = n++
     setMovementOrder(prev => ({ ...prev, ...rangsMvt }))
-  }
-
-  // Séance sans aucun bloc : les mouvements forment une liste plate, qui
-  // souffrait exactement du même défaut.
-  const deplacerDansListePlate = (wmId: string, pos: number) => {
-    const ids = editStates
-      .map((_, i) => originals[i])
-      .filter(o => o && !removedWmIds.has(o.id))
-      .sort((a, b) => (movementOrder[a.id] ?? a.order) - (movementOrder[b.id] ?? b.order))
-      .map(o => o.id)
-    const depuis = ids.indexOf(wmId)
-    if (depuis === -1) return
-    ids.splice(depuis, 1)
-    const vers = Math.max(0, Math.min(pos > depuis ? pos - 1 : pos, ids.length))
-    ids.splice(vers, 0, wmId)
-    const rangs: Record<string, number> = {}
-    ids.forEach((id, i) => { rangs[id] = i })
-    setMovementOrder(prev => ({ ...prev, ...rangs }))
-  }
-
-  const zonePlate = (pos: number) => {
-    if (!draggedWmId) return null
-    const vise = cibleDepot?.blockId === '__plat__' && cibleDepot?.pos === pos
-    return (
-      <div
-        onDragOver={e => { e.preventDefault(); if (!vise) setCibleDepot({ blockId: '__plat__', pos }) }}
-        onDragLeave={() => { if (vise) setCibleDepot(null) }}
-        onDrop={e => {
-          e.preventDefault()
-          if (draggedWmId) deplacerDansListePlate(draggedWmId, pos)
-          setDraggedWmId(null); setCibleDepot(null)
-        }}
-        style={{ height: 2, margin: '-6px 0', padding: '6px 0', boxSizing: 'content-box' }}
-      >
-        <div style={{
-          height: 2, borderRadius: 2,
-          background: vise ? 'var(--accent)' : 'transparent',
-          boxShadow: vise ? '0 0 0 3px rgba(180,85,45,0.18)' : 'none',
-          transition: 'background 90ms',
-        }} />
-      </div>
-    )
   }
 
   // Zone de dépôt entre deux blocs.
@@ -406,14 +367,20 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
     return existe ? b : HORS_BLOC
   }
 
+  // Existants ET ajouts de cette édition, triés ENSEMBLE. Avant, les ajouts
+  // étaient collés en fin de bloc dans leur ordre d'ajout, quel que soit le rang
+  // que le glisser leur avait donné : impossible de mettre les paliers d'un
+  // dropset dans l'ordre sans sauvegarder d'abord. Un ajout jamais déplacé
+  // n'a pas de rang : il reste en fin de bloc, dans l'ordre où on l'a ajouté.
   const getBlockOrderedIds = (blockId: string): string[] => {
-    const existingIds = originals
-      .map((o, i) => ({ o, i }))
-      .filter(({ o }) => casier(o) === blockId && !removedWmIds.has(o.id))
-      .sort((a, b) => (movementOrder[a.o.id] ?? a.o.order) - (movementOrder[b.o.id] ?? b.o.order))
-      .map(({ o }) => o.id)
-    const pendingIds = pendingAdds.filter(p => (p.blockId ?? HORS_BLOC) === blockId).map(p => p.tempId)
-    return [...existingIds, ...pendingIds]
+    const existants = originals
+      .filter(o => casier(o) === blockId && !removedWmIds.has(o.id))
+      .map(o => ({ id: o.id, rang: movementOrder[o.id] ?? o.order }))
+    const ajouts = pendingAdds
+      .map((p, i) => ({ p, i }))
+      .filter(({ p }) => (p.blockId ?? HORS_BLOC) === blockId)
+      .map(({ p, i }) => ({ id: p.tempId, rang: movementOrder[p.tempId] ?? 1e9 + i }))
+    return [...existants, ...ajouts].sort((a, b) => a.rang - b.rang).map(x => x.id)
   }
 
   const getRowSets = (rowId: string): number => {
@@ -737,13 +704,31 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
       pendingBlocks.forEach((pb, i) => { blockIdMap[pb.tempId] = created[i].id })
     }
 
+    // Le rang FINAL de chaque mouvement, existant ou ajouté, dans l'ordre où
+    // l'écran les montre : blocs dans leur ordre, blocs créés dans cette édition
+    // à la suite, puis le hors-bloc ; dans chaque bloc, l'ordre affiché.
+    // On l'envoie explicitement à chaque écriture. Avant, les ajouts partaient en
+    // parallèle et le serveur leur donnait « dernier rang + 1 » : même dernier lu
+    // par toutes les requêtes (rangs en double), et pris en fin de séance quel
+    // que soit le bloc (blocs entrelacés). La séance active, qui suit les rangs,
+    // sautait alors d'un bloc à l'autre — fatal en plein dropset.
+    // Effet de bord voulu : sauvegarder une séance aux rangs abîmés les répare.
+    const rangsFinaux = new Map<string, number>()
+    {
+      let n = 0
+      for (const bid of [...blocsOrdonnes().map(b => b.id), ...pendingBlocks.map(pb => pb.tempId), HORS_BLOC]) {
+        for (const id of getBlockOrderedIds(bid)) rangsFinaux.set(id, n++)
+      }
+    }
+    const rangDe = (id: string, repli: number) => rangsFinaux.get(id) ?? repli
+
     const changedMovements = editStates.filter((es, i) => {
       const orig = originals[i]
       const effSets = forcedSets.get(orig.id) ?? es.sets
       const effRest = forcedRest.has(orig.id) ? forcedRest.get(orig.id)! : es.rest
       return es.movementId !== orig.movementId || effSets !== (orig.sets ?? 2) || es.reps !== (orig.reps ?? '10')
         || es.duration !== (orig.duration ?? null) || effRest !== (orig.rest ?? null)
-        || (movementOrder[orig.id] ?? orig.order) !== orig.order
+        || rangDe(orig.id, orig.order) !== orig.order
         || blocDe(orig) !== (orig.blockId ?? null)
     })
     const blockOrderChanged = (b: WorkoutBlock) => (blockOrder[b.id] ?? b.order) !== b.order
@@ -762,7 +747,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         if (es.reps !== (orig.reps ?? '10')) body.reps = es.reps
         if (es.duration !== (orig.duration ?? null)) body.duration = es.duration
         if (effRest !== (orig.rest ?? null)) body.rest = effRest
-        if ((movementOrder[orig.id] ?? orig.order) !== orig.order) body.order = movementOrder[orig.id]
+        if (rangDe(orig.id, orig.order) !== orig.order) body.order = rangDe(orig.id, orig.order)
         // Le PATCH accepte blockId depuis le 11/10 ; le client ne s’en servait
         // pas, d’où l’impossibilité de déplacer un mouvement entre deux blocs.
         // `blocDe` et non `movementBlock[...] ?? …` : la valeur null veut dire
@@ -810,7 +795,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         const rest = forcedRest.has(p.tempId) ? forcedRest.get(p.tempId)! : p.es.rest
         return fetch(`/api/workouts/${initial.id}/movements`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ movementId: p.es.movementId, blockId, sets, reps: p.es.reps, duration: p.es.duration, rest }),
+          body: JSON.stringify({ movementId: p.es.movementId, blockId, sets, reps: p.es.reps, duration: p.es.duration, rest, order: rangsFinaux.get(p.tempId) }),
         }).catch(() => null)
       }),
     ])
@@ -1488,7 +1473,33 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       {editMode
                         ? <>
-                            {blockES.map(({ es, orig, absIdx }, pos) => (
+                            {(() => {
+                              // Existants et ajouts dans une même suite, dans l'ordre réel du
+                              // bloc, avec une zone de dépôt entre chaque ligne.
+                              const ordre = getBlockOrderedIds(block.id)
+                              return <>
+                              {ordre.map((rowId, pos) => {
+                                const ex = blockES.find(x => x.orig.id === rowId)
+                                const p = ex ? null : pendingAdds.find(x => x.tempId === rowId)
+                                if (!ex && !p) return null
+                                if (p) return (
+                                  <React.Fragment key={rowId}>
+                                  {zoneDepot(block.id, pos)}
+                                  <MovementRowEdit es={p.es} original={p.orig} index={-1} displayNumber={pos + 1} allMovementIds={allMovementIds} onMovementClick={setSelectedMovementId}
+                                    supersetRole={roleFor(p.tempId)} regime={regimeBloc}
+                                    onUpdate={(_, patch) => handlePendingUpdate(p.tempId, patch, block.id)}
+                                    onRevert={() => setPendingAdds(prev => prev.map(x => x.tempId === p.tempId ? { ...x, es: toEditState(x.orig) } : x))}
+                                    onRemove={() => setPendingAdds(prev => prev.filter(x => x.tempId !== p.tempId))}
+                                    isDragging={draggedWmId === p.tempId}
+                                    onDragStart={() => setDraggedWmId(p.tempId)}
+                                    onDragOver={() => {}}
+                                    onDrop={() => { setDraggedWmId(null); setCibleDepot(null) }}
+                                    onDragEnd={() => { setDraggedWmId(null); setCibleDepot(null) }}
+                                  />
+                                  </React.Fragment>
+                                )
+                                const { es, orig, absIdx } = ex!
+                                return (
                               <React.Fragment key={orig.id}>
                               {zoneDepot(block.id, pos)}
                               <MovementRowEdit es={es} original={orig} index={absIdx} displayNumber={pos + 1} allMovementIds={allMovementIds} onUpdate={handleUpdate} onRevert={handleRevert} onMovementClick={setSelectedMovementId}
@@ -1504,17 +1515,11 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                                 onDragEnd={() => { setDraggedWmId(null); setCibleDepot(null) }}
                               />
                               </React.Fragment>
-                            ))}
-                            {zoneDepot(block.id, blockES.length)}
-                            {pendingAdds.filter(p => p.blockId === block.id).map((p, pos) => (
-                              <MovementRowEdit key={p.tempId} es={p.es} original={p.orig} index={-1} displayNumber={blockES.length + pos + 1} allMovementIds={allMovementIds} onMovementClick={setSelectedMovementId}
-                                supersetRole={roleFor(p.tempId)} regime={regimeBloc}
-                                onUpdate={(_, patch) => handlePendingUpdate(p.tempId, patch, block.id)}
-                                onRevert={() => setPendingAdds(prev => prev.map(x => x.tempId === p.tempId ? { ...x, es: toEditState(x.orig) } : x))}
-                                onRemove={() => setPendingAdds(prev => prev.filter(x => x.tempId !== p.tempId))}
-                                isDragging={false} onDragStart={() => {}} onDragOver={() => {}} onDrop={() => {}} onDragEnd={() => {}}
-                              />
-                            ))}
+                                )
+                              })}
+                              {zoneDepot(block.id, ordre.length)}
+                              </>
+                            })()}
                           </>
                         : <RailBloc
                             mode={modeDuBloc(block)}
@@ -1557,32 +1562,42 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
           ) : (
             editMode
               ? <>
-                  {editStates
-                    .map((es, i) => ({ es, orig: originals[i], i }))
-                    .filter(({ orig }) => !removedWmIds.has(orig.id))
-                    .sort((a, b) => (movementOrder[a.orig.id] ?? a.orig.order) - (movementOrder[b.orig.id] ?? b.orig.order))
-                    .map(({ es, orig, i }, pos) => (
-                      <React.Fragment key={orig.id}>
-                      {zonePlate(pos)}
-                      <MovementRowEdit es={es} original={orig} index={i} displayNumber={pos + 1} allMovementIds={allMovementIds} onUpdate={handleUpdate} onRevert={handleRevert} onMovementClick={setSelectedMovementId}
-                        onRemove={() => setRemovedWmIds(prev => new Set([...prev, orig.id]))}
-                        isDragging={draggedWmId === orig.id}
-                        onDragStart={() => setDraggedWmId(orig.id)}
-                        onDragOver={() => {}}
-                        onDrop={() => { setDraggedWmId(null); setCibleDepot(null) }}
-                        onDragEnd={() => { setDraggedWmId(null); setCibleDepot(null) }}
-                      />
+                  {/* Une séance sans bloc EST le casier hors-bloc : même ordre, mêmes
+                      zones de dépôt, même déplacement que partout ailleurs. Avant,
+                      les mouvements ajoutés y étaient collés en fin de liste, sans
+                      glisser possible : il fallait sauvegarder pour les ranger —
+                      exactement le cas d'un WOD qu'on compose de zéro. */}
+                  {getBlockOrderedIds(HORS_BLOC).map((rowId, pos) => {
+                    const i = originals.findIndex(o => o.id === rowId)
+                    const p = i === -1 ? pendingAdds.find(x => x.tempId === rowId) : null
+                    if (i === -1 && !p) return null
+                    const glisser = {
+                      isDragging: draggedWmId === rowId,
+                      onDragStart: () => setDraggedWmId(rowId),
+                      onDragOver: () => {},
+                      onDrop: () => { setDraggedWmId(null); setCibleDepot(null) },
+                      onDragEnd: () => { setDraggedWmId(null); setCibleDepot(null) },
+                    }
+                    return (
+                      <React.Fragment key={rowId}>
+                      {zoneDepot(HORS_BLOC, pos)}
+                      {p ? (
+                        <MovementRowEdit es={p.es} original={p.orig} index={-1} displayNumber={pos + 1} allMovementIds={allMovementIds} onMovementClick={setSelectedMovementId}
+                          onUpdate={(_, patch) => setPendingAdds(prev => prev.map(x => x.tempId === p.tempId ? { ...x, es: { ...x.es, ...patch } } : x))}
+                          onRevert={() => setPendingAdds(prev => prev.map(x => x.tempId === p.tempId ? { ...x, es: toEditState(x.orig) } : x))}
+                          onRemove={() => setPendingAdds(prev => prev.filter(x => x.tempId !== p.tempId))}
+                          {...glisser}
+                        />
+                      ) : editStates[i] ? (
+                        <MovementRowEdit es={editStates[i]} original={originals[i]} index={i} displayNumber={pos + 1} allMovementIds={allMovementIds} onUpdate={handleUpdate} onRevert={handleRevert} onMovementClick={setSelectedMovementId}
+                          onRemove={() => setRemovedWmIds(prev => new Set([...prev, rowId]))}
+                          {...glisser}
+                        />
+                      ) : null}
                       </React.Fragment>
-                    ))}
-                  {zonePlate(editStates.filter((_, i) => originals[i] && !removedWmIds.has(originals[i].id)).length)}
-                  {pendingAdds.filter(p => p.blockId === null).map((p, pos) => (
-                    <MovementRowEdit key={p.tempId} es={p.es} original={p.orig} index={-1} displayNumber={editStates.length + pos + 1} allMovementIds={allMovementIds} onMovementClick={setSelectedMovementId}
-                      onUpdate={(_, patch) => setPendingAdds(prev => prev.map(x => x.tempId === p.tempId ? { ...x, es: { ...x.es, ...patch } } : x))}
-                      onRevert={() => setPendingAdds(prev => prev.map(x => x.tempId === p.tempId ? { ...x, es: toEditState(x.orig) } : x))}
-                      onRemove={() => setPendingAdds(prev => prev.filter(x => x.tempId !== p.tempId))}
-                      isDragging={false} onDragStart={() => {}} onDragOver={() => {}} onDrop={() => {}} onDragEnd={() => {}}
-                    />
-                  ))}
+                    )
+                  })}
+                  {zoneDepot(HORS_BLOC, getBlockOrderedIds(HORS_BLOC).length)}
                 </>
               : initial.movements.map((wm, i) => <MovementRowView key={wm.id} wm={wm} index={i} onMovementClick={setSelectedMovementId} lastPerf={lastPerf[wm.movement.id]} />)
           )}
@@ -1666,16 +1681,24 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                   }}
                 />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {blockAdds.map((p, pos) => (
-                    <MovementRowEdit key={p.tempId} es={p.es} original={p.orig} index={-1} displayNumber={pos + 1} allMovementIds={allMovementIds} onMovementClick={setSelectedMovementId}
-                      supersetRole={!pb.superset && !pb.dropset ? 'none' : (pos === blockAdds.length - 1 ? 'last' : 'linked')}
+                  {getBlockOrderedIds(pb.tempId).map(rowId => blockAdds.find(x => x.tempId === rowId)).filter((x): x is typeof blockAdds[number] => !!x).map((p, pos, liste) => (
+                    <React.Fragment key={p.tempId}>
+                    {zoneDepot(pb.tempId, pos)}
+                    <MovementRowEdit es={p.es} original={p.orig} index={-1} displayNumber={pos + 1} allMovementIds={allMovementIds} onMovementClick={setSelectedMovementId}
+                      supersetRole={!pb.superset && !pb.dropset ? 'none' : (pos === liste.length - 1 ? 'last' : 'linked')}
                       regime={pb.dropset ? 'dropset' : 'superset'}
                       onUpdate={(_, patch) => handlePendingUpdate(p.tempId, patch, pb.tempId)}
                       onRevert={() => setPendingAdds(prev => prev.map(x => x.tempId === p.tempId ? { ...x, es: toEditState(x.orig) } : x))}
                       onRemove={() => setPendingAdds(prev => prev.filter(x => x.tempId !== p.tempId))}
-                      isDragging={false} onDragStart={() => {}} onDragOver={() => {}} onDrop={() => {}} onDragEnd={() => {}}
+                      isDragging={draggedWmId === p.tempId}
+                      onDragStart={() => setDraggedWmId(p.tempId)}
+                      onDragOver={() => {}}
+                      onDrop={() => { setDraggedWmId(null); setCibleDepot(null) }}
+                      onDragEnd={() => { setDraggedWmId(null); setCibleDepot(null) }}
                     />
+                    </React.Fragment>
                   ))}
+                  {zoneDepot(pb.tempId, blockAdds.length)}
                   <button onClick={() => setAddingToBlockId(pb.tempId)}
                     style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px', background: 'none', border: '1px dashed var(--border)', borderRadius: 10, color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                     <Plus size={13} /> Ajouter un mouvement
@@ -1722,6 +1745,13 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
       {addingToBlockId && (
         <LibraryPicker
           currentName=""
+          // Toute la séance, et pas seulement le bloc visé : un exercice déjà
+          // présent ailleurs serait un doublon tout autant. Les mouvements
+          // retirés dans cette édition redeviennent proposables.
+          excludeIds={[
+            ...editStates.filter((_, i) => originals[i] && !removedWmIds.has(originals[i].id)).map(es => es.movementId),
+            ...pendingAdds.map(p => p.es.movementId),
+          ]}
           onPick={m => handleAddMovementToBlock(addingToBlockId, m)}
           onClose={() => setAddingToBlockId(null)}
         />
