@@ -123,7 +123,7 @@ export function ImageEditZone({ url, position, onUrlChange, onPositionChange }: 
 
   return (
     <div style={{ marginBottom: 16 }}>
-      <label style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 6, fontWeight: 600, letterSpacing: 0.4 }}>
+      <label style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-muted)', display: 'block', marginBottom: 6, fontWeight: 600, letterSpacing: 0.4 }}>
         PHOTO DU WORKOUT (URL)
       </label>
       <div style={{ display: 'flex', gap: 6 }}>
@@ -145,7 +145,7 @@ export function ImageEditZone({ url, position, onUrlChange, onPositionChange }: 
           </button>
         )}
       </div>
-      {error && <div style={{ fontSize: 11, color: '#b91c1c', marginTop: 4 }}>{error}</div>}
+      {error && <div style={{ fontSize: 'var(--fs-micro)', color: '#b91c1c', marginTop: 4 }}>{error}</div>}
       {url && (
         <>
           <div
@@ -163,12 +163,12 @@ export function ImageEditZone({ url, position, onUrlChange, onPositionChange }: 
               style={{ width: '100%', maxHeight: 320, objectFit: 'cover', objectPosition, display: 'block', pointerEvents: 'none' }} />
             {position && (
               <button onPointerDown={e => e.stopPropagation()} onClick={() => onPositionChange(null)}
-                style={{ position: 'absolute', bottom: 8, right: 8, padding: '5px 10px', background: 'rgba(255,255,255,0.9)', border: 'none', borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: 'pointer', color: '#111', backdropFilter: 'blur(4px)' }}>
+                style={{ position: 'absolute', bottom: 8, right: 8, padding: '5px 10px', background: 'rgba(255,255,255,0.9)', border: 'none', borderRadius: 7, fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer', color: '#111', backdropFilter: 'blur(4px)' }}>
                 Recentrer
               </button>
             )}
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-dim)', marginTop: 6 }}>
+          <div style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', marginTop: 6 }}>
             Glisse dans le cadre pour repositionner l&apos;image
           </div>
         </>
@@ -199,34 +199,34 @@ export function MovementRowView({ wm, index, onMovementClick, lastPerf }: { wm: 
     : `il y a ${Math.round(jours / 30)} mois`
   return (
     <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 12, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div style={{ width: 26, height: 26, borderRadius: 7, background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, color: 'var(--text-dim)', flexShrink: 0 }}>{index + 1}</div>
+      <div style={{ width: 26, height: 26, borderRadius: 7, background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-micro)', fontWeight: 800, color: 'var(--text-dim)', flexShrink: 0 }}>{index + 1}</div>
       <div
         onClick={() => onMovementClick(m.id)}
         style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, cursor: 'pointer' }}
       >
         <div style={{ width: 36, height: 36, borderRadius: 10, background: `${BIO_TYPE_COLORS[m.bioType] || '#000'}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, flexShrink: 0 }}>{BIO_TYPE_ICONS[m.bioType] || '⚡'}</div>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontWeight: 700, fontSize: 14, textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{m.name}</div>
+          <div style={{ fontWeight: 700, fontSize: 'var(--fs-body)', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{m.name}</div>
           <div style={{ display: 'flex', gap: 6, marginTop: 3, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span style={{ fontSize: 11, color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)' }}>{m.bioType}</span>
-            <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>·</span>
-            <span style={{ fontSize: 11, padding: '1px 7px', borderRadius: 20, background: `${COMPLEXITY_COLORS[m.complexity] || '#000'}12`, color: COMPLEXITY_COLORS[m.complexity] || 'var(--text-muted)' }}>{m.complexity}</span>
+            <span style={{ fontSize: 'var(--fs-micro)', color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)' }}>{m.bioType}</span>
+            <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>·</span>
+            <span style={{ fontSize: 'var(--fs-micro)', padding: '1px 7px', borderRadius: 20, background: `${COMPLEXITY_COLORS[m.complexity] || '#000'}12`, color: COMPLEXITY_COLORS[m.complexity] || 'var(--text-muted)' }}>{m.complexity}</span>
             {m.equipment && (
               <>
-                <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>·</span>
-                <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>{EQUIPMENT_ICONS[m.equipment] || '🔧'} {m.equipment}</span>
+                <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>·</span>
+                <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{EQUIPMENT_ICONS[m.equipment] || '🔧'} {m.equipment}</span>
               </>
             )}
             {hasSetsReps && (
               <>
-                <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>·</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: wm.duration != null ? 'var(--blue)' : 'var(--text-primary)', background: 'var(--bg-elevated)', border: `1px solid ${wm.duration != null ? 'rgba(99,179,237,0.3)' : 'var(--border)'}`, borderRadius: 6, padding: '1px 8px' }}>
+                <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>·</span>
+                <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: wm.duration != null ? 'var(--blue)' : 'var(--text-primary)', background: 'var(--bg-elevated)', border: `1px solid ${wm.duration != null ? 'rgba(99,179,237,0.3)' : 'var(--border)'}`, borderRadius: 6, padding: '1px 8px' }}>
                   {wm.sets ?? '—'} × {wm.duration != null ? `${wm.duration}s` : (wm.reps ?? '—')}
                 </span>
                 {wm.rest != null && (
                   <>
-                    <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>·</span>
-                    <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>⏱ {fmtSec(wm.rest)} repos entre chaque série</span>
+                    <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>·</span>
+                    <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-muted)' }}>⏱ {fmtSec(wm.rest)} repos entre chaque série</span>
                   </>
                 )}
               </>
@@ -237,7 +237,7 @@ export function MovementRowView({ wm, index, onMovementClick, lastPerf }: { wm: 
               dernière. Et quand la réponse est « jamais », c’est encore une
               information — la seule de cette ligne qui apprenne quelque chose. */}
           {(hasLast || depuis) && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, fontSize: 11, color: 'var(--text-muted)', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 5, fontSize: 'var(--fs-micro)', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
               {hasLast ? (
                 <>
                   <span style={{ opacity: 0.7 }}>↩</span>
@@ -297,7 +297,7 @@ export function MovementRowEdit({ es, original, index, displayNumber, allMovemen
           <div style={{ display: 'flex', alignItems: 'center', color: 'var(--text-dim)', cursor: 'grab', flexShrink: 0 }} title="Glisser pour réordonner">
             <GripVertical size={14} />
           </div>
-          <div style={{ width: 26, height: 26, borderRadius: 7, background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, color: 'var(--text-dim)', flexShrink: 0 }}>{displayNumber}</div>
+          <div style={{ width: 26, height: 26, borderRadius: 7, background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-micro)', fontWeight: 800, color: 'var(--text-dim)', flexShrink: 0 }}>{displayNumber}</div>
           <div
             onClick={() => onMovementClick(m.id)}
             style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0, cursor: 'pointer' }}
@@ -309,25 +309,25 @@ export function MovementRowEdit({ es, original, index, displayNumber, allMovemen
                 {isDirtyMovement && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 20, background: 'var(--dirty)', color: 'var(--dirty-text)', fontWeight: 600, flexShrink: 0 }}>modifié</span>}
               </div>
               {isDirtyMovement
-                ? <div style={{ fontSize: 11, color: 'var(--text-dim)', marginTop: 1 }}><span style={{ textDecoration: 'line-through', marginRight: 4 }}>{original.movement.name}</span><span style={{ color: 'var(--dirty-text)' }}>→ {m.name}</span></div>
-                : <div style={{ fontSize: 11, color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)', marginTop: 1 }}>{m.bioType}</div>
+                ? <div style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', marginTop: 1 }}><span style={{ textDecoration: 'line-through', marginRight: 4 }}>{original.movement.name}</span><span style={{ color: 'var(--dirty-text)' }}>→ {m.name}</span></div>
+                : <div style={{ fontSize: 'var(--fs-micro)', color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)', marginTop: 1 }}>{m.bioType}</div>
               }
             </div>
           </div>
           <div style={{ display: 'flex', gap: 5, flexShrink: 0, alignItems: 'center' }}>
             {isDirty && (
               <button onClick={() => onRevert(index)} title="Rétablir"
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', background: 'none', border: '1px solid var(--dirty-border)', borderRadius: 7, color: 'var(--dirty-text)', fontSize: 11, cursor: 'pointer' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', background: 'none', border: '1px solid var(--dirty-border)', borderRadius: 7, color: 'var(--dirty-text)', fontSize: 'var(--fs-micro)', cursor: 'pointer' }}>
                 <Undo2 size={11} /> Rétablir
               </button>
             )}
             <button onClick={() => setShowPicker(true)}
               title="Remplacer ce mouvement (choisir ou tirer au hasard, avec filtres)"
-              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 7, color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 7, color: 'var(--text-muted)', fontSize: 'var(--fs-micro)', cursor: 'pointer' }}>
               <Search size={11} /> Remplacer
             </button>
             <button onClick={onRemove} title="Supprimer ce mouvement"
-              style={{ display: 'flex', alignItems: 'center', padding: '4px 6px', background: 'none', border: '1px solid var(--border)', borderRadius: 7, color: 'var(--text-dim)', fontSize: 11, cursor: 'pointer' }}
+              style={{ display: 'flex', alignItems: 'center', padding: '4px 6px', background: 'none', border: '1px solid var(--border)', borderRadius: 7, color: 'var(--text-dim)', fontSize: 'var(--fs-micro)', cursor: 'pointer' }}
               onMouseEnter={e => { e.currentTarget.style.color = 'var(--red)'; e.currentTarget.style.borderColor = 'var(--red)' }}
               onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-dim)'; e.currentTarget.style.borderColor = 'var(--border)' }}
             >
@@ -339,7 +339,7 @@ export function MovementRowEdit({ es, original, index, displayNumber, allMovemen
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}>
             <span
               title={supersetRole !== 'none' ? 'Superset : même nombre de séries pour tout le bloc' : undefined}
-              style={{ fontSize: 11, color: isDirtySets ? 'var(--dirty-text)' : 'var(--text-muted)', width: 46, flexShrink: 0, fontWeight: isDirtySets ? 600 : 400 }}
+              style={{ fontSize: 'var(--fs-micro)', color: isDirtySets ? 'var(--dirty-text)' : 'var(--text-muted)', width: 46, flexShrink: 0, fontWeight: isDirtySets ? 600 : 400 }}
             >
               Séries{supersetRole !== 'none' ? ' ⚡' : ''}
             </span>
@@ -359,9 +359,9 @@ export function MovementRowEdit({ es, original, index, displayNumber, allMovemen
                   <input
                     type="number" min={5} max={600} value={es.duration ?? 45}
                     onChange={e => onUpdate(index, { duration: Number(e.target.value) })}
-                    style={{ width: 60, background: isDirtyDuration ? 'var(--dirty)' : 'var(--bg-elevated)', border: `1px solid ${isDirtyDuration ? 'var(--dirty-border)' : 'rgba(99,179,237,0.4)'}`, borderRadius: 8, padding: '5px 8px', color: isDirtyDuration ? 'var(--dirty-text)' : 'var(--blue)', fontSize: 14, fontWeight: 700, outline: 'none', textAlign: 'center' }}
+                    style={{ width: 60, background: isDirtyDuration ? 'var(--dirty)' : 'var(--bg-elevated)', border: `1px solid ${isDirtyDuration ? 'var(--dirty-border)' : 'rgba(99,179,237,0.4)'}`, borderRadius: 8, padding: '5px 8px', color: isDirtyDuration ? 'var(--dirty-text)' : 'var(--blue)', fontSize: 'var(--fs-body)', fontWeight: 700, outline: 'none', textAlign: 'center' }}
                   />
-                  <span style={{ fontSize: 11, color: 'var(--blue)', fontWeight: 600 }}>s</span>
+                  <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--blue)', fontWeight: 600 }}>s</span>
                 </div>
                 <div style={{ display: 'flex', gap: 3 }}>
                   {[15, 20, 30, 45, 60, 90, 120].map(s => (
@@ -375,7 +375,7 @@ export function MovementRowEdit({ es, original, index, displayNumber, allMovemen
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input value={es.reps} onChange={e => onUpdate(index, { reps: e.target.value })}
-                  style={{ width: 80, background: isDirtyReps ? 'var(--dirty)' : 'var(--bg-elevated)', border: `1px solid ${isDirtyReps ? 'var(--dirty-border)' : 'var(--border)'}`, borderRadius: 8, padding: '5px 10px', color: isDirtyReps ? 'var(--dirty-text)' : 'var(--text-primary)', fontSize: 14, fontWeight: 700, outline: 'none', textAlign: 'center', transition: 'all 0.2s' }} />
+                  style={{ width: 80, background: isDirtyReps ? 'var(--dirty)' : 'var(--bg-elevated)', border: `1px solid ${isDirtyReps ? 'var(--dirty-border)' : 'var(--border)'}`, borderRadius: 8, padding: '5px 10px', color: isDirtyReps ? 'var(--dirty-text)' : 'var(--text-primary)', fontSize: 'var(--fs-body)', fontWeight: 700, outline: 'none', textAlign: 'center', transition: 'all 0.2s' }} />
                 <button type="button" onClick={() => onUpdate(index, { reps: es.reps === FAILURE_REPS ? '10' : FAILURE_REPS })}
                   title="Séries jusqu'à l'échec"
                   style={{ fontSize: 10, padding: '5px 8px', borderRadius: 20, cursor: 'pointer', fontWeight: 700, border: `1px solid ${es.reps === FAILURE_REPS ? 'var(--red)' : 'var(--border)'}`, background: es.reps === FAILURE_REPS ? 'rgba(239,68,68,0.12)' : 'var(--bg-elevated)', color: es.reps === FAILURE_REPS ? 'var(--red)' : 'var(--text-dim)' }}>
@@ -386,12 +386,12 @@ export function MovementRowEdit({ es, original, index, displayNumber, allMovemen
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
-          <span style={{ fontSize: 11, color: isDirtyRest ? 'var(--dirty-text)' : 'var(--text-muted)', width: 46, flexShrink: 0, fontWeight: isDirtyRest ? 600 : 400 }}>Repos</span>
+          <span style={{ fontSize: 'var(--fs-micro)', color: isDirtyRest ? 'var(--dirty-text)' : 'var(--text-muted)', width: 46, flexShrink: 0, fontWeight: isDirtyRest ? 600 : 400 }}>Repos</span>
           {supersetRole === 'linked' ? (
             <span title={regime === 'dropset'
               ? "Dropset : les paliers s'enchaînent sans repos — seul le dernier en a un, avant la descente suivante."
               : "Superset : les mouvements s'enchaînent sans repos — seul le dernier du bloc en a un, avant le tour suivant."}
-              style={{ fontSize: 11, color: 'var(--text-dim)', fontStyle: 'italic' }}>
+              style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', fontStyle: 'italic' }}>
               {regime === 'dropset' ? '0s — palier enchaîné' : '0s — enchaîné (superset)'}
             </span>
           ) : (
@@ -403,7 +403,7 @@ export function MovementRowEdit({ es, original, index, displayNumber, allMovemen
                 onChange={e => onUpdate(index, { rest: e.target.value === '' ? null : Number(e.target.value) })}
                 style={{ width: 56, background: isDirtyRest ? 'var(--dirty)' : 'var(--bg-elevated)', border: `1px solid ${isDirtyRest ? 'var(--dirty-border)' : 'var(--border)'}`, borderRadius: 8, padding: '4px 8px', color: isDirtyRest ? 'var(--dirty-text)' : 'var(--text-primary)', fontSize: 13, fontWeight: 700, outline: 'none', textAlign: 'center' }}
               />
-              <span style={{ fontSize: 11, color: 'var(--text-dim)' }} title={supersetRole === 'last' ? (regime === 'dropset' ? 'Repos entre la fin de cette descente et le début de la suivante' : 'Repos entre la fin de ce tour et le début du suivant') : undefined}>
+              <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }} title={supersetRole === 'last' ? (regime === 'dropset' ? 'Repos entre la fin de cette descente et le début de la suivante' : 'Repos entre la fin de ce tour et le début du suivant') : undefined}>
                 {supersetRole === 'last'
                   ? (regime === 'dropset' ? 'sec avant la descente suivante' : 'sec avant le tour suivant')
                   : 'sec entre séries'}
@@ -535,7 +535,7 @@ export function RailBloc({ mode, tours, lignes, variante = 'neutre' }: {
       <div style={{
         marginTop: 3, marginLeft: dropset ? (lignes.length - 1) * MARCHE : 0,
         display: 'flex', alignItems: 'center', gap: 5,
-        color: h.encre, fontSize: 11, fontWeight: 700, letterSpacing: '0.04em',
+        color: h.encre, fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: '0.04em',
       }}>
         {dropset
           ? <><ChevronsDown size={13} /> descente · {lignes.length} paliers</>
@@ -580,7 +580,7 @@ export function BlockHeaderView({ block, index, movements, collapsed, onToggle, 
           )}
           <BlockRoleTag block={block} />
           {movements.length > 0 && (
-            <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>{fmtMin(estMin)}</span>
+            <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{fmtMin(estMin)}</span>
           )}
           <span style={{ color: 'var(--text-dim)', display: 'flex', alignItems: 'center' }}>
             {collapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
@@ -592,11 +592,11 @@ export function BlockHeaderView({ block, index, movements, collapsed, onToggle, 
         <div style={{ background: `${color}0d`, border: `1px solid ${color}25`, borderRadius: 8, padding: '8px 12px', marginBottom: 6 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
             <AlignLeft size={11} color={color} />
-            <span style={{ fontSize: 11, fontWeight: 700, color, letterSpacing: 0.4 }}>INSTRUCTIONS</span>
+            <span style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color, letterSpacing: 0.4 }}>INSTRUCTIONS</span>
           </div>
           <div
             className="rich-content"
-            style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text-muted)' }}
+            style={{ fontSize: 'var(--fs-body)', lineHeight: 1.6, color: 'var(--text-muted)' }}
             dangerouslySetInnerHTML={{ __html: block.instructions }}
           />
         </div>
@@ -664,7 +664,7 @@ export function BlockHeaderEdit({
             <GripVertical size={14} />
           </span>
         )}
-        <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--text-dim)', letterSpacing: 1, flexShrink: 0 }}>BLOC {index + 1}</span>
+        <span style={{ fontSize: 'var(--fs-micro)', fontWeight: 800, color: 'var(--text-dim)', letterSpacing: 1, flexShrink: 0 }}>BLOC {index + 1}</span>
         <input
           value={title}
           // La casse réelle doit suivre l'affichage : sans ceci, `textTransform:
@@ -737,7 +737,7 @@ export function BlockHeaderEdit({
       {/* Le rôle sert à proposer des versions courtes de la séance (lib/cuts.ts).
           « Auto » garde la déduction par le nom du bloc, et la montre. */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-        <label htmlFor={`role-${block.id}`} style={{ fontSize: 11, color: isRoleDirty ? 'var(--dirty-text)' : 'var(--text-muted)', fontWeight: 600, letterSpacing: 0.4 }}>RÔLE</label>
+        <label htmlFor={`role-${block.id}`} style={{ fontSize: 'var(--fs-micro)', color: isRoleDirty ? 'var(--dirty-text)' : 'var(--text-muted)', fontWeight: 600, letterSpacing: 0.4 }}>RÔLE</label>
         <select
           id={`role-${block.id}`}
           value={role}
@@ -752,10 +752,10 @@ export function BlockHeaderEdit({
           <option value="">Auto · {BLOCK_ROLE_LABEL[inferRole(title).role]}</option>
           {BLOCK_ROLES.map(r => <option key={r} value={r}>{BLOCK_ROLE_LABEL[r]}</option>)}
         </select>
-        <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>Sert à proposer des versions courtes de la séance.</span>
+        <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>Sert à proposer des versions courtes de la séance.</span>
       </div>
       <div style={{ marginBottom: 8 }}>
-        <label style={{ fontSize: 11, color: isDirty ? 'var(--dirty-text)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 5, fontWeight: 600, letterSpacing: 0.4 }}>
+        <label style={{ fontSize: 'var(--fs-micro)', color: isDirty ? 'var(--dirty-text)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 5, fontWeight: 600, letterSpacing: 0.4 }}>
           <AlignLeft size={11} /> INSTRUCTIONS
         </label>
         <RichEditor
@@ -781,7 +781,7 @@ export function BlockRestAfterEdit({ block, restAfter, onRestAfterChange }: {
   const isRestDirty = restAfter !== (block.restAfter ?? null)
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, padding: '8px 10px', background: 'var(--bg-elevated)', borderRadius: 10, border: `1px solid ${isRestDirty ? 'var(--dirty-border)' : 'var(--border)'}` }}>
-      <span style={{ fontSize: 11, color: isRestDirty ? 'var(--dirty-text)' : 'var(--text-muted)', fontWeight: isRestDirty ? 600 : 400 }}>⏸ Repos après ce bloc</span>
+      <span style={{ fontSize: 'var(--fs-micro)', color: isRestDirty ? 'var(--dirty-text)' : 'var(--text-muted)', fontWeight: isRestDirty ? 600 : 400 }}>⏸ Repos après ce bloc</span>
       <input
         type="number" min={0} max={600} step={5}
         value={restAfter ?? ''}
@@ -789,7 +789,7 @@ export function BlockRestAfterEdit({ block, restAfter, onRestAfterChange }: {
         onChange={e => onRestAfterChange(e.target.value === '' ? null : Number(e.target.value))}
         style={{ width: 60, background: isRestDirty ? 'var(--dirty)' : 'var(--bg-card)', border: `1px solid ${isRestDirty ? 'var(--dirty-border)' : 'var(--border)'}`, borderRadius: 8, padding: '4px 8px', color: isRestDirty ? 'var(--dirty-text)' : 'var(--text-primary)', fontSize: 13, fontWeight: 700, outline: 'none', textAlign: 'center' }}
       />
-      <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>sec avant le bloc suivant</span>
+      <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>sec avant le bloc suivant</span>
     </div>
   )
 }
@@ -801,7 +801,7 @@ export function EditBar({ count, onSave, onCancel, saving }: {
   return (
     <div style={{ position: 'fixed', bottom: 'calc(28px + var(--mobile-tabbar-h, 0px))', left: '50%', transform: 'translateX(-50%)', background: 'var(--bg-card)', border: '1px solid var(--accent)', borderRadius: 14, padding: '12px 20px', display: 'flex', alignItems: 'center', gap: 16, boxShadow: '0 8px 32px rgba(0,0,0,0.15)', zIndex: 50, minWidth: 340, animation: 'slideUp 0.25s ease' }}>
       <div style={{ flex: 1 }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{count} modification{count > 1 ? 's' : ''}</span>
+        <span style={{ fontSize: 'var(--fs-body)', fontWeight: 700, color: 'var(--text-primary)' }}>{count} modification{count > 1 ? 's' : ''}</span>
         <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 6 }}>non sauvegardée{count > 1 ? 's' : ''}</span>
       </div>
       <button onClick={onCancel} disabled={saving} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', background: 'none', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
@@ -883,7 +883,7 @@ export function AddToWeekModal({ workoutId, onClose, onAdded }: { workoutId: str
               onClick={() => setSelectedDay(i)}
               style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 9, border: `1px solid ${selectedDay === i ? 'var(--crimson)' : i === todayIdx ? 'var(--gold-border)' : 'var(--border)'}`, background: selectedDay === i ? 'var(--crimson-ghost)' : 'var(--bg-elevated)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.12s' }}
             >
-              <span style={{ fontWeight: 600, fontSize: 14, color: selectedDay === i ? 'var(--crimson-bright)' : 'var(--text-primary)', flex: 1 }}>{day}</span>
+              <span style={{ fontWeight: 600, fontSize: 'var(--fs-body)', color: selectedDay === i ? 'var(--crimson-bright)' : 'var(--text-primary)', flex: 1 }}>{day}</span>
               {i === todayIdx && <span style={{ fontSize: 10, color: 'var(--gold)', fontWeight: 600 }}>Aujourd'hui</span>}
             </button>
           ))}
@@ -891,7 +891,7 @@ export function AddToWeekModal({ workoutId, onClose, onAdded }: { workoutId: str
         <button
           onClick={handleAdd}
           disabled={selectedDay === null || saving}
-          style={{ width: '100%', padding: '11px', background: selectedDay !== null ? 'var(--accent)' : 'var(--bg-elevated)', color: selectedDay !== null ? 'var(--on-accent)' : 'var(--text-dim)', border: 'none', borderRadius: 9, fontWeight: 700, fontSize: 14, cursor: selectedDay !== null ? 'pointer' : 'default', transition: 'all 0.15s' }}
+          style={{ width: '100%', padding: '11px', background: selectedDay !== null ? 'var(--accent)' : 'var(--bg-elevated)', color: selectedDay !== null ? 'var(--on-accent)' : 'var(--text-dim)', border: 'none', borderRadius: 9, fontWeight: 700, fontSize: 'var(--fs-body)', cursor: selectedDay !== null ? 'pointer' : 'default', transition: 'all 0.15s' }}
         >
           {saving ? 'Ajout…' : 'Ajouter'}
         </button>
@@ -930,13 +930,13 @@ export function AssignFromWorkoutModal({ workout, onClose }: { workout: { id: st
               <UserPlus size={16} color="var(--gold)" />
               <span style={{ fontWeight: 700, fontSize: 16 }}>Assigner au programme</span>
             </div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{workout.name}</div>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{workout.name}</div>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: 'var(--text-muted)' }}><X size={16} /></button>
         </div>
 
         {done ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--green)', fontSize: 14, padding: '8px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--green)', fontSize: 'var(--fs-body)', padding: '8px 0' }}>
             <Check size={16} /> WOD assigné, notification envoyée.
           </div>
         ) : !picked ? (
@@ -947,7 +947,7 @@ export function AssignFromWorkoutModal({ workout, onClose }: { workout: { id: st
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--gold)' }}>{picked.email}</span>
               <button onClick={() => setPicked(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11.5, color: 'var(--text-dim)' }}>Changer</button>
             </div>
-            <label style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Note (optionnel)</label>
+            <label style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Note (optionnel)</label>
             <textarea
               value={note}
               onChange={e => setNote(e.target.value)}
@@ -955,7 +955,7 @@ export function AssignFromWorkoutModal({ workout, onClose }: { workout: { id: st
               maxLength={280}
               style={{ width: '100%', marginTop: 6, marginBottom: 12, padding: '8px 10px', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 6, color: 'var(--text-primary)', fontSize: 13, fontFamily: 'inherit', resize: 'vertical' }}
             />
-            <label style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Date prévue (optionnel)</label>
+            <label style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Date prévue (optionnel)</label>
             <input
               type="date"
               value={scheduledFor}
@@ -981,7 +981,7 @@ export function Stat({ value, label, color }: { value: number; label: string; co
   return (
     <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 10, padding: '12px 14px', textAlign: 'center' }}>
       <div style={{ fontSize: 22, fontWeight: 800, color }}>{value}</div>
-      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>{label}</div>
+      <div style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-muted)', marginTop: 2 }}>{label}</div>
     </div>
   )
 }
