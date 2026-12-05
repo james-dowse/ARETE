@@ -281,17 +281,11 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
   const zoneBloc = (pos: number) => {
     if (!draggedBlockId) return null
     const vise = cibleBloc === pos
+    // Purement visuelle : c'est le bloc entier qui reçoit le glisser et décide
+    // de la position (voir le conteneur du bloc). Garder ici ses propres
+    // gestionnaires ferait jouer le dépôt deux fois, une par niveau.
     return (
-      <div
-        onDragOver={e => { e.preventDefault(); if (!vise) setCibleBloc(pos) }}
-        onDragLeave={() => { if (vise) setCibleBloc(null) }}
-        onDrop={e => {
-          e.preventDefault()
-          if (draggedBlockId) deplacerBloc(draggedBlockId, pos)
-          setDraggedBlockId(null); setCibleBloc(null)
-        }}
-        style={{ height: 3, margin: '-8px 0', padding: '8px 0', boxSizing: 'content-box' }}
-      >
+      <div style={{ height: 3, margin: '-8px 0', padding: '8px 0', boxSizing: 'content-box', pointerEvents: 'none' }}>
         <div style={{
           height: 3, borderRadius: 2,
           background: vise ? 'var(--gold)' : 'transparent',
@@ -1420,7 +1414,25 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
               const roleFor = (id: string): 'none' | 'linked' | 'last' =>
                 !blockIsSuper ? 'none' : (id === lastInBlockId ? 'last' : 'linked')
               return (
-                <div key={block.id}>
+                <div key={block.id}
+                  // Tout le bloc est une cible de dépôt, et non plus seulement la
+                  // ligne de 3 px qui le sépare du voisin : entre deux blocs hauts
+                  // de plusieurs écrans, il fallait viser une bande de 19 px en
+                  // plein glisser. Moitié haute = avant ce bloc, moitié basse =
+                  // après. C'est aussi ce qui rend la FIN atteignable : il n'y
+                  // avait de zone qu'avant chaque bloc, jamais après le dernier.
+                  onDragOver={editMode && draggedBlockId ? e => {
+                    e.preventDefault()
+                    const r = e.currentTarget.getBoundingClientRect()
+                    const pos = e.clientY < r.top + r.height / 2 ? bi : bi + 1
+                    if (cibleBloc !== pos) setCibleBloc(pos)
+                  } : undefined}
+                  onDrop={editMode && draggedBlockId ? e => {
+                    e.preventDefault()
+                    if (cibleBloc !== null) deplacerBloc(draggedBlockId, cibleBloc)
+                    setDraggedBlockId(null); setCibleBloc(null)
+                  } : undefined}
+                >
                   {enteteSection}
                   {editMode && zoneBloc(bi)}
                   {editMode && (
@@ -1533,6 +1545,9 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                       <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
                     </div>
                   )}
+                  {/* L'indicateur de la position « tout à la fin », posé sous le
+                      dernier bloc — celui qui manquait. */}
+                  {editMode && bi === tousLesBlocs.length - 1 && zoneBloc(bi + 1)}
                 </div>
               )
             })
