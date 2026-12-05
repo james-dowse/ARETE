@@ -31,14 +31,14 @@ export function EditableCell({
   if (options) {
     return (
       <select value={value} onChange={e => onChange(e.target.value)} onKeyDown={onKeyDown}
-        style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--accent)', borderRadius: 6, padding: '4px 8px', color: 'var(--text-primary)', fontSize: 12, outline: 'none' }}>
+        style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--accent)', borderRadius: 6, padding: '4px 8px', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', outline: 'none' }}>
         {options.map(o => <option key={o} value={o}>{o || '—'}</option>)}
       </select>
     )
   }
   return (
     <input autoFocus={autoFocus} value={value} type={type} onChange={e => onChange(e.target.value)} onKeyDown={onKeyDown}
-      style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--accent)', borderRadius: 6, padding: '4px 8px', color: 'var(--text-primary)', fontSize: 12, outline: 'none' }} />
+      style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--accent)', borderRadius: 6, padding: '4px 8px', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', outline: 'none' }} />
   )
 }
 
@@ -94,14 +94,14 @@ export function NewMovementModal({
     width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--border)',
     borderRadius: 8, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none',
   }
-  const labelStyle = { fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 5, fontWeight: 600, letterSpacing: 0.5 }
+  const labelStyle = { fontSize: 'var(--fs-micro)', color: 'var(--text-muted)', display: 'block', marginBottom: 5, fontWeight: 600, letterSpacing: 0.5 }
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div onClick={onClose} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(8,6,2,0.5)' }} />
       <form onSubmit={handleSubmit} className="modal-in" style={{ position: 'relative', zIndex: 1, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-lg)', width: 500, maxWidth: 'calc(100vw - 32px)', padding: '24px', boxShadow: 'var(--elev-3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Nouveau mouvement</h2>
+          <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700 }}>Nouveau mouvement</h2>
           <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><X size={18} /></button>
         </div>
 
@@ -224,7 +224,7 @@ export function ImportResultModal({
       <div className="modal-in" style={{ position: 'relative', zIndex: 1, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-lg)', width: 760, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', boxShadow: 'var(--elev-3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px 16px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Résultat de l&apos;import</h2>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700 }}>Résultat de l&apos;import</h2>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
               {result.undone ? (
                 <span style={{ color: 'var(--text-dim)', fontStyle: 'italic' }}>Import annulé — mouvements supprimés</span>
@@ -236,7 +236,7 @@ export function ImportResultModal({
               {result.at && <> · {new Date(result.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</>}
             </div>
             {!!result.updated && !result.undone && (
-              <div style={{ fontSize: 11, color: 'var(--text-dim)', marginTop: 4 }}>
+              <div style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', marginTop: 4 }}>
                 Mouvements reconnus par ID ou par nom et mis à jour en place — non annulables.
               </div>
             )}
@@ -246,12 +246,12 @@ export function ImportResultModal({
               <button
                 onClick={handleUndoClick}
                 disabled={undoing}
-                style={{ background: 'none', border: 'none', cursor: undoing ? 'wait' : 'pointer', color: confirmingUndo ? 'var(--red)' : 'var(--text-muted)', fontSize: 12, fontWeight: confirmingUndo ? 700 : 400 }}
+                style={{ background: 'none', border: 'none', cursor: undoing ? 'wait' : 'pointer', color: confirmingUndo ? 'var(--red)' : 'var(--text-muted)', fontSize: 'var(--fs-sm)', fontWeight: confirmingUndo ? 700 : 400 }}
               >
                 {undoing ? 'Annulation…' : confirmingUndo ? `Confirmer — supprimer ${result.createdIds!.length} mouvement${result.createdIds!.length > 1 ? 's' : ''} ?` : "Annuler l'import"}
               </button>
             )}
-            <button onClick={onDiscard} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-dim)', fontSize: 12 }}>Purger</button>
+            <button onClick={onDiscard} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-dim)', fontSize: 'var(--fs-sm)' }}>Purger</button>
             <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><X size={18} /></button>
           </div>
         </div>
@@ -261,7 +261,7 @@ export function ImportResultModal({
 
         {result.errors.length > 0 ? (
           <div style={{ overflowY: 'auto', padding: '0 24px 20px' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
               <thead>
                 <tr style={{ textAlign: 'left', color: 'var(--text-dim)', borderBottom: '1px solid var(--border)' }}>
                   <th style={{ padding: '6px 8px', fontWeight: 600 }}>Ligne</th>
@@ -278,7 +278,7 @@ export function ImportResultModal({
                     <td style={{ padding: '7px 8px' }}>{e.name}</td>
                     <td style={{ padding: '7px 8px', fontFamily: 'monospace', color: 'var(--text-muted)' }}>{e.id || '—'}</td>
                     <td style={{ padding: '7px 8px' }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 20, color: ERROR_TYPE_COLORS[e.type] || 'var(--text-muted)', background: `${ERROR_TYPE_COLORS[e.type] || 'var(--text-muted)'}18` }}>
+                      <span style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, padding: '2px 8px', borderRadius: 20, color: ERROR_TYPE_COLORS[e.type] || 'var(--text-muted)', background: `${ERROR_TYPE_COLORS[e.type] || 'var(--text-muted)'}18` }}>
                         {e.typeLabel}
                       </span>
                     </td>
@@ -304,8 +304,8 @@ export function DeleteConfirm({ movement, onConfirm, onCancel }: { movement: Mov
       <div className="modal-in" style={{ position: 'relative', zIndex: 1, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-lg)', padding: '24px 28px', width: 380, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--elev-3)', textAlign: 'center' }}>
         <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
         <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Supprimer ce mouvement ?</div>
-        <div style={{ fontSize: 14, color: 'var(--accent)', marginBottom: 4 }}>{movement.name}</div>
-        <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 22 }}>Cette action est irréversible.</div>
+        <div style={{ fontSize: 'var(--fs-body)', color: 'var(--accent)', marginBottom: 4 }}>{movement.name}</div>
+        <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginBottom: 22 }}>Cette action est irréversible.</div>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
           <button onClick={onCancel} style={{ padding: '8px 20px', background: 'none', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', fontSize: 13, cursor: 'pointer' }}>Annuler</button>
           <button onClick={onConfirm} style={{ padding: '8px 20px', background: 'var(--red)', border: 'none', borderRadius: 8, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>Supprimer</button>
@@ -319,7 +319,7 @@ export function DeleteConfirm({ movement, onConfirm, onCancel }: { movement: Mov
 export function SortTh({ label, field, sort, onSort }: { label: string; field: SortKey; sort: { key: SortKey; dir: SortDir }; onSort: (k: SortKey) => void }) {
   const active = sort.key === field
   return (
-    <th onClick={() => onSort(field)} style={{ padding: '10px 12px', textAlign: 'left', fontSize: 11, fontWeight: 700, letterSpacing: 0.6, color: active ? 'var(--accent)' : 'var(--text-muted)', cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }}>
+    <th onClick={() => onSort(field)} style={{ padding: '10px 12px', textAlign: 'left', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.6, color: active ? 'var(--accent)' : 'var(--text-muted)', cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         {label}
         {active ? (sort.dir === 'asc' ? <ChevronUp size={12} /> : <ChevronDown size={12} />) : <ChevronsUpDown size={12} style={{ opacity: 0.3 }} />}
@@ -402,18 +402,18 @@ function AttributeSection({
 
   const inp = (v: string, onChange: (x: string) => void, placeholder: string, width?: number) => (
     <input value={v} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-      style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 6, padding: '5px 8px', color: 'var(--text-primary)', fontSize: 12, outline: 'none', width: width ?? 'auto', minWidth: 0 }} />
+      style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 6, padding: '5px 8px', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', outline: 'none', width: width ?? 'auto', minWidth: 0 }} />
   )
 
   return (
     <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 12, overflow: 'hidden' }}>
       <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-cartouche)', background: 'var(--bg-elevated)' }}>
-        <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{title}</span>
-        <span style={{ marginLeft: 8, fontSize: 11, color: 'var(--text-dim)' }}>{items.length}</span>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{title}</span>
+        <span style={{ marginLeft: 8, fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{items.length}</span>
       </div>
 
       {error && (
-        <div style={{ margin: '8px 12px 0', padding: '6px 10px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 12, color: 'var(--red)', display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ margin: '8px 12px 0', padding: '6px 10px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 'var(--fs-sm)', color: 'var(--red)', display: 'flex', alignItems: 'center', gap: 6 }}>
           <AlertTriangle size={12} /> {error}
           <button onClick={() => setError('')} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--red)' }}><X size={11} /></button>
         </div>
@@ -437,7 +437,7 @@ function AttributeSection({
                 {hasTempo && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 3 }} title="Secondes par répétition, pour estimer la durée d'une série au nombre de reps">
                     <input type="number" step="0.1" min="0" value={editBuf.tempo} onChange={e => setEditBuf(b => ({ ...b, tempo: e.target.value }))} placeholder="3"
-                      style={{ width: 44, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 6, padding: '5px 6px', color: 'var(--text-primary)', fontSize: 12, outline: 'none' }} />
+                      style={{ width: 44, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 6, padding: '5px 6px', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', outline: 'none' }} />
                     <span style={{ fontSize: 10, color: 'var(--text-dim)' }}>s/rep</span>
                   </div>
                 )}
@@ -456,7 +456,7 @@ function AttributeSection({
                 {opt.color && <span style={{ width: 10, height: 10, borderRadius: '50%', background: opt.color, flexShrink: 0, border: '1px solid rgba(255,255,255,0.15)' }} />}
                 <span title={opt.value} style={{ fontSize: 13, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: opt.color || 'var(--text-primary)' }}>{opt.value}</span>
                 {hasTempo && (
-                  <span title="Secondes par répétition (estimation de durée)" style={{ fontSize: 11, color: 'var(--text-dim)', flexShrink: 0 }}>
+                  <span title="Secondes par répétition (estimation de durée)" style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', flexShrink: 0 }}>
                     {opt.tempo != null ? `${opt.tempo}s/rep` : '— s/rep'}
                   </span>
                 )}
@@ -501,12 +501,12 @@ function AttributeSection({
         {hasTempo && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
             <input type="number" step="0.1" min="0" value={addForm.tempo} onChange={e => setAddForm(f => ({ ...f, tempo: e.target.value }))} placeholder="3"
-              style={{ width: 44, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 6, padding: '5px 6px', color: 'var(--text-primary)', fontSize: 12, outline: 'none' }} />
+              style={{ width: 44, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 6, padding: '5px 6px', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', outline: 'none' }} />
             <span style={{ fontSize: 10, color: 'var(--text-dim)' }}>s/rep</span>
           </div>
         )}
         <button type="submit" disabled={adding || !addForm.value.trim()}
-          style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 5, padding: '5px 12px', background: 'var(--accent)', border: 'none', borderRadius: 7, color: 'var(--on-accent)', fontSize: 12, fontWeight: 700, cursor: adding ? 'wait' : 'pointer', opacity: adding ? 0.7 : 1, flexShrink: 0 }}>
+          style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 5, padding: '5px 12px', background: 'var(--accent)', border: 'none', borderRadius: 7, color: 'var(--on-accent)', fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: adding ? 'wait' : 'pointer', opacity: adding ? 0.7 : 1, flexShrink: 0 }}>
           <Plus size={12} /> Ajouter
         </button>
       </form>
@@ -530,7 +530,7 @@ export function AttributesTab() {
     <div>
       <div style={{ marginBottom: 24 }}>
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>Référentiels</h2>
-        <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>
+        <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-muted)' }}>
           Valeurs possibles pour les types biomécaniques, complexités et équipements.
         </p>
       </div>
@@ -641,7 +641,7 @@ export function DifficultyTiersSection({ complexities }: { complexities: Attribu
     <div style={{ marginTop: 32 }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 14 }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Échelons de difficulté</h3>
+          <h3 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 800 }}>Échelons de difficulté</h3>
           <p style={{ margin: '5px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>
             Niveaux tirés par le générateur pour chaque échelon, et nombre de séries associé.
             Si tu modifies l&rsquo;échelle des complexités ci-dessus, ajuste ces correspondances ici.
@@ -668,14 +668,14 @@ export function DifficultyTiersSection({ complexities }: { complexities: Attribu
                 <input
                   value={t.label}
                   onChange={e => patch(i, 'label', e.target.value)}
-                  style={{ flex: 1, minWidth: 180, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-sm)', padding: '8px 12px', color: 'var(--text-primary)', fontSize: 14, fontWeight: 700, outline: 'none' }}
+                  style={{ flex: 1, minWidth: 180, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-sm)', padding: '8px 12px', color: 'var(--text-primary)', fontSize: 'var(--fs-body)', fontWeight: 700, outline: 'none' }}
                 />
-                <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                   Séries
                   <input
                     type="number" min={1} max={10} value={t.sets}
                     onChange={e => patch(i, 'sets', Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
-                    style={{ width: 58, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-sm)', padding: '8px 6px', color: 'var(--text-primary)', fontSize: 14, fontWeight: 700, textAlign: 'center', outline: 'none' }}
+                    style={{ width: 58, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-sm)', padding: '8px 6px', color: 'var(--text-primary)', fontSize: 'var(--fs-body)', fontWeight: 700, textAlign: 'center', outline: 'none' }}
                   />
                 </label>
                 <button onClick={() => removeTier(i)} title="Supprimer cet échelon"
@@ -694,7 +694,7 @@ export function DifficultyTiersSection({ complexities }: { complexities: Attribu
                   )
                 })}
                 {vide && (
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--dirty-text)', marginLeft: 4 }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-sm)', color: 'var(--dirty-text)', marginLeft: 4 }}>
                     <AlertTriangle size={12} /> aucun niveau sélectionné
                   </span>
                 )}
@@ -771,7 +771,7 @@ export function DuplicatesTab() {
     <div>
       <div style={{ marginBottom: 24 }}>
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>Doublons</h2>
-        <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>
+        <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-muted)' }}>
           Mouvements dont le nom normalisé est identique (casse, accents, ponctuation ignorés).
         </p>
       </div>
@@ -794,11 +794,11 @@ export function DuplicatesTab() {
             <div key={key} style={{ background: 'var(--bg-card)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 10, overflow: 'hidden' }}>
               <div style={{ padding: '8px 14px', background: 'rgba(239,68,68,0.06)', borderBottom: '1px solid rgba(239,68,68,0.15)', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Copy size={12} color="var(--red)" />
-                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--red)', letterSpacing: 0.5, textTransform: 'uppercase', flex: 1 }}>
+                <span style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--red)', letterSpacing: 0.5, textTransform: 'uppercase', flex: 1 }}>
                   {group.length} entrées · clé : «{key}»
                 </span>
                 <button onClick={() => handleMerge(key, group)} disabled={merging === key}
-                  style={{ padding: '4px 12px', borderRadius: 20, border: '1px solid var(--red)', background: 'none', color: 'var(--red)', fontSize: 11, fontWeight: 700, cursor: merging === key ? 'default' : 'pointer' }}>
+                  style={{ padding: '4px 12px', borderRadius: 20, border: '1px solid var(--red)', background: 'none', color: 'var(--red)', fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: merging === key ? 'default' : 'pointer' }}>
                   {merging === key ? 'Fusion…' : 'Fusionner'}
                 </button>
               </div>
@@ -807,9 +807,9 @@ export function DuplicatesTab() {
                   <input type="radio" name={`keep-${key}`} checked={keepChoice[key] === m.id}
                     onChange={() => setKeepChoice(prev => ({ ...prev, [key]: m.id }))}
                     style={{ accentColor: 'var(--gold)' }} title="Conserver ce mouvement" />
-                  <span style={{ fontFamily: 'monospace', fontSize: 11, color: 'var(--text-dim)', minWidth: 48 }}>{m.id}</span>
+                  <span style={{ fontFamily: 'monospace', fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', minWidth: 48 }}>{m.id}</span>
                   <span style={{ fontWeight: 600, fontSize: 13, flex: 1 }}>{m.name}</span>
-                  <span style={{ fontSize: 11, color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)', padding: '2px 8px', borderRadius: 10, background: `${BIO_TYPE_COLORS[m.bioType]}15` }}>{BIO_TYPE_ICONS[m.bioType]} {m.bioType}</span>
+                  <span style={{ fontSize: 'var(--fs-micro)', color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)', padding: '2px 8px', borderRadius: 10, background: `${BIO_TYPE_COLORS[m.bioType]}15` }}>{BIO_TYPE_ICONS[m.bioType]} {m.bioType}</span>
                   {keepChoice[key] === m.id && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--gold)' }}>CONSERVER</span>}
                 </label>
               ))}
@@ -877,7 +877,7 @@ export function WorkoutsAdminTab() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, gap: 16 }}>
         <div>
           <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>Séances communauté</h2>
-          <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>
+          <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-muted)' }}>
             {loading ? '…' : `${filtered.length} / ${workouts.length} séances`} — tous utilisateurs confondus.
           </p>
         </div>
@@ -903,7 +903,7 @@ export function WorkoutsAdminTab() {
       )}
 
       {!loading && !fetchError && filtered.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)', fontSize: 14 }}>Aucune séance trouvée</div>
+        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)', fontSize: 'var(--fs-body)' }}>Aucune séance trouvée</div>
       )}
 
       {!loading && !fetchError && filtered.length > 0 && (
@@ -911,12 +911,12 @@ export function WorkoutsAdminTab() {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border-cartouche)', background: 'var(--bg-elevated)' }}>
-                <th style={{ padding: '9px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>NOM</th>
-                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>AUTEUR</th>
-                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>DATE</th>
-                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>MOUV.</th>
-                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>SAUV.</th>
-                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>TAGS</th>
+                <th style={{ padding: '9px 14px', textAlign: 'left', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>NOM</th>
+                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>AUTEUR</th>
+                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>DATE</th>
+                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>MOUV.</th>
+                <th style={{ padding: '9px 12px', textAlign: 'center', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>SAUV.</th>
+                <th style={{ padding: '9px 12px', textAlign: 'left', fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: 0.5, color: 'var(--text-muted)' }}>TAGS</th>
                 <th style={{ padding: '9px 12px', width: 80 }} />
               </tr>
             </thead>
@@ -938,12 +938,12 @@ export function WorkoutsAdminTab() {
                         onMouseLeave={e => { (e.target as HTMLElement).style.color = 'var(--text-primary)' }}>
                         {w.name}
                       </a>
-                      {w.duration && <span style={{ marginLeft: 8, fontSize: 11, color: 'var(--text-dim)' }}>{w.duration} min</span>}
+                      {w.duration && <span style={{ marginLeft: 8, fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{w.duration} min</span>}
                     </td>
-                    <td style={{ padding: '11px 12px', fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{author}</td>
-                    <td style={{ padding: '11px 12px', fontSize: 12, color: 'var(--text-dim)', whiteSpace: 'nowrap' }}>{dateStr}</td>
+                    <td style={{ padding: '11px 12px', fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{author}</td>
+                    <td style={{ padding: '11px 12px', fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', whiteSpace: 'nowrap' }}>{dateStr}</td>
                     <td style={{ padding: '11px 12px', textAlign: 'center', fontWeight: 700, fontSize: 13 }}>{w._count.movements}</td>
-                    <td style={{ padding: '11px 12px', textAlign: 'center', fontSize: 12, color: 'var(--text-muted)' }}>
+                    <td style={{ padding: '11px 12px', textAlign: 'center', fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
                       {w._count.savedBy > 0 ? <span style={{ fontWeight: 700, color: 'var(--gold)' }}>{w._count.savedBy}</span> : '—'}
                     </td>
                     <td style={{ padding: '11px 12px', maxWidth: 180 }}>
@@ -968,7 +968,7 @@ export function WorkoutsAdminTab() {
               })}
             </tbody>
           </table>
-          <div style={{ padding: '9px 14px', borderTop: '1px solid var(--border)', fontSize: 11, color: 'var(--text-dim)' }}>
+          <div style={{ padding: '9px 14px', borderTop: '1px solid var(--border)', fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>
             {filtered.length} séance{filtered.length > 1 ? 's' : ''} — cliquer le nom pour ouvrir dans un nouvel onglet
           </div>
         </div>
@@ -981,16 +981,16 @@ export function WorkoutsAdminTab() {
           <div className="modal-in" style={{ position: 'relative', zIndex: 1, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-lg)', padding: '24px 28px', width: 400, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--elev-3)', textAlign: 'center' }}>
             <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
             <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Supprimer cette séance ?</div>
-            <div style={{ fontSize: 14, color: 'var(--accent)', marginBottom: 4, fontWeight: 600 }}>{deletingWorkout.name}</div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>
+            <div style={{ fontSize: 'var(--fs-body)', color: 'var(--accent)', marginBottom: 4, fontWeight: 600 }}>{deletingWorkout.name}</div>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginBottom: 4 }}>
               par {deletingWorkout.user?.email ?? '—'} · {deletingWorkout._count.movements} mouvements
             </div>
             {deletingWorkout._count.savedBy > 0 && (
-              <div style={{ fontSize: 12, color: 'var(--orange)', marginBottom: 4 }}>
+              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--orange)', marginBottom: 4 }}>
                 ⚠ Sauvegardé par {deletingWorkout._count.savedBy} utilisateur{deletingWorkout._count.savedBy > 1 ? 's' : ''}
               </div>
             )}
-            <div style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 22 }}>Cette action est irréversible.</div>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', marginBottom: 22 }}>Cette action est irréversible.</div>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
               <button onClick={() => setDeletingId(null)} style={{ padding: '8px 20px', background: 'none', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', fontSize: 13, cursor: 'pointer' }}>Annuler</button>
               <button onClick={() => handleDelete(deletingWorkout.id)} style={{ padding: '8px 20px', background: 'var(--red)', border: 'none', borderRadius: 8, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>Supprimer</button>
@@ -1047,7 +1047,7 @@ export function StatsTab() {
     <div>
       <div style={{ marginBottom: 24 }}>
         <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>Statistiques</h2>
-        <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>Données agrégées tous utilisateurs confondus.</p>
+        <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-body)', color: 'var(--text-muted)' }}>Données agrégées tous utilisateurs confondus.</p>
       </div>
 
       {/* Totaux */}
@@ -1061,7 +1061,7 @@ export function StatsTab() {
         ].map(({ label, value }) => (
           <div key={label} style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 12, padding: '16px 18px' }}>
             <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--gold)' }}>{value}</div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', marginTop: 4, letterSpacing: 0.5, textTransform: 'uppercase' }}>{label}</div>
+            <div style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-muted)', marginTop: 4, letterSpacing: 0.5, textTransform: 'uppercase' }}>{label}</div>
           </div>
         ))}
       </div>
@@ -1073,9 +1073,9 @@ export function StatsTab() {
       {videos && (
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 12, padding: '16px 18px', marginBottom: 20 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Vidéos perso</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Vidéos perso</span>
             <span style={{ fontSize: 28, fontWeight: 800, color: 'var(--gold)' }}>{videos.perso}</span>
-            <span style={{ fontSize: 14, color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-muted)' }}>
               / {videos.bibliotheque} mouvements · {videos.bibliotheque ? Math.round((videos.perso / videos.bibliotheque) * 100) : 0} %
             </span>
           </div>
@@ -1084,7 +1084,7 @@ export function StatsTab() {
             <div style={{ width: `${videos.bibliotheque ? (videos.perso / videos.bibliotheque) * 100 : 0}%`, background: 'var(--green)' }} />
             <div style={{ width: `${videos.bibliotheque ? (videos.enLigne / videos.bibliotheque) * 100 : 0}%`, background: 'var(--text-dim)', opacity: 0.6 }} />
           </div>
-          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 8, fontSize: 12, color: 'var(--text-muted)' }}>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 8, fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
             <span><span style={{ color: 'var(--green)', fontWeight: 700 }}>■</span> perso {videos.perso}</span>
             <span><span style={{ color: 'var(--text-dim)', fontWeight: 700 }}>■</span> en ligne {videos.enLigne}</span>
             <span>sans vidéo {videos.sansVideo}</span>
@@ -1092,15 +1092,15 @@ export function StatsTab() {
 
           {videos.aTourner.length > 0 && (
             <div style={{ marginTop: 16 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>
+              <div style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>
                 À tourner en priorité — les plus présents dans les séances
               </div>
               {videos.aTourner.map((m, i) => (
                 <div key={m.movement.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}>
-                  <span style={{ fontSize: 11, color: 'var(--text-dim)', minWidth: 18, textAlign: 'right' }}>{i + 1}</span>
+                  <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', minWidth: 18, textAlign: 'right' }}>{i + 1}</span>
                   <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.movement.name}</span>
-                  <span style={{ fontSize: 11, color: m.etat === 'sans vidéo' ? 'var(--red)' : 'var(--text-dim)' }}>{m.etat}</span>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', minWidth: 54, textAlign: 'right' }}>{m.count} fois</span>
+                  <span style={{ fontSize: 'var(--fs-micro)', color: m.etat === 'sans vidéo' ? 'var(--red)' : 'var(--text-dim)' }}>{m.etat}</span>
+                  <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--text-muted)', minWidth: 54, textAlign: 'right' }}>{m.count} fois</span>
                 </div>
               ))}
             </div>
@@ -1112,19 +1112,19 @@ export function StatsTab() {
         {/* Top mouvements */}
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 12, overflow: 'hidden' }}>
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-cartouche)', background: 'var(--bg-elevated)' }}>
-            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Top 10 mouvements</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Top 10 mouvements</span>
           </div>
           <div>
             {topMovements.map((m, i) => (
               <div key={m.movement.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 16px', borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}>
-                <span style={{ fontSize: 11, color: 'var(--text-dim)', minWidth: 18, textAlign: 'right' }}>{i + 1}</span>
+                <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', minWidth: 18, textAlign: 'right' }}>{i + 1}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.movement.name}</div>
                   <div style={{ fontSize: 10, color: BIO_TYPE_COLORS[m.movement.bioType] || 'var(--text-dim)' }}>{m.movement.bioType}</div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 80 }}>
                   <div style={{ height: 4, borderRadius: 2, background: 'var(--gold)', width: `${Math.round((m.count / maxMov) * 60)}px`, flexShrink: 0 }} />
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--gold)', minWidth: 20 }}>{m.count}</span>
+                  <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--gold)', minWidth: 20 }}>{m.count}</span>
                 </div>
               </div>
             ))}
@@ -1134,16 +1134,16 @@ export function StatsTab() {
         {/* Workouts par user */}
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 12, overflow: 'hidden' }}>
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-cartouche)', background: 'var(--bg-elevated)' }}>
-            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Séances par utilisateur</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Séances par utilisateur</span>
           </div>
           <div>
             {workoutsByUser.map((u, i) => (
               <div key={u.email} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 16px', borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}>
-                <span style={{ fontSize: 11, color: 'var(--text-dim)', minWidth: 18, textAlign: 'right' }}>{i + 1}</span>
+                <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', minWidth: 18, textAlign: 'right' }}>{i + 1}</span>
                 <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 80 }}>
                   <div style={{ height: 4, borderRadius: 2, background: 'var(--accent)', width: `${Math.round((u.count / maxUser) * 60)}px`, flexShrink: 0 }} />
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', minWidth: 20 }}>{u.count}</span>
+                  <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--text-muted)', minWidth: 20 }}>{u.count}</span>
                 </div>
               </div>
             ))}
