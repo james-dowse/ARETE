@@ -38,8 +38,9 @@ export const WORKOUT_SELECT = {
   blocks: { select: { id: true, superset: true, dropset: true, section: true, restAfter: true, order: true, bioType: true }, orderBy: { order: 'asc' } },
   movements: {
     orderBy: { order: 'asc' },
+    // Ni `id` du lien ni `id` du mouvement : aucune liste ne les lit, et sur
+    // trente séances ils pesaient le tiers de la réponse.
     select: {
-      id: true,
       sets: true,
       reps: true,
       duration: true,
@@ -48,7 +49,7 @@ export const WORKOUT_SELECT = {
       order: true,
       // videoUrl sert uniquement à dériver la couverture de la cartouche
       // (voir withCover ci-dessous) ; il est retiré de la réponse ensuite.
-      movement: { select: { id: true, name: true, bioType: true, complexity: true, videoUrl: true } },
+      movement: { select: { name: true, bioType: true, complexity: true, videoUrl: true } },
     },
   },
 } as const
