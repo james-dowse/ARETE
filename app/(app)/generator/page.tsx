@@ -170,10 +170,10 @@ export default function GeneratorPage() {
         style={{ marginTop: 2, accentColor: 'var(--gold)', cursor: 'pointer', flexShrink: 0 }}
       />
       <span>
-        <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-muted)' }}>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-muted)' }}>
           Puiser dans toutes les catégories
         </span>
-        <span className="text-flow" style={{ display: 'block', fontSize: 11, color: 'var(--text-dim)', marginTop: 2, lineHeight: 1.35 }}>
+        <span className="text-flow" style={{ display: 'block', fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', marginTop: 2, lineHeight: 1.35 }}>
           Y compris les moins fournies à ce niveau ({peuFournies.join(', ')}) — la séance sera complétée par d&rsquo;autres types.
         </span>
       </span>
@@ -183,7 +183,7 @@ export default function GeneratorPage() {
   const bandeauInfo = infoGeneration ? (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, marginBottom: 16, padding: '11px 14px', background: 'var(--dirty)', border: '1px solid var(--dirty-border)', borderRadius: 'var(--r-sm)' }}>
       <span style={{ color: 'var(--dirty-text)', flexShrink: 0, lineHeight: 1, marginTop: 1 }}>⚠</span>
-      <span style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.45, flex: 1 }}>{infoGeneration}</span>
+      <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', lineHeight: 1.45, flex: 1 }}>{infoGeneration}</span>
       <button onClick={() => setInfoGeneration(null)}
         style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-dim)', padding: 0, lineHeight: 1, flexShrink: 0 }}>
         ✕
@@ -807,7 +807,7 @@ export default function GeneratorPage() {
             {/* ── Voie 1 : au hasard ── */}
             {genMode === 'random' && (
             <div className="card" style={{ padding: '18px 20px', marginBottom: 24 }}>
-              <div className="text-flow" style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
+              <div className="text-flow" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginBottom: 12 }}>
                 Structure, mouvements et durée (20-60 min) tirés au sort. Choisis juste l&apos;intensité.
               </div>
               <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
@@ -831,7 +831,7 @@ export default function GeneratorPage() {
               <button
                 onClick={() => generateRandom(randomDifficulty)}
                 disabled={loading}
-                style={{ width: '100%', padding: '13px', background: 'linear-gradient(180deg, var(--crimson-bright) 0%, var(--crimson) 100%)', color: '#F1EAD8', border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 14, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
+                style={{ width: '100%', padding: '13px', background: 'linear-gradient(180deg, var(--crimson-bright) 0%, var(--crimson) 100%)', color: '#F1EAD8', border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 'var(--fs-body)', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
               >
                 {loading ? <><RefreshCw size={14} style={{ animation: 'spin 1s linear infinite' }} /> Composition…</> : <><Dices size={14} /> Composer</>}
               </button>
@@ -841,7 +841,7 @@ export default function GeneratorPage() {
             {/* ── Voie 2 : au temps — la durée est l'input de base ── */}
             {genMode === 'time' && (
             <div className="card" style={{ padding: '18px 20px', marginBottom: 24 }}>
-              <div className="text-flow" style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 14 }}>
+              <div className="text-flow" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginBottom: 14 }}>
                 Dis combien de temps tu as : l&rsquo;atelier dimensionne blocs et mouvements pour tenir exactement dedans.
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8, marginBottom: 12 }}>
@@ -856,7 +856,7 @@ export default function GeneratorPage() {
               <div style={{ display: 'flex', gap: 6, marginBottom: 14, justifyContent: 'center' }}>
                 {[20, 30, 45, 60, 90, 120].map(m => (
                   <button key={m} onClick={() => setTimeTarget(m)} style={{
-                    padding: '5px 14px', borderRadius: 'var(--r-full)', fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                    padding: '5px 14px', borderRadius: 'var(--r-full)', fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: 'pointer',
                     border: `1px solid ${timeTarget === m ? 'var(--crimson)' : 'var(--border)'}`,
                     background: timeTarget === m ? 'var(--crimson-ghost)' : 'transparent',
                     color: timeTarget === m ? 'var(--crimson-bright)' : 'var(--text-dim)',
@@ -884,7 +884,7 @@ export default function GeneratorPage() {
               <button
                 onClick={() => generateRandom(randomDifficulty, timeTarget)}
                 disabled={loading}
-                style={{ width: '100%', padding: '13px', background: 'linear-gradient(180deg, var(--crimson-bright) 0%, var(--crimson) 100%)', color: '#F1EAD8', border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 14, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
+                style={{ width: '100%', padding: '13px', background: 'linear-gradient(180deg, var(--crimson-bright) 0%, var(--crimson) 100%)', color: '#F1EAD8', border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 'var(--fs-body)', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
               >
                 {loading ? <><RefreshCw size={14} style={{ animation: 'spin 1s linear infinite' }} /> Composition…</> : <><Clock size={14} /> Composer {timeTarget} min</>}
               </button>
@@ -902,7 +902,7 @@ export default function GeneratorPage() {
                     {collapsedStructure ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
                   </span>
                 </div>
-                <div style={{ fontSize: 12, color: targetMovements && !durationOk ? 'var(--orange)' : 'var(--text-muted)', marginTop: 2 }}>
+                <div style={{ fontSize: 'var(--fs-sm)', color: targetMovements && !durationOk ? 'var(--orange)' : 'var(--text-muted)', marginTop: 2 }}>
                   {totalMovements} mvts · {fmtMin(totalEstMin)}
                 </div>
               </div>
@@ -914,7 +914,7 @@ export default function GeneratorPage() {
             {/* Hors du replié : « Mes templates » est dans l'en-tête, donc
                 cliquable panneau fermé — l'erreur doit rester visible. */}
             {templatesError && (
-              <div style={{ padding: '8px 12px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 12, color: 'var(--red)', marginBottom: 14 }}>
+              <div style={{ padding: '8px 12px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 'var(--fs-sm)', color: 'var(--red)', marginBottom: 14 }}>
                 ⚠ {templatesError}
               </div>
             )}
@@ -923,11 +923,11 @@ export default function GeneratorPage() {
 
             {showTemplates && templates.length === 0 && (
               <div style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 10, padding: '12px 16px', marginBottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Aucun template trouvé pour ce compte.</span>
+                <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>Aucun template trouvé pour ce compte.</span>
                 {estAdmin && (<button
                   onClick={claimTemplates}
                   disabled={claimingTemplates}
-                  style={{ fontSize: 12, color: 'var(--gold)', background: 'none', border: '1px solid rgba(200,165,95,0.35)', borderRadius: 6, padding: '5px 11px', cursor: claimingTemplates ? 'wait' : 'pointer', whiteSpace: 'nowrap', opacity: claimingTemplates ? 0.6 : 1 }}
+                  style={{ fontSize: 'var(--fs-sm)', color: 'var(--gold)', background: 'none', border: '1px solid rgba(200,165,95,0.35)', borderRadius: 6, padding: '5px 11px', cursor: claimingTemplates ? 'wait' : 'pointer', whiteSpace: 'nowrap', opacity: claimingTemplates ? 0.6 : 1 }}
                 >
                   {claimingTemplates ? '…' : '↩ Récupérer mes anciens templates'}
                 </button>)}
@@ -943,7 +943,7 @@ export default function GeneratorPage() {
                     onMouseLeave={e => (e.currentTarget.style.background = 'var(--bg-card)')}
                   >
                     <span onClick={() => applyTemplate(t)} style={{ flex: 1, cursor: 'pointer' }}>{t.name}</span>
-                    <span style={{ fontSize: 12, color: 'var(--text-dim)', flexShrink: 0 }}>{t.blocks.reduce((s, b) => s + b.count, 0)} mvts</span>
+                    <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', flexShrink: 0 }}>{t.blocks.reduce((s, b) => s + b.count, 0)} mvts</span>
                     <button
                       onClick={async e => {
                         e.stopPropagation()
@@ -987,17 +987,17 @@ export default function GeneratorPage() {
                         <GripVertical size={13} style={{ color: 'var(--text-dim)', cursor: 'grab', flexShrink: 0 }} />
                         <span className="t-micro" style={{ color: 'var(--text-muted)' }}>BLOC {idx + 1}</span>
                         {block.bioTypes.map(bt => (
-                          <span key={bt} style={{ fontSize: 11, padding: '1px 8px', borderRadius: 20, background: `${BIO_TYPE_COLORS[bt]}22`, color: BIO_TYPE_COLORS[bt], border: `1px solid ${BIO_TYPE_COLORS[bt]}44`, fontWeight: 600 }}>
+                          <span key={bt} style={{ fontSize: 'var(--fs-micro)', padding: '1px 8px', borderRadius: 20, background: `${BIO_TYPE_COLORS[bt]}22`, color: BIO_TYPE_COLORS[bt], border: `1px solid ${BIO_TYPE_COLORS[bt]}44`, fontWeight: 600 }}>
                             {BIO_TYPE_ICONS[bt]} {bt}
                           </span>
                         ))}
                         {block.complexities.map(c => (
-                          <span key={c} style={{ fontSize: 11, padding: '1px 8px', borderRadius: 20, background: `${COMPLEXITY_COLORS[c]}22`, color: COMPLEXITY_COLORS[c], border: `1px solid ${COMPLEXITY_COLORS[c]}44`, fontWeight: 600 }}>{c}</span>
+                          <span key={c} style={{ fontSize: 'var(--fs-micro)', padding: '1px 8px', borderRadius: 20, background: `${COMPLEXITY_COLORS[c]}22`, color: COMPLEXITY_COLORS[c], border: `1px solid ${COMPLEXITY_COLORS[c]}44`, fontWeight: 600 }}>{c}</span>
                         ))}
                         {block.equipments.map(eq => (
-                          <span key={eq} style={{ fontSize: 11, padding: '1px 8px', borderRadius: 20, background: 'var(--bg-elevated)', color: 'var(--text-muted)', border: '1px solid var(--border-cartouche)', fontWeight: 600 }}>{EQUIPMENT_ICONS[eq]} {eq}</span>
+                          <span key={eq} style={{ fontSize: 'var(--fs-micro)', padding: '1px 8px', borderRadius: 20, background: 'var(--bg-elevated)', color: 'var(--text-muted)', border: '1px solid var(--border-cartouche)', fontWeight: 600 }}>{EQUIPMENT_ICONS[eq]} {eq}</span>
                         ))}
-                        <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>{block.count} mvt{block.count > 1 ? 's' : ''} · {fmtMin(blockEstMin(block.count, block.sets, block.rest, block.duration))}</span>
+                        <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{block.count} mvt{block.count > 1 ? 's' : ''} · {fmtMin(blockEstMin(block.count, block.sets, block.rest, block.duration))}</span>
                         {block.instructions && (
                           <span style={{ fontSize: 10, color: 'var(--accent)', fontWeight: 600 }}>• instructions</span>
                         )}
@@ -1033,14 +1033,14 @@ export default function GeneratorPage() {
                                   const v = parseInt(e.target.value, 10)
                                   if (!isNaN(v) && v >= 1) updateBlock(block.id, 'count', v)
                                 }}
-                                style={{ width: 56, height: 36, borderRadius: 8, border: `1px dashed ${block.count > 8 ? 'var(--accent)' : 'var(--border)'}`, background: 'transparent', color: 'var(--text-primary)', fontWeight: 700, fontSize: 14, textAlign: 'center', outline: 'none' } as React.CSSProperties}
+                                style={{ width: 56, height: 36, borderRadius: 8, border: `1px dashed ${block.count > 8 ? 'var(--accent)' : 'var(--border)'}`, background: 'transparent', color: 'var(--text-primary)', fontWeight: 700, fontSize: 'var(--fs-body)', textAlign: 'center', outline: 'none' } as React.CSSProperties}
                               />
                               <span style={{ fontSize: 10, fontStyle: 'italic', color: 'var(--text-dim)', whiteSpace: 'nowrap' }}>saisie libre</span>
                             </div>
                           </div>
                         </div>
                         <div style={{ marginBottom: 12 }}>
-                          <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
+                          <label style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
                             TYPE BIOMÉCANIQUE
                             {block.bioTypes.length === 0 && <span style={{ marginLeft: 6, fontWeight: 400, fontStyle: 'italic' }}>· tous</span>}
                           </label>
@@ -1057,7 +1057,7 @@ export default function GeneratorPage() {
                           </div>
                         </div>
                         <div style={{ marginBottom: 12 }}>
-                          <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
+                          <label style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
                             COMPLEXITÉ
                             {block.complexities.length === 0 && <span style={{ marginLeft: 6, fontWeight: 400, fontStyle: 'italic' }}>· toutes</span>}
                           </label>
@@ -1072,7 +1072,7 @@ export default function GeneratorPage() {
                           </div>
                         </div>
                         <div style={{ marginBottom: 12 }}>
-                          <label style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
+                          <label style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', display: 'block', marginBottom: 6 }}>
                             MATÉRIEL
                             {block.equipments.length === 0 && <span style={{ marginLeft: 6, fontWeight: 400, fontStyle: 'italic' }}>· tous</span>}
                           </label>
@@ -1080,7 +1080,7 @@ export default function GeneratorPage() {
                             {EQUIPMENT_TYPES.map(eq => {
                               const active = block.equipments.includes(eq)
                               return (
-                                <button key={eq} onClick={() => toggleBlockArr(block.id, 'equipments', eq)} style={{ padding: '5px 12px', borderRadius: 20, fontSize: 12, cursor: 'pointer', border: `1px solid ${active ? 'var(--text-primary)' : 'var(--border)'}`, background: active ? 'rgba(255,255,255,0.12)' : 'var(--bg-elevated)', color: active ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: active ? 700 : 400 }}>
+                                <button key={eq} onClick={() => toggleBlockArr(block.id, 'equipments', eq)} style={{ padding: '5px 12px', borderRadius: 20, fontSize: 'var(--fs-sm)', cursor: 'pointer', border: `1px solid ${active ? 'var(--text-primary)' : 'var(--border)'}`, background: active ? 'rgba(255,255,255,0.12)' : 'var(--bg-elevated)', color: active ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: active ? 700 : 400 }}>
                                   {EQUIPMENT_ICONS[eq]} {eq}
                                 </button>
                               )
@@ -1106,7 +1106,7 @@ export default function GeneratorPage() {
                               const active = mode === 'durée' ? block.duration != null : block.duration == null
                               return (
                                 <button key={mode} onClick={() => updateBlock(block.id, 'duration', mode === 'durée' ? (block.duration ?? 45) : null)}
-                                  style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: `1px solid ${active ? (mode === 'durée' ? 'rgba(99,179,237,0.5)' : 'rgba(200,165,95,0.5)') : 'var(--border)'}`, background: active ? (mode === 'durée' ? 'rgba(99,179,237,0.12)' : 'rgba(200,165,95,0.1)') : 'transparent', color: active ? (mode === 'durée' ? 'var(--blue)' : 'var(--gold)') : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                  style={{ padding: '2px 10px', borderRadius: 20, fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: 'pointer', border: `1px solid ${active ? (mode === 'durée' ? 'rgba(99,179,237,0.5)' : 'rgba(200,165,95,0.5)') : 'var(--border)'}`, background: active ? (mode === 'durée' ? 'rgba(99,179,237,0.12)' : 'rgba(200,165,95,0.1)') : 'transparent', color: active ? (mode === 'durée' ? 'var(--blue)' : 'var(--gold)') : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                   {mode === 'durée' ? '⏱ Durée' : 'Reps'}
                                 </button>
                               )
@@ -1176,7 +1176,7 @@ export default function GeneratorPage() {
                   background: videoOnly ? 'var(--crimson-ghost)' : 'var(--bg-card)',
                   border: `1px solid ${videoOnly ? 'var(--crimson-border)' : 'var(--border)'}`,
                   borderRadius: 8, cursor: 'pointer',
-                  fontSize: 12, fontWeight: videoOnly ? 700 : 500,
+                  fontSize: 'var(--fs-sm)', fontWeight: videoOnly ? 700 : 500,
                   color: videoOnly ? 'var(--crimson-bright)' : 'var(--text-muted)',
                   transition: 'all 0.15s',
                 }}
@@ -1191,7 +1191,7 @@ export default function GeneratorPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-card)', border: `1px solid ${targetMovements && !durationOk ? 'var(--orange)' : 'var(--border)'}`, borderRadius: 8, padding: '8px 12px', transition: 'border-color 0.2s' }}>
                 <Clock size={14} color={targetMovements && !durationOk ? 'var(--orange)' : 'var(--text-muted)'} />
                 <input type="number" value={duration} onChange={e => setDuration(e.target.value)} placeholder="30" min={1} max={180}
-                  style={{ background: 'none', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 14, width: '100%' }} />
+                  style={{ background: 'none', border: 'none', outline: 'none', color: 'var(--text-primary)', fontSize: 'var(--fs-body)', width: '100%' }} />
               </div>
             </div>
 
@@ -1199,20 +1199,20 @@ export default function GeneratorPage() {
             {targetMovements && (
               <div style={{ marginTop: 10, padding: '10px 14px', borderRadius: 9, background: durationOk ? 'var(--green-ghost)' : 'var(--orange-ghost)', border: `1px solid ${durationOk ? 'rgba(187,176,147,0.35)' : 'rgba(200,165,95,0.35)'}`, display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: durationOk ? 'var(--green)' : 'var(--orange)' }}>
+                  <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: durationOk ? 'var(--green)' : 'var(--orange)' }}>
                     {durationOk
                       ? `✓ Structure adaptée pour ${duration} min`
                       : `Cible ${duration} min → ${targetMovements} mouvements recommandés`}
                   </div>
                   {!durationOk && (
-                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                    <div style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-muted)', marginTop: 2 }}>
                       Structure actuelle : {totalMovements} mvts ({durationDelta > 0 ? '+' : ''}{durationDelta} vs cible) · {fmtMin(totalEstMin)} estimé
                     </div>
                   )}
                 </div>
                 {!durationOk && (
                   <button onClick={adaptToDuration}
-                    style={{ flexShrink: 0, padding: '5px 12px', background: 'var(--orange)', border: 'none', borderRadius: 7, color: 'var(--ink)', fontSize: 12, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                    style={{ flexShrink: 0, padding: '5px 12px', background: 'var(--orange)', border: 'none', borderRadius: 7, color: 'var(--ink)', fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                     Adapter
                   </button>
                 )}
@@ -1238,7 +1238,7 @@ export default function GeneratorPage() {
                   </button>
                 </div>
                 {saveTemplateError && (
-                  <div style={{ marginTop: 8, padding: '8px 12px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 12, color: 'var(--red)' }}>
+                  <div style={{ marginTop: 8, padding: '8px 12px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 'var(--fs-sm)', color: 'var(--red)' }}>
                     ⚠ {saveTemplateError}
                   </div>
                 )}
@@ -1266,7 +1266,7 @@ export default function GeneratorPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div className="t-lg tnum">{generated.length} mouvements · {fmtMin(totalEstMin)}</div>
                       {resultDifficulty && (
-                        <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: `${COMPLEXITY_COLORS[resultDifficulty]}18`, color: COMPLEXITY_COLORS[resultDifficulty], border: `1px solid ${COMPLEXITY_COLORS[resultDifficulty]}40` }}>
+                        <span style={{ padding: '2px 10px', borderRadius: 20, fontSize: 'var(--fs-micro)', fontWeight: 700, background: `${COMPLEXITY_COLORS[resultDifficulty]}18`, color: COMPLEXITY_COLORS[resultDifficulty], border: `1px solid ${COMPLEXITY_COLORS[resultDifficulty]}40` }}>
                           {resultDifficulty}
                         </span>
                       )}
@@ -1296,17 +1296,17 @@ export default function GeneratorPage() {
                           >
                             <span className="t-micro">BLOC {bi + 1}</span>
                             {block.bioTypes.map(bt => (
-                              <span key={bt} style={{ fontSize: 11, padding: '1px 8px', borderRadius: 20, background: `${BIO_TYPE_COLORS[bt]}22`, color: BIO_TYPE_COLORS[bt], border: `1px solid ${BIO_TYPE_COLORS[bt]}44`, fontWeight: 600 }}>
+                              <span key={bt} style={{ fontSize: 'var(--fs-micro)', padding: '1px 8px', borderRadius: 20, background: `${BIO_TYPE_COLORS[bt]}22`, color: BIO_TYPE_COLORS[bt], border: `1px solid ${BIO_TYPE_COLORS[bt]}44`, fontWeight: 600 }}>
                                 {BIO_TYPE_ICONS[bt]} {bt}
                               </span>
                             ))}
                             {block.complexities.map(c => (
-                              <span key={c} style={{ fontSize: 11, padding: '1px 8px', borderRadius: 20, background: `${COMPLEXITY_COLORS[c]}22`, color: COMPLEXITY_COLORS[c], border: `1px solid ${COMPLEXITY_COLORS[c]}44`, fontWeight: 600 }}>{c}</span>
+                              <span key={c} style={{ fontSize: 'var(--fs-micro)', padding: '1px 8px', borderRadius: 20, background: `${COMPLEXITY_COLORS[c]}22`, color: COMPLEXITY_COLORS[c], border: `1px solid ${COMPLEXITY_COLORS[c]}44`, fontWeight: 600 }}>{c}</span>
                             ))}
                             {block.equipments.map(eq => (
-                              <span key={eq} style={{ fontSize: 11, padding: '1px 8px', borderRadius: 20, background: 'var(--bg-elevated)', color: 'var(--text-muted)', border: '1px solid var(--border-cartouche)', fontWeight: 600 }}>{EQUIPMENT_ICONS[eq]} {eq}</span>
+                              <span key={eq} style={{ fontSize: 'var(--fs-micro)', padding: '1px 8px', borderRadius: 20, background: 'var(--bg-elevated)', color: 'var(--text-muted)', border: '1px solid var(--border-cartouche)', fontWeight: 600 }}>{EQUIPMENT_ICONS[eq]} {eq}</span>
                             ))}
-                            <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>
+                            <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>
                               {fmtMin(estimateWorkoutMinutes(
                                 movs.map((m, j) => ({
                                   sets: params[offset + j]?.sets ?? DEFAULT_SETS, reps: params[offset + j]?.reps ?? DEFAULT_REPS,
@@ -1327,7 +1327,7 @@ export default function GeneratorPage() {
                               <button
                                 onClick={e => { e.stopPropagation(); toggleBlockDuration(bi, movs, offset) }}
                                 title={allTimed ? 'Repasser en mode reps' : 'Tout le bloc en mode durée'}
-                                style={{ flexShrink: 0, background: allTimed ? 'rgba(99,179,237,0.15)' : 'none', border: allTimed ? '1px solid rgba(99,179,237,0.4)' : '1px solid var(--border)', borderRadius: 6, cursor: 'pointer', padding: '2px 8px', color: allTimed ? 'var(--blue)' : 'var(--text-dim)', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
+                                style={{ flexShrink: 0, background: allTimed ? 'rgba(99,179,237,0.15)' : 'none', border: allTimed ? '1px solid rgba(99,179,237,0.4)' : '1px solid var(--border)', borderRadius: 6, cursor: 'pointer', padding: '2px 8px', color: allTimed ? 'var(--blue)' : 'var(--text-dim)', fontSize: 'var(--fs-micro)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
                               >
                                 <Clock size={11} /> Durée
                               </button>
@@ -1337,7 +1337,7 @@ export default function GeneratorPage() {
                             <button
                               onClick={() => toggleResultSuperset(bi)}
                               title={block.superset ? 'Désactiver superset' : 'Activer superset pour ce bloc'}
-                              style={{ flexShrink: 0, background: block.superset ? 'var(--crimson-ghost)' : 'none', border: block.superset ? '1px solid var(--crimson-border)' : '1px solid var(--border)', borderRadius: 6, cursor: 'pointer', padding: '2px 8px', color: block.superset ? 'var(--crimson-bright)' : 'var(--text-dim)', fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
+                              style={{ flexShrink: 0, background: block.superset ? 'var(--crimson-ghost)' : 'none', border: block.superset ? '1px solid var(--crimson-border)' : '1px solid var(--border)', borderRadius: 6, cursor: 'pointer', padding: '2px 8px', color: block.superset ? 'var(--crimson-bright)' : 'var(--text-dim)', fontSize: 'var(--fs-micro)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}
                             >
                               <Zap size={11} /> Superset
                             </button>
@@ -1371,7 +1371,7 @@ export default function GeneratorPage() {
                         {!resultCollapsed && block.instructions && (
                           <div
                             className="rich-content"
-                            style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '7px 12px', marginBottom: 8, fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}
+                            style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '7px 12px', marginBottom: 8, fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', lineHeight: 1.5 }}
                             dangerouslySetInnerHTML={{ __html: block.instructions }}
                           />
                         )}
@@ -1390,11 +1390,11 @@ export default function GeneratorPage() {
                                       {BIO_TYPE_ICONS[m.bioType] || '⚡'}
                                     </div>
                                     <div style={{ minWidth: 0 }}>
-                                      <div style={{ fontWeight: 600, fontSize: 14, textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{m.name}</div>
+                                      <div style={{ fontWeight: 600, fontSize: 'var(--fs-body)', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{m.name}</div>
                                       <div style={{ display: 'flex', gap: 6, marginTop: 3 }}>
-                                        <span style={{ fontSize: 12, color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)' }}>{m.bioType}</span>
-                                        <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>·</span>
-                                        <span style={{ fontSize: 12, color: COMPLEXITY_COLORS[m.complexity] || 'var(--text-muted)' }}>{m.complexity}</span>
+                                        <span style={{ fontSize: 'var(--fs-sm)', color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)' }}>{m.bioType}</span>
+                                        <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)' }}>·</span>
+                                        <span style={{ fontSize: 'var(--fs-sm)', color: COMPLEXITY_COLORS[m.complexity] || 'var(--text-muted)' }}>{m.complexity}</span>
                                       </div>
                                     </div>
                                   </div>
@@ -1402,7 +1402,7 @@ export default function GeneratorPage() {
                                     <button
                                       onClick={() => setSubstitutingIndex(i)}
                                       title="Remplacer ce mouvement (choisir ou tirer au hasard, avec filtres)"
-                                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 7, color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}
+                                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 7, color: 'var(--text-muted)', fontSize: 'var(--fs-micro)', cursor: 'pointer' }}
                                     >
                                       <Search size={11} /> Remplacer
                                     </button>
@@ -1415,7 +1415,7 @@ export default function GeneratorPage() {
                                     >
                                       <Trash2 size={11} />
                                     </button>
-                                    <span style={{ fontSize: 11, color: 'var(--text-dim)', fontWeight: 700 }}>#{i + 1}</span>
+                                    <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', fontWeight: 700 }}>#{i + 1}</span>
                                   </div>
                                 </div>
 
@@ -1427,7 +1427,7 @@ export default function GeneratorPage() {
                                       const active = mode === 'durée' ? params[i]?.duration != null : params[i]?.duration == null
                                       return (
                                         <button key={mode} onClick={() => setParam(i, 'duration', mode === 'durée' ? (params[i]?.duration ?? 45) : null)}
-                                          style={{ padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: `1px solid ${active ? (mode === 'durée' ? 'rgba(99,179,237,0.5)' : 'rgba(200,165,95,0.5)') : 'var(--border)'}`, background: active ? (mode === 'durée' ? 'rgba(99,179,237,0.12)' : 'rgba(200,165,95,0.1)') : 'transparent', color: active ? (mode === 'durée' ? 'var(--blue)' : 'var(--gold)') : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                          style={{ padding: '2px 10px', borderRadius: 20, fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: 'pointer', border: `1px solid ${active ? (mode === 'durée' ? 'rgba(99,179,237,0.5)' : 'rgba(200,165,95,0.5)') : 'var(--border)'}`, background: active ? (mode === 'durée' ? 'rgba(99,179,237,0.12)' : 'rgba(200,165,95,0.1)') : 'transparent', color: active ? (mode === 'durée' ? 'var(--blue)' : 'var(--gold)') : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                           {mode === 'durée' ? '⏱ Durée' : 'Reps'}
                                         </button>
                                       )
@@ -1445,7 +1445,7 @@ export default function GeneratorPage() {
                                           <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap', justifyContent: 'center' }}>
                                             {[15, 20, 30, 45, 60, 90, 120].map(s => (
                                               <button key={s} onClick={() => setParam(i, 'duration', s)}
-                                                style={{ padding: '3px 7px', borderRadius: 6, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: `1px solid ${params[i]?.duration === s ? 'rgba(99,179,237,0.5)' : 'var(--border)'}`, background: params[i]?.duration === s ? 'rgba(99,179,237,0.15)' : 'var(--bg-elevated)', color: params[i]?.duration === s ? 'var(--blue)' : 'var(--text-dim)' }}>
+                                                style={{ padding: '3px 7px', borderRadius: 6, fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: 'pointer', border: `1px solid ${params[i]?.duration === s ? 'rgba(99,179,237,0.5)' : 'var(--border)'}`, background: params[i]?.duration === s ? 'rgba(99,179,237,0.15)' : 'var(--bg-elevated)', color: params[i]?.duration === s ? 'var(--blue)' : 'var(--text-dim)' }}>
                                                 {s}s
                                               </button>
                                             ))}
@@ -1456,7 +1456,7 @@ export default function GeneratorPage() {
                                               value={![15,20,30,45,60,90,120].includes(params[i]?.duration ?? 0) ? (params[i]?.duration ?? '') : ''}
                                               placeholder="libre"
                                               onChange={e => { const v = Number(e.target.value); if (v >= 5) setParam(i, 'duration', v) }}
-                                              style={{ width: 54, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 6, padding: '3px 6px', color: 'var(--blue)', fontSize: 11, fontWeight: 700, outline: 'none', textAlign: 'center' }}
+                                              style={{ width: 54, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 6, padding: '3px 6px', color: 'var(--blue)', fontSize: 'var(--fs-micro)', fontWeight: 700, outline: 'none', textAlign: 'center' }}
                                             />
                                             <span style={{ fontSize: 10, color: 'var(--blue)' }}>s</span>
                                           </div>
@@ -1483,14 +1483,14 @@ export default function GeneratorPage() {
                           <button
                             onClick={() => addRandomToResultBlock(bi)}
                             disabled={addingRandomToBlock === bi}
-                            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '7px 10px', background: 'var(--bg-elevated)', border: '1px dashed var(--border-cartouche)', borderRadius: 8, color: 'var(--text-dim)', fontSize: 12, cursor: addingRandomToBlock === bi ? 'wait' : 'pointer', opacity: addingRandomToBlock === bi ? 0.6 : 1 }}
+                            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '7px 10px', background: 'var(--bg-elevated)', border: '1px dashed var(--border-cartouche)', borderRadius: 8, color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', cursor: addingRandomToBlock === bi ? 'wait' : 'pointer', opacity: addingRandomToBlock === bi ? 0.6 : 1 }}
                           >
                             <RefreshCw size={11} style={addingRandomToBlock === bi ? { animation: 'spin 1s linear infinite' } : {}} />
                             Mouvement aléatoire
                           </button>
                           <button
                             onClick={() => setAddingToBlockIndex(bi)}
-                            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '7px 10px', background: 'var(--bg-elevated)', border: '1px dashed var(--border-cartouche)', borderRadius: 8, color: 'var(--text-dim)', fontSize: 12, cursor: 'pointer' }}
+                            style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '7px 10px', background: 'var(--bg-elevated)', border: '1px dashed var(--border-cartouche)', borderRadius: 8, color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', cursor: 'pointer' }}
                           >
                             <Search size={11} /> Depuis le syllabus
                           </button>
@@ -1501,7 +1501,7 @@ export default function GeneratorPage() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}>
                             <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
                             <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '5px 10px' }}>
-                              <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>⏸</span>
+                              <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>⏸</span>
                               <Stepper
                                 value={blockRests[bi] ?? globalBlockRest}
                                 min={0}
@@ -1509,7 +1509,7 @@ export default function GeneratorPage() {
                                 step={15}
                                 onChange={v => setBlockRests(prev => prev.map((r, i) => i === bi ? v : r))}
                               />
-                              <span style={{ fontSize: 11, color: 'var(--text-dim)', whiteSpace: 'nowrap' }}>sec entre blocs</span>
+                              <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', whiteSpace: 'nowrap' }}>sec entre blocs</span>
                             </div>
                             <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
                           </div>
@@ -1522,7 +1522,7 @@ export default function GeneratorPage() {
                 {/* Add a new block to the result */}
                 <button
                   onClick={addResultBlock}
-                  style={{ width: '100%', marginBottom: 20, padding: '9px', border: '1px dashed var(--border)', borderRadius: 10, background: 'none', color: 'var(--text-dim)', fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                  style={{ width: '100%', marginBottom: 20, padding: '9px', border: '1px dashed var(--border)', borderRadius: 10, background: 'none', color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                   onMouseEnter={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.borderColor = 'var(--text-dim)' }}
                   onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-dim)'; e.currentTarget.style.borderColor = 'var(--border)' }}
                 >
@@ -1538,7 +1538,7 @@ export default function GeneratorPage() {
                       <RichEditor value={workoutDescription} onChange={setWorkoutDescription} placeholder="Décris cette séance…" minHeight={60} />
                     </div>
                     {saveError && (
-                      <div style={{ padding: '8px 12px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 12, color: 'var(--red)', marginBottom: 8 }}>
+                      <div style={{ padding: '8px 12px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 'var(--fs-sm)', color: 'var(--red)', marginBottom: 8 }}>
                         ⚠ {saveError}
                       </div>
                     )}
@@ -1547,7 +1547,7 @@ export default function GeneratorPage() {
                     </button>
 
                     {launchError && (
-                      <div style={{ marginTop: 8, padding: '7px 12px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 12, color: 'var(--red)' }}>
+                      <div style={{ marginTop: 8, padding: '7px 12px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 'var(--fs-sm)', color: 'var(--red)' }}>
                         ⚠ {launchError}
                       </div>
                     )}
@@ -1558,8 +1558,8 @@ export default function GeneratorPage() {
                   </div>
                 ) : (
                   <div style={{ background: 'var(--bg-card)', border: '1px solid var(--green)', borderRadius: 10, padding: 16, textAlign: 'center' }}>
-                    <div style={{ color: 'var(--green)', fontWeight: 700, fontSize: 14 }}>✓ Séance sauvegardée !</div>
-                    <a href={`/workouts/${savedId}`} style={{ fontSize: 12, color: 'var(--text-muted)', display: 'block', marginTop: 4 }}>Voir la séance →</a>
+                    <div style={{ color: 'var(--green)', fontWeight: 700, fontSize: 'var(--fs-body)' }}>✓ Séance sauvegardée !</div>
+                    <a href={`/workouts/${savedId}`} style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', display: 'block', marginTop: 4 }}>Voir la séance →</a>
                   </div>
                 )}
               </div>
@@ -1595,7 +1595,7 @@ function Stepper({ value, min, max, step = 1, onChange }: { value: number; min: 
         style={{ width: 30, height: 30, background: 'none', border: 'none', cursor: value > min ? 'pointer' : 'default', color: value > min ? 'var(--text-primary)' : 'var(--text-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <Minus size={12} />
       </button>
-      <span style={{ width: 32, textAlign: 'center', fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{value}</span>
+      <span style={{ width: 32, textAlign: 'center', fontSize: 'var(--fs-body)', fontWeight: 700, color: 'var(--text-primary)' }}>{value}</span>
       <button onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}
         style={{ width: 30, height: 30, background: 'none', border: 'none', cursor: value < max ? 'pointer' : 'default', color: value < max ? 'var(--text-primary)' : 'var(--text-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <Plus size={12} />
@@ -1610,7 +1610,7 @@ function RepsInput({ value, onChange }: { value: string; onChange: (v: string) =
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <input value={value} onChange={e => onChange(e.target.value)} placeholder="10"
-        style={{ width: 80, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '6px 10px', color: 'var(--text-primary)', fontSize: 14, fontWeight: 700, outline: 'none', textAlign: 'center' }} />
+        style={{ width: 80, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '6px 10px', color: 'var(--text-primary)', fontSize: 'var(--fs-body)', fontWeight: 700, outline: 'none', textAlign: 'center' }} />
       <button type="button" onClick={() => onChange(isFailure ? DEFAULT_REPS : FAILURE_REPS)}
         title="Séries jusqu'à l'échec"
         style={{ fontSize: 10, padding: '5px 8px', borderRadius: 20, cursor: 'pointer', fontWeight: 700, border: `1px solid ${isFailure ? 'var(--red)' : 'var(--border)'}`, background: isFailure ? 'rgba(239,68,68,0.12)' : 'var(--bg-elevated)', color: isFailure ? 'var(--red)' : 'var(--text-dim)' }}>
