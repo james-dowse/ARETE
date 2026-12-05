@@ -35,7 +35,7 @@ function CopyLinkButton({ token }: { token: string }) {
     <button
       onClick={copy}
       title="Copier le lien d'invitation"
-      style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px', color: copied ? 'var(--green)' : 'var(--text-dim)', fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s' }}
+      style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px', color: copied ? 'var(--green)' : 'var(--text-dim)', fontSize: 'var(--fs-micro)', fontWeight: 600, cursor: 'pointer', transition: 'all 0.15s' }}
     >
       {copied ? <Check size={11} /> : <Copy size={11} />}
       {copied ? 'Copié !' : 'Copier le lien'}
@@ -125,14 +125,14 @@ export default function UsersClient({ adminEmail }: { adminEmail: string }) {
         {/* Header */}
         <div style={{ marginBottom: 32 }}>
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: 0 }}>Utilisateurs</h1>
-          <p style={{ color: 'var(--text-muted)', marginTop: 6, fontSize: 14 }}>
+          <p style={{ color: 'var(--text-muted)', marginTop: 6, fontSize: 'var(--fs-body)' }}>
             Accès sur invitation uniquement · {users.length} utilisateur{users.length !== 1 ? 's' : ''}
           </p>
         </div>
 
         {/* Invite form */}
         <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 14, padding: 24, marginBottom: 28, boxShadow: 'var(--shadow-sm)' }}>
-          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 0.8, color: 'var(--text-muted)', marginBottom: 14 }}>
+          <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: 0.8, color: 'var(--text-muted)', marginBottom: 14 }}>
             INVITER UN UTILISATEUR
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
@@ -144,7 +144,7 @@ export default function UsersClient({ adminEmail }: { adminEmail: string }) {
                 onChange={e => { setEmail(e.target.value); setFeedback(null) }}
                 onKeyDown={e => e.key === 'Enter' && invite()}
                 placeholder="prenom@exemple.com"
-                style={{ background: 'none', border: 'none', outline: 'none', fontSize: 14, color: 'var(--text-primary)', flex: 1 }}
+                style={{ background: 'none', border: 'none', outline: 'none', fontSize: 'var(--fs-body)', color: 'var(--text-primary)', flex: 1 }}
               />
             </div>
             <button
@@ -181,7 +181,7 @@ export default function UsersClient({ adminEmail }: { adminEmail: string }) {
         </div>
 
         {/* Note config email si pas de clé */}
-        <div style={{ marginBottom: 24, padding: '10px 14px', background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 10, fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ marginBottom: 24, padding: '10px 14px', background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 10, fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 8 }}>
           <Link2 size={13} style={{ flexShrink: 0 }} />
           Pour activer l'envoi d'emails, renseigne <code style={{ color: 'var(--text-primary)', background: 'var(--bg-elevated)', padding: '1px 5px', borderRadius: 4 }}>RESEND_API_KEY</code> dans le fichier <code style={{ color: 'var(--text-primary)', background: 'var(--bg-elevated)', padding: '1px 5px', borderRadius: 4 }}>.env</code>.
           En attendant, copie le lien manuellement après chaque invitation.
@@ -258,7 +258,7 @@ function SectionLabel({ icon, label, color }: { icon: React.ReactNode; label: st
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10, color }}>
       {icon}
-      <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 0.8, textTransform: 'uppercase' }}>{label}</span>
+      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: 0.8, textTransform: 'uppercase' }}>{label}</span>
     </div>
   )
 }
@@ -272,10 +272,10 @@ function InviteLinkBox({ url }: { url: string }) {
   }
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '8px 12px' }}>
-      <span style={{ flex: 1, fontSize: 11, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{url}</span>
+      <span style={{ flex: 1, fontSize: 'var(--fs-micro)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{url}</span>
       <button
         onClick={copy}
-        style={{ display: 'flex', alignItems: 'center', gap: 5, background: copied ? 'rgba(187,176,147,0.15)' : 'var(--bg-card)', border: `1px solid ${copied ? 'rgba(187,176,147,0.3)' : 'var(--border)'}`, borderRadius: 6, padding: '5px 10px', color: copied ? 'var(--green)' : 'var(--text-primary)', fontSize: 12, fontWeight: 700, cursor: 'pointer', flexShrink: 0, transition: 'all 0.15s' }}
+        style={{ display: 'flex', alignItems: 'center', gap: 5, background: copied ? 'rgba(187,176,147,0.15)' : 'var(--bg-card)', border: `1px solid ${copied ? 'rgba(187,176,147,0.3)' : 'var(--border)'}`, borderRadius: 6, padding: '5px 10px', color: copied ? 'var(--green)' : 'var(--text-primary)', fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: 'pointer', flexShrink: 0, transition: 'all 0.15s' }}
       >
         {copied ? <Check size={12} /> : <Copy size={12} />}
         {copied ? 'Copié !' : 'Copier'}
@@ -350,7 +350,7 @@ function AdminProfileModal({ profile, onClose, onSaved }: { profile: UserProfile
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
           <div>
             <div style={{ fontWeight: 800, fontSize: 18 }}>Profil utilisateur</div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 3 }}>{profile.email}</div>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginTop: 3 }}>{profile.email}</div>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 6, color: 'var(--text-muted)', borderRadius: 6 }}>
             <X size={18} />
@@ -372,20 +372,20 @@ function AdminProfileModal({ profile, onClose, onSaved }: { profile: UserProfile
             )}
           </div>
           <div>
-            <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 6 }}>{(firstName || lastName) ? `${firstName} ${lastName}`.trim() : profile.email}</div>
+            <div style={{ fontWeight: 600, fontSize: 'var(--fs-body)', marginBottom: 6 }}>{(firstName || lastName) ? `${firstName} ${lastName}`.trim() : profile.email}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               <button
                 onClick={() => fileRef.current?.click()}
-                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 11px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 7, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 11px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 7, fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: 'pointer' }}
               >
                 <Camera size={11} /> {avatarUrl ? 'Changer' : 'Ajouter une photo'}
               </button>
               {avatarUrl && (
-                <button onClick={handleRemoveAvatar} style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: '1px solid var(--border)', borderRadius: 7, padding: '5px 10px', color: 'var(--text-muted)', fontSize: 11, cursor: 'pointer' }}>
+                <button onClick={handleRemoveAvatar} style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'none', border: '1px solid var(--border)', borderRadius: 7, padding: '5px 10px', color: 'var(--text-muted)', fontSize: 'var(--fs-micro)', cursor: 'pointer' }}>
                   <Trash2 size={10} /> Supprimer
                 </button>
               )}
-              <span style={{ padding: '2px 8px', borderRadius: 20, background: profile.status === 'accepted' ? 'rgba(187,176,147,0.1)' : 'rgba(245,158,11,0.1)', color: profile.status === 'accepted' ? 'var(--green)' : 'var(--orange)', fontWeight: 600, fontSize: 11 }}>
+              <span style={{ padding: '2px 8px', borderRadius: 20, background: profile.status === 'accepted' ? 'rgba(187,176,147,0.1)' : 'rgba(245,158,11,0.1)', color: profile.status === 'accepted' ? 'var(--green)' : 'var(--orange)', fontWeight: 600, fontSize: 'var(--fs-micro)' }}>
                 {profile.status === 'accepted' ? 'Actif' : 'En attente'}
               </span>
             </div>
@@ -396,30 +396,30 @@ function AdminProfileModal({ profile, onClose, onSaved }: { profile: UserProfile
         {/* Fields */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
           <div>
-            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, display: 'block', marginBottom: 6 }}>PRÉNOM</label>
+            <label style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, display: 'block', marginBottom: 6 }}>PRÉNOM</label>
             <input
               value={firstName} onChange={e => setFirstName(e.target.value)}
               placeholder="Jean"
-              style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '8px 11px', color: 'var(--text-primary)', fontSize: 14, outline: 'none', boxSizing: 'border-box' }}
+              style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '8px 11px', color: 'var(--text-primary)', fontSize: 'var(--fs-body)', outline: 'none', boxSizing: 'border-box' }}
             />
           </div>
           <div>
-            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, display: 'block', marginBottom: 6 }}>NOM</label>
+            <label style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, display: 'block', marginBottom: 6 }}>NOM</label>
             <input
               value={lastName} onChange={e => setLastName(e.target.value)}
               placeholder="Dupont"
-              style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '8px 11px', color: 'var(--text-primary)', fontSize: 14, outline: 'none', boxSizing: 'border-box' }}
+              style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '8px 11px', color: 'var(--text-primary)', fontSize: 'var(--fs-body)', outline: 'none', boxSizing: 'border-box' }}
             />
           </div>
         </div>
 
         <div style={{ marginBottom: 20 }}>
-          <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, display: 'block', marginBottom: 6 }}>DESCRIPTION</label>
+          <label style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, display: 'block', marginBottom: 6 }}>DESCRIPTION</label>
           <textarea
             value={bio} onChange={e => setBio(e.target.value)}
             placeholder="Quelques mots sur la pratique, les objectifs…"
             rows={3}
-            style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '8px 11px', color: 'var(--text-primary)', fontSize: 14, outline: 'none', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6, boxSizing: 'border-box' }}
+            style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '8px 11px', color: 'var(--text-primary)', fontSize: 'var(--fs-body)', outline: 'none', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6, boxSizing: 'border-box' }}
           />
         </div>
 
@@ -449,18 +449,18 @@ function UserRow({ user, onRevoke, isProtected, onEditProfile, onAssignWod }: { 
     <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 10, padding: '12px 16px', boxShadow: 'var(--shadow-sm)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         {/* Avatar */}
-        <div style={{ width: 36, height: 36, borderRadius: '50%', flexShrink: 0, background: accepted ? 'rgba(187,176,147,0.1)' : 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, color: accepted ? 'var(--green)' : 'var(--orange)' }}>
+        <div style={{ width: 36, height: 36, borderRadius: '50%', flexShrink: 0, background: accepted ? 'rgba(187,176,147,0.1)' : 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-body)', fontWeight: 700, color: accepted ? 'var(--green)' : 'var(--orange)' }}>
           {user.email[0].toUpperCase()}
         </div>
 
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.email}</div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+          <div style={{ fontWeight: 600, fontSize: 'var(--fs-body)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.email}</div>
+          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginTop: 2 }}>
             {accepted ? `Actif depuis le ${date}` : `Invité le ${date}`}
           </div>
         </div>
 
-        <span style={{ fontSize: 11, padding: '3px 10px', borderRadius: 20, fontWeight: 600, flexShrink: 0, background: accepted ? 'rgba(187,176,147,0.1)' : 'rgba(245,158,11,0.1)', color: accepted ? 'var(--green)' : 'var(--orange)', border: `1px solid ${accepted ? 'rgba(187,176,147,0.25)' : 'rgba(245,158,11,0.25)'}` }}>
+        <span style={{ fontSize: 'var(--fs-micro)', padding: '3px 10px', borderRadius: 20, fontWeight: 600, flexShrink: 0, background: accepted ? 'rgba(187,176,147,0.1)' : 'rgba(245,158,11,0.1)', color: accepted ? 'var(--green)' : 'var(--orange)', border: `1px solid ${accepted ? 'rgba(187,176,147,0.25)' : 'rgba(245,158,11,0.25)'}` }}>
           {accepted ? 'Actif' : 'En attente'}
         </span>
 
@@ -575,7 +575,7 @@ function AssignWodModal({ user, onClose }: { user: { id: string; email: string }
         </div>
 
         {done ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--green)', fontSize: 14, padding: '8px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--green)', fontSize: 'var(--fs-body)', padding: '8px 0' }}>
             <CheckCircle size={16} /> WOD assigné, notification envoyée.
           </div>
         ) : (
@@ -593,9 +593,9 @@ function AssignWodModal({ user, onClose }: { user: { id: string; email: string }
                   />
                 </div>
                 <div style={{ maxHeight: 220, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {searching && <div style={{ fontSize: 12, color: 'var(--text-dim)', padding: '8px 4px' }}>Recherche…</div>}
+                  {searching && <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', padding: '8px 4px' }}>Recherche…</div>}
                   {!searching && query.trim().length >= 2 && results.length === 0 && (
-                    <div style={{ fontSize: 12, color: 'var(--text-dim)', padding: '8px 4px' }}>Aucun résultat</div>
+                    <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', padding: '8px 4px' }}>Aucun résultat</div>
                   )}
                   {results.map(w => (
                     <button
@@ -604,7 +604,7 @@ function AssignWodModal({ user, onClose }: { user: { id: string; email: string }
                       style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', textAlign: 'left', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', color: 'var(--text-primary)', fontSize: 13 }}
                     >
                       <span>{w.name}</span>
-                      {w.duration && <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>{w.duration} min</span>}
+                      {w.duration && <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{w.duration} min</span>}
                     </button>
                   ))}
                 </div>
@@ -615,7 +615,7 @@ function AssignWodModal({ user, onClose }: { user: { id: string; email: string }
                   <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--gold)' }}>{selected.name}</span>
                   <button onClick={() => setSelected(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11.5, color: 'var(--text-dim)' }}>Changer</button>
                 </div>
-                <label style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Note (optionnel)</label>
+                <label style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Note (optionnel)</label>
                 <textarea
                   value={note}
                   onChange={e => setNote(e.target.value)}
@@ -623,7 +623,7 @@ function AssignWodModal({ user, onClose }: { user: { id: string; email: string }
                   maxLength={280}
                   style={{ width: '100%', marginTop: 6, marginBottom: 12, padding: '8px 10px', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 6, color: 'var(--text-primary)', fontSize: 13, fontFamily: 'inherit', resize: 'vertical' }}
                 />
-                <label style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Date prévue (optionnel)</label>
+                <label style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: '0.04em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>Date prévue (optionnel)</label>
                 <input
                   type="date"
                   value={scheduledFor}
