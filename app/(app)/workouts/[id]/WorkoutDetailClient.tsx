@@ -227,10 +227,25 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
     // La position visée est comptée AVANT le retrait : si on descend un bloc,
     // tout ce qui le suivait a reculé d’un cran.
     const vers = Math.max(0, Math.min(pos > depuis ? pos - 1 : pos, ids.length))
+    // Reposé à sa place : rien ne doit changer. Sans ce garde, la règle de
+    // section ci-dessous sortait de sa section le premier bloc d'un groupe
+    // qu'on avait simplement saisi puis relâché sans le bouger.
+    if (vers === depuis) return
     ids.splice(vers, 0, blocId)
     const rangs: Record<string, number> = {}
     ids.forEach((id, i) => { rangs[id] = i })
     setBlockOrder(prev => ({ ...prev, ...rangs }))
+
+    // Un bloc déplacé prend la section de l'endroit où on le lâche (choix de
+    // l'utilisateur). Garder sa section d'origine faisait d'un bloc sorti du
+    // milieu de « PUSH » une seconde section « PUSH » isolée plus bas.
+    // La règle : il rejoint le groupe du bloc AU-DESSUS de lui — c'est le groupe
+    // qu'il prolonge. Lâché tout en haut, il rejoint celui du bloc en dessous.
+    // Entre deux blocs d'une même section, les deux règles donnent la même.
+    const parId = new Map(initial.blocks.map(b => [b.id, b]))
+    const voisin = vers > 0 ? ids[vers - 1] : ids[vers + 1]
+    const sectionCible = voisin ? sectionDe(parId.get(voisin)!) : ''
+    setBlockSection(prev => ({ ...prev, [blocId]: sectionCible }))
 
     // Les mouvements suivent leur bloc : leur rang global doit être recalculé,
     // sinon l’ordre affiché et l’ordre enregistré divergent.
