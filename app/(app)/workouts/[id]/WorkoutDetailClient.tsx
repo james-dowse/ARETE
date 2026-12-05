@@ -1018,7 +1018,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
               <>
                 <span style={{ color: 'var(--dirty-text)', fontWeight: 600 }}>La séance d’origine a changé.</span>
                 <button onClick={() => syncVersion()} disabled={syncingVersion}
-                  style={{ marginLeft: 'auto', padding: '6px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border-plus)', background: 'none', color: 'var(--text-primary)', fontWeight: 700, fontSize: 12.5, cursor: syncingVersion ? 'wait' : 'pointer' }}>
+                  style={{ marginLeft: 'auto', padding: '6px 12px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border-plus)', background: 'none', color: 'var(--text-primary)', fontWeight: 700, fontSize: 'var(--fs-sm)', cursor: syncingVersion ? 'wait' : 'pointer' }}>
                   {syncingVersion ? 'Mise à jour…' : 'Mettre à jour'}
                 </button>
               </>
@@ -1128,16 +1128,16 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
               )}
             </div>
             {noVersionsWhy && (
-              <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 6, maxWidth: '68ch' }}>{noVersionsWhy}</div>
+              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', marginTop: 6, maxWidth: '68ch' }}>{noVersionsWhy}</div>
             )}
             {isCut && (
               <button onClick={() => saveVersion(version.key)} disabled={savingVersion}
-                style={{ marginTop: 8, padding: 0, border: 'none', background: 'none', color: 'var(--crimson-bright)', fontWeight: 700, fontSize: 12.5, textDecoration: 'underline', textUnderlineOffset: 3, cursor: savingVersion ? 'wait' : 'pointer' }}>
+                style={{ marginTop: 8, padding: 0, border: 'none', background: 'none', color: 'var(--crimson-bright)', fontWeight: 700, fontSize: 'var(--fs-sm)', textDecoration: 'underline', textUnderlineOffset: 3, cursor: savingVersion ? 'wait' : 'pointer' }}>
                 {savingVersion ? 'Enregistrement…' : `Enregistrer « ${version.label} » comme version`}
               </button>
             )}
             {savedVersions.length > 0 && (
-              <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap', marginTop: 8, fontSize: 12.5 }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap', marginTop: 8, fontSize: 'var(--fs-sm)' }}>
                 <span style={{ color: 'var(--text-dim)' }}>Enregistrées :</span>
                 {savedVersions.map(v => (
                   <Link key={v.id} href={`/workouts/${v.id}`} style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{v.label}</Link>
@@ -1145,7 +1145,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
               </div>
             )}
             {isCut && version.result.looseDropped > 0 && (
-              <div style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 6 }}>
+              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', marginTop: 6 }}>
                 {version.result.looseDropped} mouvement{version.result.looseDropped > 1 ? 's' : ''} hors bloc ne {version.result.looseDropped > 1 ? 'sont' : 'est'} pas dans cette version.
               </div>
             )}
@@ -1163,7 +1163,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
           <Stat value={bioTypes.length} label="Types" color="var(--blue)" />
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 10, padding: '12px 14px', textAlign: 'center' }}>
             <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--orange)' }}>{fmtMin(versionMin)}</div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+            <div style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-muted)', marginTop: 2 }}>
               {isCut ? `Version ${version.label}` : initial.duration ? `${initial.duration}min prévu` : 'Estimé'}
             </div>
           </div>
@@ -1208,7 +1208,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
 
         {/* Edit hint */}
         {editMode && !isDirty && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: 'var(--accent-dim)', border: '1px solid var(--border)', borderRadius: 8, marginBottom: 16, fontSize: 12, color: 'var(--text-muted)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: 'var(--accent-dim)', border: '1px solid var(--border)', borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
             <Pencil size={12} color="var(--text-dim)" />
             <span>Modifie les mouvements, la description, les photos et les instructions des blocs.</span>
           </div>
@@ -1233,7 +1233,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         {/* ── DESCRIPTION ── */}
         {editMode ? (
           <div style={{ marginBottom: 20 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, color: isDirtyDescription ? 'var(--dirty-text)' : 'var(--text-muted)', letterSpacing: 0.6, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
+            <label style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: isDirtyDescription ? 'var(--dirty-text)' : 'var(--text-muted)', letterSpacing: 0.6, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
               DESCRIPTION {isDirtyDescription && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 20, background: 'var(--dirty)', fontWeight: 600 }}>modifié</span>}
             </label>
             <RichEditor
@@ -1248,10 +1248,10 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         ) : (
           initial.description && stripHtml(initial.description) && (
             <div style={{ marginBottom: 22, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 12, padding: '14px 16px' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.8, marginBottom: 8 }}>DESCRIPTION</div>
+              <div style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.8, marginBottom: 8 }}>DESCRIPTION</div>
               <div
                 className="rich-content"
-                style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--text-primary)' }}
+                style={{ fontSize: 'var(--fs-body)', lineHeight: 1.7, color: 'var(--text-primary)' }}
                 dangerouslySetInnerHTML={{ __html: initial.description }}
               />
             </div>
@@ -1263,12 +1263,12 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         {/* ── TAGS ── */}
         {editMode ? (
           <div style={{ marginBottom: 20 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, color: isDirtyTags ? 'var(--dirty-text)' : 'var(--text-muted)', letterSpacing: 0.6, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 8 }}>
+            <label style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: isDirtyTags ? 'var(--dirty-text)' : 'var(--text-muted)', letterSpacing: 0.6, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 8 }}>
               TAGS {isDirtyTags && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 20, background: 'var(--dirty)', fontWeight: 600 }}>modifié</span>}
             </label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
               {editTags.map(tag => (
-                <span key={tag} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 20, background: 'var(--gold-ghost)', border: '1px solid var(--gold-border)', color: 'var(--gold)', fontSize: 12, fontWeight: 600 }}>
+                <span key={tag} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 20, background: 'var(--gold-ghost)', border: '1px solid var(--gold-border)', color: 'var(--gold)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}>
                   #{tag}
                   <button onClick={() => setEditTags(prev => prev.filter(t => t !== tag))} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'var(--gold)', display: 'flex', lineHeight: 1 }}>
                     <X size={11} />
@@ -1294,7 +1294,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
               <button
                 onClick={() => { const t = tagInput.trim(); if (t && !editTags.includes(t)) { setEditTags(prev => [...prev, t]); setTagInput('') } }}
                 disabled={!tagInput.trim()}
-                style={{ padding: '6px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer' }}
+                style={{ padding: '6px 12px', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', cursor: 'pointer' }}
               >
                 + Ajouter
               </button>
@@ -1304,7 +1304,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
           initial.tags && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
               {initial.tags.split(',').map(t => t.trim()).filter(Boolean).map(tag => (
-                <span key={tag} style={{ padding: '2px 10px', borderRadius: 20, background: 'var(--gold-ghost)', border: '1px solid var(--gold-border)', color: 'var(--gold)', fontSize: 12, fontWeight: 600 }}>
+                <span key={tag} style={{ padding: '2px 10px', borderRadius: 20, background: 'var(--gold-ghost)', border: '1px solid var(--gold-border)', color: 'var(--gold)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}>
                   #{tag}
                 </span>
               ))}
@@ -1340,7 +1340,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
           </div>
         ) : (
           initial.userId && (
-            <div style={{ fontSize: 11, color: 'var(--text-dim)', marginBottom: 16 }}>
+            <div style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', marginBottom: 16 }}>
               {initial.public ? 'Publié sur la Communauté' : 'Privé (non publié sur la Communauté)'}
             </div>
           )
@@ -1350,19 +1350,19 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
             ne pas ajouter un bandeau permanent à un écran déjà dense. */}
         {editMode && blocsSelectionnes.size > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 'var(--sp-3)', padding: '8px 12px', borderRadius: 'var(--r-md)', background: 'var(--crimson-ghost)', border: '1px solid var(--crimson-border)' }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--crimson-bright)' }}>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--crimson-bright)' }}>
               {blocsSelectionnes.size} bloc{blocsSelectionnes.size > 1 ? 's' : ''} sélectionné{blocsSelectionnes.size > 1 ? 's' : ''}
             </span>
             <button onClick={() => creerSection('NOUVELLE SECTION')}
-              style={{ minHeight: 32, padding: '0 12px', borderRadius: 'var(--r-sm)', cursor: 'pointer', border: '1px solid var(--crimson)', background: 'transparent', color: 'var(--crimson-bright)', fontSize: 12, fontWeight: 700 }}>
+              style={{ minHeight: 32, padding: '0 12px', borderRadius: 'var(--r-sm)', cursor: 'pointer', border: '1px solid var(--crimson)', background: 'transparent', color: 'var(--crimson-bright)', fontSize: 'var(--fs-sm)', fontWeight: 700 }}>
               Créer une section
             </button>
             <button onClick={retirerDeSection}
-              style={{ minHeight: 32, padding: '0 12px', borderRadius: 'var(--r-sm)', cursor: 'pointer', border: '1px solid var(--border-plus)', background: 'transparent', color: 'var(--text-dim)', fontSize: 12, fontWeight: 700 }}>
+              style={{ minHeight: 32, padding: '0 12px', borderRadius: 'var(--r-sm)', cursor: 'pointer', border: '1px solid var(--border-plus)', background: 'transparent', color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', fontWeight: 700 }}>
               Retirer de la section
             </button>
             <button onClick={() => setBlocsSelectionnes(new Set())}
-              style={{ minHeight: 32, padding: '0 10px', borderRadius: 'var(--r-sm)', cursor: 'pointer', border: 'none', background: 'transparent', color: 'var(--text-dim)', fontSize: 12 }}>
+              style={{ minHeight: 32, padding: '0 10px', borderRadius: 'var(--r-sm)', cursor: 'pointer', border: 'none', background: 'transparent', color: 'var(--text-dim)', fontSize: 'var(--fs-sm)' }}>
               Annuler
             </button>
           </div>
@@ -1411,8 +1411,8 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                   {enteteSection}
                   <div style={{ marginTop: bi === 0 ? 0 : 10, padding: '8px 12px', border: '1px dashed var(--border-plus)', borderRadius: 'var(--r-md)', display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
                     <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--text-dim)', letterSpacing: 1 }}>BLOC {bi + 1}</span>
-                    <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-dim)', textDecoration: 'line-through' }}>{block.bioType || 'Sans nom'}</span>
-                    <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>{droppedWhy.get(block.id) ?? 'Hors de cette version'}</span>
+                    <span style={{ fontSize: 'var(--fs-body)', fontWeight: 800, color: 'var(--text-dim)', textDecoration: 'line-through' }}>{block.bioType || 'Sans nom'}</span>
+                    <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)' }}>{droppedWhy.get(block.id) ?? 'Hors de cette version'}</span>
                   </div>
                   </React.Fragment>
                 )
@@ -1452,7 +1452,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                     // Case de sélection : le seul ajout permanent à l'écran
                     // d'édition. Regrouper se fait en deux gestes — cocher, puis
                     // « Créer une section » dans la barre qui apparaît.
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 4, cursor: 'pointer', fontSize: 11, color: blocsSelectionnes.has(block.id) ? 'var(--crimson-bright)' : 'var(--text-dim)' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 4, cursor: 'pointer', fontSize: 'var(--fs-micro)', color: blocsSelectionnes.has(block.id) ? 'var(--crimson-bright)' : 'var(--text-dim)' }}>
                       <input
                         type="checkbox"
                         checked={blocsSelectionnes.has(block.id)}
@@ -1554,7 +1554,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                       }
                       {editMode && (
                         <button onClick={() => setAddingToBlockId(block.id)}
-                          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px', background: 'none', border: '1px dashed var(--border)', borderRadius: 10, color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+                          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px', background: 'none', border: '1px dashed var(--border)', borderRadius: 10, color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer' }}>
                           <Plus size={13} /> Ajouter un mouvement
                         </button>
                       )}
@@ -1648,7 +1648,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
           {editMode && hasBlocks && ((blockEditStatesMap[HORS_BLOC] ?? []).length > 0 || !!draggedWmId) && (
             <div style={{ marginTop: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--text-dim)', letterSpacing: 1 }}>HORS BLOC</span>
+                <span style={{ fontSize: 'var(--fs-micro)', fontWeight: 800, color: 'var(--text-dim)', letterSpacing: 1 }}>HORS BLOC</span>
                 <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1674,7 +1674,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
           )}
           {editMode && !hasBlocks && (
             <button onClick={() => setAddingToBlockId('__flat__')}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px', background: 'none', border: '1px dashed var(--border)', borderRadius: 10, color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px', background: 'none', border: '1px dashed var(--border)', borderRadius: 10, color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer' }}>
               <Plus size={13} /> Ajouter un mouvement
             </button>
           )}
@@ -1725,7 +1725,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                   ))}
                   {zoneDepot(pb.tempId, blockAdds.length)}
                   <button onClick={() => setAddingToBlockId(pb.tempId)}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px', background: 'none', border: '1px dashed var(--border)', borderRadius: 10, color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px', background: 'none', border: '1px dashed var(--border)', borderRadius: 10, color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer' }}>
                     <Plus size={13} /> Ajouter un mouvement
                   </button>
                   <BlockRestAfterEdit
@@ -1740,7 +1740,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
 
           {editMode && (
             <button onClick={handleAddBlock}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px', marginTop: 4, background: 'var(--bg-elevated)', border: '1px dashed var(--text-dim)', borderRadius: 10, color: 'var(--text-primary)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px', marginTop: 4, background: 'var(--bg-elevated)', border: '1px dashed var(--text-dim)', borderRadius: 10, color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: 'pointer' }}>
               <Plus size={13} /> Ajouter un bloc
             </button>
           )}
@@ -1748,8 +1748,8 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
 
         {initial.notes && (
           <div style={{ marginTop: 22, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 12, padding: '14px 16px' }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.8, marginBottom: 6 }}>NOTES</div>
-            <div style={{ fontSize: 14, lineHeight: 1.6 }}>{initial.notes}</div>
+            <div style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.8, marginBottom: 6 }}>NOTES</div>
+            <div style={{ fontSize: 'var(--fs-body)', lineHeight: 1.6 }}>{initial.notes}</div>
           </div>
         )}
       </div>
@@ -1806,10 +1806,10 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
             style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', userSelect: 'none', marginBottom: sessionsOpen ? 12 : 0 }}
           >
             <History size={14} color="var(--text-muted)" />
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.6, textTransform: 'uppercase' }}>Historique</span>
-            <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>{sessions.length} séance{sessions.length > 1 ? 's' : ''}</span>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.6, textTransform: 'uppercase' }}>Historique</span>
+            <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{sessions.length} séance{sessions.length > 1 ? 's' : ''}</span>
             {sessions[0] && (
-              <span style={{ fontSize: 11, color: 'var(--text-dim)', marginLeft: 4 }}>
+              <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', marginLeft: 4 }}>
                 · dernière {new Date(sessions[0].doneAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
               </span>
             )}
@@ -1825,8 +1825,8 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                   <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
                     {new Date(s.doneAt).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}
                   </span>
-                  {parseSessionCut(s.cut) && <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>· {parseSessionCut(s.cut)!.label}</span>}
-                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginLeft: 'auto' }}>
+                  {parseSessionCut(s.cut) && <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>· {parseSessionCut(s.cut)!.label}</span>}
+                  <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', marginLeft: 'auto' }}>
                     {new Date(s.doneAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
