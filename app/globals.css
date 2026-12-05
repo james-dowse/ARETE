@@ -608,6 +608,13 @@ h1,
   }
   .mobile-tab-bar { display: flex !important; }
 
+  /* Fiche de séance en lecture (WorkoutDetailClient.tsx) : en-tête compact,
+     image et description renvoyees apres les blocs. */
+  .wd-hide-mobile { display: none !important; }
+  .wd-only-mobile { display: revert !important; }
+  .wd-lecture { display: flex; flex-direction: column; }
+  .wd-lecture > .wd-intro { order: 1; margin-top: var(--sp-5); }
+
   /* Aperçu en colonnes des cartouches WOD (WorkoutsTabs.tsx) : 4 colonnes
      côte à côte deviennent illisibles sous ~400px de large chacune — on
      empile les blocs verticalement à la place, mêmes données. */
@@ -898,3 +905,6 @@ html[data-temp="or"]:not([data-theme="light"]) {
     transition: border-color 380ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
+
+/* Visible seulement sous 768 px (voir la media query mobile). */
+.wd-only-mobile { display: none; }

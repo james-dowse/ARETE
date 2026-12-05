@@ -92,6 +92,9 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
   const [savingVersion, setSavingVersion] = useState(false)
   const [syncingVersion, setSyncingVersion] = useState(false)
   const [sessionsOpen, setSessionsOpen] = useState(false)
+  // Mobile, mode lecture : les types de la séance sont repliés derrière un
+  // bouton, pour que le premier bloc tienne dans le premier écran.
+  const [typesOuverts, setTypesOuverts] = useState(false)
   const [loggingSession, setLoggingSession] = useState(false)
   const [selectedMovementId, setSelectedMovementId] = useState<string | null>(null)
   const [addingToBlockId, setAddingToBlockId] = useState<string | null>(null)
@@ -1004,7 +1007,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
 
   return (
     <>
-      <div className="page-list" style={{ paddingBottom: isDirty ? 100 : 32 }}>
+      <div className={`page-list${editMode ? '' : ' wd-lecture'}`} style={{ paddingBottom: isDirty ? 100 : 32 }}>
         <Link href={backTo ?? '/workouts'} style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)', textDecoration: 'none', fontSize: 13, marginBottom: 24 }}>
           <ArrowLeft size={14} /> {backTo === '/admin' ? 'Retour à l\'administration' : 'Retour aux séances'}
         </Link>
@@ -1159,8 +1162,13 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
           </div>
         )}
 
-        {/* Stats */}
-        <div className="r-detail-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10, marginBottom: 18 }}>
+        {/* Stats — sous 768 px en lecture, une ligne de texte remplace les tuiles. */}
+        {!editMode && (
+          <div className="wd-only-mobile" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginBottom: 'var(--sp-3)' }}>
+            {isCut ? initial.movements.filter(wm => !!wm.blockId && keptBlocks.has(wm.blockId)).length : initial.movements.length} mouvements · {bioTypes.length} type{bioTypes.length > 1 ? 's' : ''} · <span style={{ color: 'var(--gold)', fontWeight: 700 }}>{fmtMin(versionMin)}</span>
+          </div>
+        )}
+        <div className={`r-detail-stats${editMode ? '' : ' wd-hide-mobile'}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10, marginBottom: 18 }}>
           <Stat value={isCut ? initial.movements.filter(wm => !!wm.blockId && keptBlocks.has(wm.blockId)).length : initial.movements.length} label="Mouvements" color="var(--accent)" />
           <Stat value={bioTypes.length} label="Types" color="var(--blue)" />
           <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 10, padding: '12px 14px', textAlign: 'center' }}>
@@ -1195,8 +1203,14 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
               {difficulty}
             </span>
           )}
+          {!editMode && bioTypes.length > 0 && (
+            <button className="wd-only-mobile" onClick={() => setTypesOuverts(o => !o)} aria-expanded={typesOuverts}
+              style={{ padding: '6px 14px', borderRadius: 20, fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer', background: 'transparent', border: '1px solid var(--border-plus)', color: 'var(--text-muted)' }}>
+              {typesOuverts ? 'Masquer les types' : `${bioTypes.length} type${bioTypes.length > 1 ? 's' : ''}`}
+            </button>
+          )}
           {bioTypes.map(bt => (
-            <span key={bt} style={{ padding: '6px 16px', borderRadius: 20, fontSize: 15, fontWeight: 600, background: `${BIO_TYPE_COLORS[bt] || '#000'}10`, color: BIO_TYPE_COLORS[bt] || 'var(--text-muted)', border: `1px solid ${BIO_TYPE_COLORS[bt] || '#000'}20` }}>
+            <span key={bt} className={!editMode && !typesOuverts ? 'wd-hide-mobile' : undefined} style={{ padding: '6px 16px', borderRadius: 20, fontSize: 15, fontWeight: 600, background: `${BIO_TYPE_COLORS[bt] || '#000'}10`, color: BIO_TYPE_COLORS[bt] || 'var(--text-muted)', border: `1px solid ${BIO_TYPE_COLORS[bt] || '#000'}20` }}>
               {BIO_TYPE_ICONS[bt]} {bt}
             </span>
           ))}
@@ -1210,7 +1224,11 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
           </div>
         )}
 
-        {/* ── IMAGE ── */}
+        {/* ── IMAGE et DESCRIPTION ──
+            Sous 768 px en lecture, ce bloc passe après la liste des blocs
+            (order CSS, voir .wd-lecture dans globals.css) : on vient pour faire
+            la séance, la présentation se lit ensuite. */}
+        <div className="wd-intro">
         {editMode ? (
           <ImageEditZone
             url={imageUrl}
@@ -1249,6 +1267,8 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
             </div>
           )
         )}
+
+        </div>
 
         {/* ── TAGS ── */}
         {editMode ? (
