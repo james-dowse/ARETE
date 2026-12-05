@@ -8,6 +8,7 @@ import { BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, COMPLEXITIES, FAILU
 import { estimateWorkoutMinutes, type DurationMovement } from '@/lib/duration'
 import { combine, cutWorkoutFrom, isCombinable, parseSessionCut, proposeVersions, sessionCutJson, whyNoVersions } from '@/lib/cuts'
 import CutModal from './CutModal'
+import CombineModal from './CombineModal'
 import { useToast } from '@/components/Toast'
 import CreatorBadge, { creatorName } from '@/components/CreatorBadge'
 import OverflowMenu from '@/components/OverflowMenu'
@@ -19,7 +20,7 @@ import { useState, useEffect } from 'react'
 import {
   ArrowLeft, Clock, Copy, X, Pencil, Plus,
   Trash2, ChevronDown, ChevronUp, CalendarPlus, CheckCircle2, History, FileText, PlayCircle,
-  Share2, UserPlus, Scissors,
+  Share2, UserPlus, Scissors, Layers,
 } from 'lucide-react'
 import {
   Workout, WorkoutMovement, WorkoutBlock, Movement, EditState, LastPerf,
@@ -87,6 +88,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
   // Pastilles « Versions » cochées ; ['full'] = la séance entière.
   const [versionKeys, setVersionKeys] = useState<string[]>(['full'])
   const [showCut, setShowCut] = useState<false | 'duree' | 'blocs'>(false)
+  const [showCombine, setShowCombine] = useState(false)
   const [savingVersion, setSavingVersion] = useState(false)
   const [syncingVersion, setSyncingVersion] = useState(false)
   const [sessionsOpen, setSessionsOpen] = useState(false)
@@ -1087,6 +1089,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                   ...(isAdmin ? [{ label: 'Assigner à un utilisateur', icon: <UserPlus size={14} />, onClick: () => setShowAssign(true) }] : []),
                   { label: 'Exporter en PDF', icon: <FileText size={14} />, onClick: () => window.open(`/workouts/${initial.id}/print`, '_blank') },
                   { label: duplicating ? 'Copie…' : 'Dupliquer', icon: <Copy size={14} />, onClick: () => handleDuplicate(), disabled: duplicating },
+                  { label: 'Combiner avec…', icon: <Layers size={14} />, onClick: () => setShowCombine(true) },
                   { label: 'Modifier', icon: <Pencil size={14} />, onClick: () => handleEnterEdit() },
                   { label: deleting ? 'Suppression…' : 'Supprimer', icon: <Trash2 size={14} />, onClick: () => handleDelete(), danger: true, disabled: deleting },
                 ]} />
@@ -1776,6 +1779,10 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
             </div>
           )}
         </div>
+      )}
+
+      {showCombine && (
+        <CombineModal current={{ id: initial.id, name: initial.name }} onClose={() => setShowCombine(false)} />
       )}
 
       {showCut && (
