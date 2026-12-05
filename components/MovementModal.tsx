@@ -243,7 +243,7 @@ export default function MovementModal({ movementId, onClose }: Props) {
           {movement?.imageUrl && !movement.videoUrl && (
             <img
               src={movement.imageUrl}
-              alt={movement.name}
+              alt={movement.name} decoding="async"
               style={{ width: '100%', borderRadius: 10, objectFit: 'cover', maxHeight: 240 }}
             />
           )}

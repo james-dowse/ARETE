@@ -40,6 +40,11 @@ export default function LibraryPage() {
   // On stocke les sections REPLIÉES : une typologie qui apparaît (nouveau filtre,
   // nouvelle donnée) est donc dépliée par défaut, sans avoir à l'enregistrer.
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
+  // Sans recherche ni filtre, c'est l'inverse : tout est replié sauf le premier
+  // groupe. Rendre les 376 mouvements d'un coup coûtait plus de 6 000 nœuds et
+  // près de 300 images pour un écran qui n'en montre qu'une dizaine. null = la
+  // valeur par défaut (premier groupe ouvert), tant qu'on n'a rien touché.
+  const [openGroups, setOpenGroups] = useState<Set<string> | null>(null)
 
   const toggleInSet = (set: Set<string>, setSet: (s: Set<string>) => void, value: string) => {
     const next = new Set(set)
@@ -233,6 +238,18 @@ export default function LibraryPage() {
     })
   }
   const groupNames = Object.keys(grouped).sort((a, b) => a.localeCompare(b))
+  // Recherche ou filtre actif : on veut voir tous les résultats sans déplier.
+  const enRecherche = !!search || activeFilterPills.length > 0
+  const ouvertsParcours = openGroups ?? new Set(groupNames.slice(0, 1))
+  const estReplie = (bt: string) => enRecherche ? collapsedGroups.has(bt) : !ouvertsParcours.has(bt)
+  const basculerGroupe = (bt: string) => {
+    if (enRecherche) { toggleInSet(collapsedGroups, setCollapsedGroups, bt); return }
+    const next = new Set(ouvertsParcours)
+    if (next.has(bt)) next.delete(bt); else next.add(bt)
+    setOpenGroups(next)
+  }
+  const toutReplier = () => enRecherche ? setCollapsedGroups(new Set(groupNames)) : setOpenGroups(new Set())
+  const toutDeplier = () => enRecherche ? setCollapsedGroups(new Set()) : setOpenGroups(new Set(groupNames))
 
   const tabBtn = (t: 'all' | 'favorites'): React.CSSProperties => ({
     display: 'flex', alignItems: 'center', gap: 6,
@@ -372,11 +389,11 @@ export default function LibraryPage() {
           <div style={{ display: 'flex', gap: 14, marginBottom: 14 }}>
             <button
               className="btn btn-sm btn-ghost"
-              onClick={() => setCollapsedGroups(new Set(groupNames))}
+              onClick={toutReplier}
             >Tout replier</button>
             <button
               className="btn btn-sm btn-ghost"
-              onClick={() => setCollapsedGroups(new Set())}
+              onClick={toutDeplier}
             >Tout déplier</button>
           </div>
         )}
@@ -384,11 +401,12 @@ export default function LibraryPage() {
         {!loading && groupByBio && (
           groupNames.map(bt => {
             const mvts = grouped[bt]
-            const collapsed = collapsedGroups.has(bt)
+            const collapsed = estReplie(bt)
             return (
               <div key={bt} style={{ marginBottom: collapsed ? 10 : 28 }}>
                 <div
-                  onClick={() => toggleInSet(collapsedGroups, setCollapsedGroups, bt)}
+                  onClick={() => basculerGroupe(bt)}
+
                   style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: collapsed ? 0 : 12, cursor: 'pointer', userSelect: 'none' }}
                 >
                   <span style={{ fontSize: 18 }}>{BIO_TYPE_ICONS[bt]}</span>

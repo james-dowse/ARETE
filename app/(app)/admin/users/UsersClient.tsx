@@ -362,7 +362,7 @@ function AdminProfileModal({ profile, onClose, onSaved }: { profile: UserProfile
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <div style={{ width: 64, height: 64, borderRadius: '50%', overflow: 'hidden', background: 'var(--bg-elevated)', border: '2px solid var(--border-cartouche)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, color: 'var(--accent)' }}>
               {avatarUrl
-                ? <img src={avatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ? <img src={avatarUrl} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 : initials}
             </div>
             {uploading && (
