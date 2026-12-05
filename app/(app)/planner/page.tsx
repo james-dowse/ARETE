@@ -357,9 +357,9 @@ export default function PlannerPage() {
             <button onClick={() => goWeek(-1)} style={{ width: 34, height: 34, borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
               <ChevronLeft size={16} />
             </button>
-            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', minWidth: 180, textAlign: 'center' }}>
+            <div style={{ fontSize: 'var(--fs-body)', fontWeight: 600, color: 'var(--text-primary)', minWidth: 180, textAlign: 'center' }}>
               {fmtWeekLabel(weekStart)}
-              {isCurrentWeek && <span style={{ marginLeft: 8, fontSize: 11, padding: '2px 7px', borderRadius: 10, background: 'var(--gold-ghost)', color: 'var(--gold)', fontWeight: 700, border: '1px solid var(--gold-border)' }}>Cette semaine</span>}
+              {isCurrentWeek && <span style={{ marginLeft: 8, fontSize: 'var(--fs-micro)', padding: '2px 7px', borderRadius: 10, background: 'var(--gold-ghost)', color: 'var(--gold)', fontWeight: 700, border: '1px solid var(--gold-border)' }}>Cette semaine</span>}
             </div>
             <button onClick={() => goWeek(1)} style={{ width: 34, height: 34, borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
               <ChevronRight size={16} />
@@ -464,7 +464,7 @@ export default function PlannerPage() {
                       )
                     })}
                     <button onClick={() => setPickerDay(i)}
-                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '7px', borderRadius: 8, background: 'none', border: '1px dashed var(--border-plus)', color: 'var(--text-dim)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '7px', borderRadius: 8, background: 'none', border: '1px dashed var(--border-plus)', color: 'var(--text-dim)', fontSize: 'var(--fs-micro)', fontWeight: 600, cursor: 'pointer' }}>
                       <Plus size={12} /> Ajouter
                     </button>
                   </>
