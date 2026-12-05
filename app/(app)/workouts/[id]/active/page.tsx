@@ -14,6 +14,7 @@ import YouTubeLoopEmbed from '@/components/YouTubeLoopEmbed'
 import { enqueuePendingSession, dequeuePendingSession } from '@/components/ResumeSessionBanner'
 import { cutWorkoutFrom, keepBlocks, resolveVersion, type SessionCut } from '@/lib/cuts'
 import { buildSteps, previousStep } from '@/lib/session-steps'
+import LibraryPicker, { type PickableMovement } from '@/components/LibraryPicker'
 
 // `equipment` est deja renvoye par GET /api/workouts/[id] (include movement:
 // true) ; il n'etait simplement pas declare ici. « Poids corps » vaut pour 137
@@ -165,6 +166,34 @@ export default function ActivePage() {
   // indispensable parce que « Suivant » doit pouvoir sauter un mouvement SANS
   // le declarer fait — ce qu'aucune derivation sur `done` ne sait exprimer.
   const [cursorWmId, setCursorWmId] = useState<string | null>(null)
+
+  // ── Exercices ajoutés en cours de séance ─────────────────────────────────
+  // Le « continue » : avant de commencer, pendant, ou au moment de terminer,
+  // on ajoute un exercice qui n'est pas dans la séance. Il est fait, il est
+  // tracé dans l'historique — SessionSet ne porte qu'un movementId, sans lien
+  // vers les mouvements de la séance — mais la SÉANCE N'EST PAS MODIFIÉE :
+  // ajouter un exercice un mardi ne doit pas changer le modèle relancé jeudi.
+  // Techniquement : un mouvement synthétique, sans bloc, ajouté à la liste en
+  // mémoire. Il rejoint le groupe final, et le curseur, le rail, le compte des
+  // séries et l'enregistrement le traitent comme les autres, sans code à part.
+  // Il vit aussi dans le brouillon : un rafraîchissement ne doit pas le perdre.
+  const [ajouts, setAjouts] = useState<WM[]>([])
+  const [pickerAjout, setPickerAjout] = useState(false)
+
+  const ajouterExercice = (m: PickableMovement) => {
+    const wm: WM = {
+      id: `ajout-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      order: Number.MAX_SAFE_INTEGER,
+      sets: 3, reps: '10', rest: null, duration: null, blockId: null,
+      movement: { id: m.id, name: m.name, bioType: m.bioType, videoUrl: m.videoUrl ?? null, equipment: m.equipment ?? null },
+    }
+    setAjouts(prev => [...prev, wm])
+    setWorkout(prev => (prev ? { ...prev, movements: [...prev.movements, wm] } : prev))
+    // On y va tout de suite : c'est pour le faire qu'on l'a ajouté.
+    setCursorWmId(wm.id)
+    setPickerAjout(false)
+    setShowFinish(false)
+  }
   // Circuit : les charges se reglent avant le depart, et se corrigent apres. Un
   // bloc dont la preparation est acquittee ne la redemande plus.
   const [circuitPrepDone, setCircuitPrepDone] = useState<Set<string>>(new Set())
@@ -409,6 +438,17 @@ export default function ActivePage() {
           const saved = JSON.parse(savedRaw)
           if (saved.startedAt && Date.now() - saved.startedAt < 24 * 60 * 60 * 1000) {
             if (saved.done) setDone(saved.done)
+            // Les exercices ajoutés en cours de route : la séance rechargée depuis
+            // le serveur ne les connaît pas, on les remet en fin de liste. Sans
+            // eux, leurs séries validées dans `done` resteraient orphelines.
+            if (Array.isArray(saved.ajouts)) {
+              const valides = (saved.ajouts as WM[]).filter(a =>
+                typeof a?.id === 'string' && a.id.startsWith('ajout-') && typeof a?.movement?.id === 'string')
+              if (valides.length) {
+                setAjouts(valides)
+                setWorkout(prev => (prev ? { ...prev, movements: [...prev.movements, ...valides] } : prev))
+              }
+            }
             if (Array.isArray(saved.superset)) setSupersetBlocs(prev => new Set([...prev, ...saved.superset]))
             if (saved.note) setNote(saved.note)
             // Forme v2 : une entrée par série. Avant, `logInputs` ne portait qu'un
@@ -471,6 +511,7 @@ export default function ActivePage() {
       // couple par série. Une séance démarrée avant ce déploiement n'a pas ce
       // champ — elle est reconnue à son `logInputs` et migrée au chargement.
       v: 2,
+      ajouts,
       startedAt: startedAtRef.current,
       // Le nom est persisté ici pour que la bannière « séance en cours »
       // (components/ResumeSessionBanner.tsx) l'affiche sans avoir à recharger
@@ -480,7 +521,7 @@ export default function ActivePage() {
       version: version ?? undefined,
     }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done, supersetBlocs, note, perfLog, started, workout, version])
+  }, [done, supersetBlocs, note, perfLog, started, workout, version, ajouts])
 
   // Dernière perf (indices "la dernière fois" + PR)
   useEffect(() => {
@@ -1039,6 +1080,9 @@ export default function ActivePage() {
     // seance terminee — il n’y a rien a situer, et quand aucun mouvement n’a de
     // bloc le libelle s’afficherait sur les 27 sans rien dire. Dans ces deux
     // cas on montre le nom de la seance.
+    // Un exercice ajouté en cours de séance se dit comme tel : « Hors bloc »
+    // laisserait croire à un mouvement mal rangé de la séance d'origine.
+    : currentWm?.id.startsWith('ajout-') ? 'Ajout du jour'
     : (currentWm && hasBlocks && workout.movements.some(m => m.blockId)) ? 'Hors bloc' : (version ? `${workout.name} · ${version.label}` : workout.name)
   const nextWm = curIndex >= 0 ? (flatMovs[curIndex + 1] ?? null) : null
   const isTimed = currentWm?.duration != null
@@ -1210,6 +1254,14 @@ export default function ActivePage() {
               </div>
             )
           })}
+          {/* Ajouter un exercice : au bout du rail, là où vont les ajouts. */}
+          <button onClick={() => setPickerAjout(true)} aria-label="Ajouter un exercice à cette séance"
+            title="Ajouter un exercice (la séance d'origine n'est pas modifiée)"
+            style={{ height: 30, minWidth: 30, flexShrink: 0, padding: '0 6px', cursor: 'pointer', borderRadius: 'var(--r-xs)',
+              border: '1px dashed var(--border-plus)', background: 'transparent', color: 'var(--text-dim)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700 }}>
+            +
+          </button>
         </div>
       </div>
 
@@ -1581,7 +1633,16 @@ export default function ActivePage() {
       )}
 
       {/* ── Sortie en enregistrant ──────────────────────────────────────── */}
-      {showFinish && (
+      {pickerAjout && workout && (
+        <LibraryPicker
+          currentName=""
+          excludeIds={workout.movements.map(wm => wm.movement.id)}
+          onPick={ajouterExercice}
+          onClose={() => setPickerAjout(false)}
+        />
+      )}
+
+      {showFinish && !pickerAjout && (
         <Modal onClose={() => setShowFinish(false)} maxWidth={420}>
           <div style={{ padding: 'var(--sp-5)' }}>
             <div className="display" style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, marginBottom: 'var(--sp-2)' }}>Enregistrer et sortir ?</div>
@@ -1589,6 +1650,13 @@ export default function ActivePage() {
               {doneSets} série{doneSets > 1 ? 's' : ''} sur {totalSets()} · {fmt(elapsed)}
               {allDone ? ' · séance complète.' : ` · ${pct}% de la séance.`}
             </div>
+            {/* Le « continue » : la fin est atteinte, mais encore un exercice.
+                Rien n'est encore enregistré tant qu'on n'a pas confirmé : on
+                repousse simplement la fin. */}
+            <button onClick={() => setPickerAjout(true)}
+              style={{ width: '100%', minHeight: 44, marginBottom: 'var(--sp-3)', borderRadius: 'var(--r-sm)', background: 'transparent', border: '1px dashed var(--border-plus)', color: 'var(--text-muted)', fontSize: 'var(--fs-body)', fontWeight: 700, cursor: 'pointer' }}>
+              + Encore un exercice
+            </button>
             <input value={note} onChange={e => setNote(e.target.value)} placeholder="Note optionnelle…"
               style={{ ...fieldStyle, width: '100%', textAlign: 'left', padding: '11px var(--sp-3)', marginBottom: 'var(--sp-4)' }} />
             <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
