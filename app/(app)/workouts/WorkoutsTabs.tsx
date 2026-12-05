@@ -236,7 +236,7 @@ function AddToWeekModal({ workoutId, onClose, onAdded }: { workoutId: string; on
                 padding: '10px 4px', borderRadius: 10, border: `2px solid ${selected === i ? 'var(--crimson)' : i === todayIdx ? 'rgba(200,165,95,0.3)' : 'var(--border)'}`,
                 background: selected === i ? 'var(--crimson-ghost)' : 'var(--bg-elevated)',
                 color: selected === i ? 'var(--crimson-bright)' : i === todayIdx ? 'rgba(200,165,95,0.8)' : 'var(--text-muted)',
-                fontSize: 11, fontWeight: 700, cursor: 'pointer', textAlign: 'center',
+                fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: 'pointer', textAlign: 'center',
               }}
             >{day}</button>
           ))}
@@ -402,9 +402,9 @@ function WorkoutCard({
                   {isFavorite && <Star size={12} fill="var(--gold)" color="var(--gold)" style={{ flexShrink: 0 }} />}
                 </div>
                 {w.description && stripHtmlMultiline(w.description) && (
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'pre-line', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{stripHtmlMultiline(w.description)}</div>
+                  <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginTop: 2, whiteSpace: 'pre-line', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{stripHtmlMultiline(w.description)}</div>
                 )}
-                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 3, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginTop: 3, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                   {new Date(w.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
                   {w.duration ? ` · ${w.duration} min cible` : ''}
                   {(w._count?.versions ?? 0) > 0 && ` · ${w._count!.versions} version${w._count!.versions! > 1 ? 's' : ''}`}
@@ -445,7 +445,7 @@ function WorkoutCard({
               {col.movements.map((m, mi) => (
                 <div key={mi} style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
                   <span style={{ width: 4, height: 4, borderRadius: '50%', background: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)', flexShrink: 0 }} />
-                  <span style={{ fontSize: 12, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{m.name}</span>
+                  <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{m.name}</span>
                 </div>
               ))}
               {col.hiddenInColumn > 0 && <div style={{ fontSize: 10.5, color: 'var(--text-dim)' }}>+{col.hiddenInColumn}…</div>}
@@ -453,7 +453,7 @@ function WorkoutCard({
           ))}
           {hiddenBlocksCount > 0 && (
             <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 44 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-dim)' }}>+{hiddenBlocksCount} blocs</span>
+              <span style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-dim)' }}>+{hiddenBlocksCount} blocs</span>
             </div>
           )}
         </div>
@@ -545,7 +545,7 @@ function SectionLabel({ icon, label, count }: { icon: React.ReactNode; label: st
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, marginTop: 4 }}>
       <span style={{ color: 'var(--text-dim)', display: 'flex' }}>{icon}</span>
       <span className="t-micro">{label}</span>
-      <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>{count}</span>
+      <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{count}</span>
     </div>
   )
 }
@@ -899,7 +899,7 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
               onClick={() => toggleInSet(bioFilters, setBioFilters, bt)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 5,
-                padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                padding: '4px 12px', borderRadius: 20, fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer',
                 background: active ? `${BIO_TYPE_COLORS[bt]}18` : 'var(--bg-card)',
                 color: active ? BIO_TYPE_COLORS[bt] : 'var(--text-muted)',
                 border: `1px solid ${active ? BIO_TYPE_COLORS[bt] : 'var(--border)'}`,
@@ -920,7 +920,7 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
               key={c}
               onClick={() => toggleInSet(difficultyFilters, setDifficultyFilters, c)}
               style={{
-                padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                padding: '4px 12px', borderRadius: 20, fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer',
                 background: active ? `${color}18` : 'var(--bg-card)',
                 color: active ? label : 'var(--text-muted)',
                 border: `1px solid ${active ? label : 'var(--border)'}`,
@@ -940,7 +940,7 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
               onClick={() => setDurationPreset(active ? 'all' : p)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 5,
-                padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                padding: '4px 12px', borderRadius: 20, fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer',
                 background: active ? 'var(--gold-ghost)' : 'var(--bg-card)',
                 color: active ? 'var(--gold)' : 'var(--text-muted)',
                 border: `1px solid ${active ? 'var(--gold-border)' : 'var(--border)'}`,
@@ -953,7 +953,7 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
           onClick={() => setDurationPreset(durationPreset === 'custom' ? 'all' : 'custom')}
           style={{
             display: 'flex', alignItems: 'center', gap: 5,
-            padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+            padding: '4px 12px', borderRadius: 20, fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer',
             background: durationPreset === 'custom' ? 'var(--gold-ghost)' : 'var(--bg-card)',
             color: durationPreset === 'custom' ? 'var(--gold)' : 'var(--text-muted)',
             border: `1px solid ${durationPreset === 'custom' ? 'var(--gold-border)' : 'var(--border)'}`,
@@ -966,7 +966,7 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
             <select
               value={durationCustomMode}
               onChange={e => setDurationCustomMode(e.target.value as 'between' | 'lte' | 'gte')}
-              style={{ fontSize: 12, padding: '4px 6px', borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', color: 'var(--text-muted)' }}
+              style={{ fontSize: 'var(--fs-sm)', padding: '4px 6px', borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', color: 'var(--text-muted)' }}
             >
               <option value="between">Entre</option>
               <option value="lte">≤</option>
@@ -977,19 +977,19 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
                 type="number" min={0} placeholder="min"
                 value={durationCustomMin}
                 onChange={e => setDurationCustomMin(e.target.value)}
-                style={{ width: 56, fontSize: 12, padding: '4px 8px', borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', color: 'var(--text-primary)' }}
+                style={{ width: 56, fontSize: 'var(--fs-sm)', padding: '4px 8px', borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', color: 'var(--text-primary)' }}
               />
             )}
-            {durationCustomMode === 'between' && <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>—</span>}
+            {durationCustomMode === 'between' && <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)' }}>—</span>}
             {durationCustomMode !== 'gte' && (
               <input
                 type="number" min={0} placeholder="max"
                 value={durationCustomMax}
                 onChange={e => setDurationCustomMax(e.target.value)}
-                style={{ width: 56, fontSize: 12, padding: '4px 8px', borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', color: 'var(--text-primary)' }}
+                style={{ width: 56, fontSize: 'var(--fs-sm)', padding: '4px 8px', borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', color: 'var(--text-primary)' }}
               />
             )}
-            <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>min</span>
+            <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>min</span>
           </div>
         )}
       </FilterGroup>
@@ -1001,7 +1001,7 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
               key={tag}
               onClick={() => toggleInSet(activeTags, setActiveTags, tag)}
               style={{
-                padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                padding: '4px 12px', borderRadius: 20, fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer',
                 background: activeTags.has(tag) ? 'var(--crimson-ghost)' : 'var(--bg-card)',
                 color: activeTags.has(tag) ? 'var(--crimson-bright)' : 'var(--text-muted)',
                 border: `1px solid ${activeTags.has(tag) ? 'var(--crimson-border)' : 'var(--border)'}`,
@@ -1077,7 +1077,7 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
               >
                 <span style={{ color: 'var(--gold)', display: 'flex' }}><Star size={13} fill="var(--gold)" /></span>
                 <span className="t-micro">Favoris</span>
-                <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>{favorites.length}</span>
+                <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{favorites.length}</span>
                 <span style={{ marginLeft: 'auto', color: 'var(--text-dim)', display: 'flex' }}>{favoritesOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}</span>
               </div>
               {favoritesOpen && (
@@ -1107,7 +1107,7 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
               >
                 <span style={{ color: 'var(--text-dim)', display: 'flex' }}><Clock size={13} /></span>
                 <span className="t-micro">Récents</span>
-                <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>{recents.length}</span>
+                <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{recents.length}</span>
                 <span style={{ marginLeft: 'auto', color: 'var(--text-dim)', display: 'flex' }}>{recentsOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}</span>
               </div>
               {recentsOpen && <div className="wod-list">
@@ -1220,16 +1220,16 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
                       <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--gold)', padding: '2px 10px', border: '1px solid var(--gold-border)', borderRadius: 20 }}>À faire</span>
                     )}
                     {a.scheduledFor && (
-                      <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>
+                      <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)' }}>
                         Prévu le {new Date(a.scheduledFor).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
                       </span>
                     )}
-                    <span style={{ fontSize: 12, color: 'var(--text-dim)' }}>
+                    <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)' }}>
                       — assigné par {a.assignedBy.firstName || a.assignedBy.email.split('@')[0]}
                     </span>
                   </div>
                   {a.note && (
-                    <div style={{ fontSize: 12.5, color: 'var(--text-muted)', fontStyle: 'italic', marginBottom: 8, paddingLeft: 2 }}>
+                    <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', fontStyle: 'italic', marginBottom: 8, paddingLeft: 2 }}>
                       « {a.note} »
                     </div>
                   )}
