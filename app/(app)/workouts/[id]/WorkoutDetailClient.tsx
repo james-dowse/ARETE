@@ -5,6 +5,7 @@ import ResumeSessionBanner from '@/components/ResumeSessionBanner'
 import type { PickableMovement } from '@/components/LibraryPicker'
 import { BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, COMPLEXITIES, FAILURE_REPS, effectiveDifficulty } from '@/lib/types'
 import { estimateWorkoutMinutes, type DurationMovement } from '@/lib/duration'
+import { ordreDuCasier, rangsFinaux as calculerRangsFinaux } from '@/lib/workout-order'
 import { combine, cutWorkoutFrom, isCombinable, parseSessionCut, proposeVersions, sessionCutJson, whyNoVersions } from '@/lib/cuts'
 import { useToast } from '@/components/Toast'
 import CreatorBadge, { creatorName } from '@/components/CreatorBadge'
@@ -395,7 +396,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
       .map((p, i) => ({ p, i }))
       .filter(({ p }) => (p.blockId ?? HORS_BLOC) === blockId)
       .map(({ p, i }) => ({ id: p.tempId, rang: movementOrder[p.tempId] ?? 1e9 + i }))
-    return [...existants, ...ajouts].sort((a, b) => a.rang - b.rang).map(x => x.id)
+    return ordreDuCasier([...existants, ...ajouts])
   }
 
   const getRowSets = (rowId: string): number => {
@@ -728,13 +729,11 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
     // que soit le bloc (blocs entrelacés). La séance active, qui suit les rangs,
     // sautait alors d'un bloc à l'autre — fatal en plein dropset.
     // Effet de bord voulu : sauvegarder une séance aux rangs abîmés les répare.
-    const rangsFinaux = new Map<string, number>()
-    {
-      let n = 0
-      for (const bid of [...blocsOrdonnes().map(b => b.id), ...pendingBlocks.map(pb => pb.tempId), HORS_BLOC]) {
-        for (const id of getBlockOrderedIds(bid)) rangsFinaux.set(id, n++)
-      }
-    }
+    // Calcul testé dans lib/workout-order.test.ts.
+    const rangsFinaux = calculerRangsFinaux(
+      [...blocsOrdonnes().map(b => b.id), ...pendingBlocks.map(pb => pb.tempId), HORS_BLOC].map(getBlockOrderedIds),
+    )
+
     const rangDe = (id: string, repli: number) => rangsFinaux.get(id) ?? repli
 
     const changedMovements = editStates.filter((es, i) => {
