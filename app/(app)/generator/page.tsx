@@ -2,7 +2,7 @@
 import React from 'react'
 import { BIO_TYPES, COMPLEXITIES, EQUIPMENT_TYPES, EQUIPMENT_ICONS, BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, FAILURE_REPS, computeWorkoutDifficulty, type GeneratedMovement } from '@/lib/types'
 import RichEditor from '@/components/RichEditor'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2, Zap, Save, RefreshCw, Clock, Minus, ChevronDown, ChevronUp, Dices, Search, GripVertical } from 'lucide-react'
 import MovementModal from '@/components/MovementModal'
@@ -208,6 +208,43 @@ export default function GeneratorPage() {
   // Adding a random movement to a result block
   const [addingRandomToBlock, setAddingRandomToBlock] = useState<number | null>(null)
 
+  // `generated` et `params` sont deux tableaux PARALLÈLES, et l'affichage les
+  // lit par position : params[offset du bloc + rang dans le bloc]. Ça suppose
+  // les mouvements rangés par bloc. Or les ajouts se faisaient en FIN de liste :
+  // ajouter un exercice au bloc 1 après génération décalait d'un cran les séries
+  // et répétitions affichées de tous les blocs suivants, et le nouvel exercice
+  // héritait de celles du premier mouvement du bloc 2. On insère donc à la fin
+  // DE SON BLOC, au même rang dans les deux tableaux.
+  // Le ref sert l'ajout aléatoire, qui insère après un await : la liste a pu
+  // changer pendant la requête, et la fermeture verrait l'état d'avant.
+  const generatedRef = useRef(generated)
+  generatedRef.current = generated
+  const insererDansBloc = (bi: number, gm: GeneratedMovement, p: MovementParams) => {
+    const pos = (generatedRef.current ?? []).filter(m => m.blockIndex <= bi).length
+    setGenerated(prev => { const c = (prev ?? []).slice(); c.splice(pos, 0, gm); return c })
+    setParams(prev => { const c = prev.slice(); c.splice(pos, 0, p); return c })
+  }
+
+  // Monter ou descendre un bloc du résultat. Les mouvements suivent leur bloc,
+  // et les deux tableaux parallèles sont réordonnés par la même permutation —
+  // le tri est stable, donc l'ordre des exercices dans chaque bloc est gardé.
+  // Les repos ENTRE blocs ne bougent pas : ils appartiennent aux intervalles,
+  // pas aux blocs, et l'intervalle entre le 2e et le 3e reste où il est.
+  const deplacerBlocResultat = (bi: number, sens: -1 | 1) => {
+    const vers = bi + sens
+    if (!generated || vers < 0 || vers >= resultBlocks.length) return
+    const nouvel = (i: number) => (i === bi ? vers : i === vers ? bi : i)
+    const gen = generated.map(m => ({ ...m, blockIndex: nouvel(m.blockIndex) }))
+    const ordre = gen.map((_, i) => i).sort((a, b) => gen[a].blockIndex - gen[b].blockIndex || a - b)
+    setGenerated(ordre.map(i => gen[i]))
+    setParams(prev => ordre.map(i => prev[i]))
+    setResultBlocks(prev => {
+      const c = prev.slice()
+      ;[c[bi], c[vers]] = [c[vers], c[bi]]
+      return c.map((b, i) => ({ ...b, order: i }))
+    })
+  }
+
   const removeGeneratedMovement = (i: number) => {
     setGenerated(prev => prev!.filter((_, idx) => idx !== i))
     setParams(prev => prev.filter((_, idx) => idx !== i))
@@ -239,8 +276,9 @@ export default function GeneratorPage() {
     } else if (addingToBlockIndex !== null) {
       const bi = addingToBlockIndex
       const rb = resultBlocks[bi]
-      setGenerated(prev => [...(prev ?? []), { id: m.id, name: m.name, bioType: m.bioType, complexity: m.complexity, videoUrl: m.videoUrl ?? null, blockIndex: bi }])
-      setParams(prev => [...prev, { sets: rb?.sets ?? DEFAULT_SETS, reps: rb?.reps ?? DEFAULT_REPS, rest: rb?.rest ?? DEFAULT_REST, duration: null }])
+      insererDansBloc(bi,
+        { id: m.id, name: m.name, bioType: m.bioType, complexity: m.complexity, videoUrl: m.videoUrl ?? null, blockIndex: bi },
+        { sets: rb?.sets ?? DEFAULT_SETS, reps: rb?.reps ?? DEFAULT_REPS, rest: rb?.rest ?? DEFAULT_REST, duration: null })
       setAddingToBlockIndex(null)
     }
   }
@@ -266,8 +304,8 @@ export default function GeneratorPage() {
       const data = await res.json()
       const newMov = data.movements?.[0]
       if (newMov) {
-        setGenerated(prev => [...(prev ?? []), { ...newMov, blockIndex: bi }])
-        setParams(prev => [...prev, { sets: rb?.sets ?? DEFAULT_SETS, reps: rb?.reps ?? DEFAULT_REPS, rest: rb?.rest ?? DEFAULT_REST, duration: null }])
+        insererDansBloc(bi, { ...newMov, blockIndex: bi },
+          { sets: rb?.sets ?? DEFAULT_SETS, reps: rb?.reps ?? DEFAULT_REPS, rest: rb?.rest ?? DEFAULT_REST, duration: null })
       }
     } finally {
       setAddingRandomToBlock(null)
@@ -1304,6 +1342,21 @@ export default function GeneratorPage() {
                               <Zap size={11} /> Superset
                             </button>
                           )}
+                          {/* Flèches et non glisser-déposer : le glisser HTML5 ne
+                              fonctionne pas au doigt, et le générateur sert surtout
+                              au téléphone. */}
+                          <span style={{ display: 'flex', flexShrink: 0 }}>
+                            <button onClick={() => deplacerBlocResultat(bi, -1)} disabled={bi === 0}
+                              title="Monter ce bloc" aria-label={`Monter le bloc ${bi + 1}`}
+                              style={{ background: 'none', border: 'none', padding: '6px 4px', cursor: bi === 0 ? 'default' : 'pointer', color: 'var(--text-dim)', opacity: bi === 0 ? 0.3 : 1, display: 'flex' }}>
+                              <ChevronUp size={15} />
+                            </button>
+                            <button onClick={() => deplacerBlocResultat(bi, 1)} disabled={bi === resultBlocks.length - 1}
+                              title="Descendre ce bloc" aria-label={`Descendre le bloc ${bi + 1}`}
+                              style={{ background: 'none', border: 'none', padding: '6px 4px', cursor: bi === resultBlocks.length - 1 ? 'default' : 'pointer', color: 'var(--text-dim)', opacity: bi === resultBlocks.length - 1 ? 0.3 : 1, display: 'flex' }}>
+                              <ChevronDown size={15} />
+                            </button>
+                          </span>
                           <button
                             onClick={() => removeGeneratedBlock(bi)}
                             title="Supprimer ce bloc du résultat"

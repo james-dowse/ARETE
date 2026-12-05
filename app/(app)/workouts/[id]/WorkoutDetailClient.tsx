@@ -1456,6 +1456,8 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                       onRemove={() => setRemovedBlockIds(prev => new Set([...prev, block.id]))}
                       isDragging={draggedBlockId === block.id}
                       onDragStart={() => setDraggedBlockId(block.id)}
+                      onMonter={bi > 0 ? () => deplacerBloc(block.id, bi - 1) : undefined}
+                      onDescendre={bi < tousLesBlocs.length - 1 ? () => deplacerBloc(block.id, bi + 2) : undefined}
                       onDragOver={() => {}}
                       onDrop={() => { setDraggedBlockId(null); setCibleBloc(null) }}
                       onDragEnd={() => { setDraggedBlockId(null); setCibleBloc(null) }}

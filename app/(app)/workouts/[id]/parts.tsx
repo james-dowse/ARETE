@@ -628,7 +628,7 @@ export function BlockRoleTag({ block }: { block: WorkoutBlock }) {
 export function BlockHeaderEdit({
   block, index, title, onTitleChange, role, onRoleChange, instructions, onChange, superset, canSuperset, onToggleSuperset,
   dropset = false, canDropset = false, onToggleDropset, isDirty, onRemove,
-  onDragStart, onDragOver, onDrop, onDragEnd, isDragging,
+  onDragStart, onDragOver, onDrop, onDragEnd, isDragging, onMonter, onDescendre,
 }: {
   block: WorkoutBlock; index: number
   title: string; onTitleChange: (v: string) => void
@@ -642,6 +642,10 @@ export function BlockHeaderEdit({
   // les mouvements en dessous).
   onDragStart?: () => void; onDragOver?: () => void; onDrop?: () => void; onDragEnd?: () => void
   isDragging?: boolean
+  // Monter / descendre : la même chose que le glisser, au doigt. Le glisser
+  // HTML5 ne se déclenche pas sur un écran tactile ; sans ces flèches, un bloc
+  // ne se réordonnait pas depuis le téléphone. Absentes = premier ou dernier.
+  onMonter?: () => void; onDescendre?: () => void
 }) {
   const isTitleDirty = title !== (block.bioType ?? '')
   const isRoleDirty = role !== (block.role ?? '')
@@ -709,6 +713,18 @@ export function BlockHeaderEdit({
             }}>
             <ChevronsDown size={11} /> Dropset
           </button>
+        )}
+        {(onMonter || onDescendre) && (
+          <span style={{ display: 'flex', flexShrink: 0 }}>
+            <button onClick={onMonter} disabled={!onMonter} title="Monter ce bloc" aria-label={`Monter le bloc ${index + 1}`}
+              style={{ background: 'none', border: 'none', padding: '6px 3px', cursor: onMonter ? 'pointer' : 'default', color: 'var(--text-dim)', opacity: onMonter ? 1 : 0.3, display: 'flex' }}>
+              <ChevronUp size={15} />
+            </button>
+            <button onClick={onDescendre} disabled={!onDescendre} title="Descendre ce bloc" aria-label={`Descendre le bloc ${index + 1}`}
+              style={{ background: 'none', border: 'none', padding: '6px 3px', cursor: onDescendre ? 'pointer' : 'default', color: 'var(--text-dim)', opacity: onDescendre ? 1 : 0.3, display: 'flex' }}>
+              <ChevronDown size={15} />
+            </button>
+          </span>
         )}
         <button onClick={onRemove} title="Supprimer ce bloc"
           style={{ flexShrink: 0, background: 'none', border: 'none', cursor: 'pointer', padding: '2px 4px', color: 'var(--text-dim)', display: 'flex', alignItems: 'center' }}

@@ -638,6 +638,48 @@ export default function ActivePage() {
   // Instagram ne supporte pas l'autoplay en iframe — pas de panneau vidéo dans ce cas
   const currentEmbed = rawEmbed && rawEmbed.type !== 'instagram' ? rawEmbed : null
 
+  // ── Démonstration en plein écran ──────────────────────────────────────────
+  // Deux étages, parce que le plein écran natif n'existe pas partout : l'iPhone
+  // ne l'accorde qu'à un <video>, jamais à un conteneur, donc ni à l'iframe
+  // YouTube ni au cadre. Le cadre passe donc d'abord en couche fixe sur tout
+  // l'écran (ça marche sur tous les appareils), puis on DEMANDE le plein écran
+  // natif et l'orientation paysage là où le navigateur sait les donner.
+  // C'est le MÊME élément qui change de style, pas un second lecteur : la vidéo
+  // continue sans recharger ni repartir du début.
+  const cadreVideoRef = useRef<HTMLDivElement>(null)
+  const [videoPleinEcran, setVideoPleinEcran] = useState(false)
+
+  const ouvrirPleinEcran = () => {
+    setVideoPleinEcran(true)
+    const el = cadreVideoRef.current
+    el?.requestFullscreen?.().then(() => {
+      // Le verrou d'orientation n'existe que sur Android/Chrome, et seulement
+      // une fois en plein écran natif ; ailleurs il échoue, sans conséquence.
+      const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }
+      o.lock?.('landscape').catch(() => {})
+    }).catch(() => {})
+  }
+
+  const fermerPleinEcran = () => {
+    setVideoPleinEcran(false)
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  }
+
+  // Sortie par la touche Échap ou le geste retour : le navigateur quitte le
+  // plein écran natif sans nous, la couche fixe doit suivre.
+  useEffect(() => {
+    const surChangement = () => { if (!document.fullscreenElement) setVideoPleinEcran(false) }
+    document.addEventListener('fullscreenchange', surChangement)
+    return () => document.removeEventListener('fullscreenchange', surChangement)
+  }, [])
+
+  // Changer de mouvement referme : on ne regarde pas en grand la démonstration
+  // d'un exercice qu'on vient de quitter.
+  useEffect(() => {
+    setVideoPleinEcran(false)
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  }, [currentWm?.id])
+
   // Ordre de la seance a plat : blocs dans l'ordre, puis les orphelins. C'est
   // exactement l'ordre du rail, donc celui que l'utilisateur voit — et donc
   // celui dans lequel « Precedent » et « Suivant » doivent se deplacer.
@@ -1281,10 +1323,34 @@ export default function ActivePage() {
                   Instagram et TikTok n'exposent aucune vignette : pour eux,
                   une ligne qui nomme la source, et pas un cadre noir. */}
               {canEmbed && currentEmbed ? (
-                <div style={{ position: 'relative', aspectRatio: '16 / 9', width: '100%', marginTop: 'var(--sp-4)', borderRadius: 'var(--r-md)', overflow: 'hidden', background: '#0e0d0a', border: '1px solid var(--border)' }}>
+                <div ref={cadreVideoRef} style={videoPleinEcran
+                  ? { position: 'fixed', inset: 0, zIndex: 3000, width: '100%', height: '100%', background: '#000', overflow: 'hidden' }
+                  : { position: 'relative', aspectRatio: '16 / 9', width: '100%', marginTop: 'var(--sp-4)', borderRadius: 'var(--r-md)', overflow: 'hidden', background: '#0e0d0a', border: '1px solid var(--border)' }}>
+                  {/* Agrandir / fermer. Au-dessus de l'iframe, sinon YouTube
+                      intercepte le toucher. Le bouton de fermeture est grand :
+                      on le vise en sueur, à bout de bras. */}
+                  <button
+                    onClick={videoPleinEcran ? fermerPleinEcran : ouvrirPleinEcran}
+                    aria-label={videoPleinEcran ? 'Quitter le plein écran' : 'Voir la démonstration en plein écran'}
+                    style={{
+                      position: 'absolute', zIndex: 2, cursor: 'pointer',
+                      top: videoPleinEcran ? 'max(12px, env(safe-area-inset-top))' : undefined,
+                      right: videoPleinEcran ? 'max(12px, env(safe-area-inset-right))' : 8,
+                      bottom: videoPleinEcran ? undefined : 8,
+                      width: videoPleinEcran ? 48 : 36, height: videoPleinEcran ? 48 : 36,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      borderRadius: '50%', border: '1px solid rgba(255,255,255,0.25)',
+                      background: 'rgba(0,0,0,0.55)', color: '#fff',
+                    }}>
+                    {videoPleinEcran ? (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    ) : (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                    )}
+                  </button>
                   {currentEmbed.type === 'video' ? (
                     <video key={currentEmbed.url} src={currentEmbed.url} autoPlay muted loop playsInline controls
-                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: videoPleinEcran ? 'contain' : 'cover' }} />
                   ) : extractEmbedVideoId(currentEmbed.url) ? (
                     <YouTubeLoopEmbed videoId={extractEmbedVideoId(currentEmbed.url)!} />
                   ) : (
