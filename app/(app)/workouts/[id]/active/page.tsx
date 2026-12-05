@@ -14,6 +14,8 @@ import YouTubeLoopEmbed from '@/components/YouTubeLoopEmbed'
 import { enqueuePendingSession, dequeuePendingSession } from '@/components/ResumeSessionBanner'
 import { cutWorkoutFrom, keepBlocks, resolveVersion, type SessionCut } from '@/lib/cuts'
 import { buildSteps, previousStep } from '@/lib/session-steps'
+import { annulationDeTour, tourCourantCircuit } from '@/lib/session-undo'
+
 import LibraryPicker, { type PickableMovement } from '@/components/LibraryPicker'
 
 // `equipment` est deja renvoye par GET /api/workouts/[id] (include movement:
@@ -108,14 +110,7 @@ const normalizePerfLog = (raw: unknown): Record<string, SetEntry[]> => {
 // bloc — un circuit où une station tourne en 1 série et une autre en 3.
 // `roundDone` avait déjà cette échappatoire (`d >= cible`) : c'est l'asymétrie
 // entre les deux calculs qui verrouillait tout.
-const tourCourantCircuit = (blocMovs: WM[], etatDone: Record<string, number>): number => {
-  const enCours = blocMovs.filter(m => (etatDone[m.id] ?? 0) < (m.sets ?? 3))
-  const base = enCours.length > 0 ? enCours : blocMovs
-  // Math.min() sans argument vaut Infinity : un bloc vide ne doit pas ouvrir
-  // une porte sur un tour imaginaire.
-  if (base.length === 0) return 0
-  return Math.min(...base.map(m => etatDone[m.id] ?? 0))
-}
+// Le calcul vit dans lib/session-undo.ts, couvert par son test.
 
 export default function ActivePage() {
   const { id } = useParams<{ id: string }>()
@@ -826,12 +821,9 @@ export default function ActivePage() {
     }
 
     const blocMovs = workout!.movements.filter(m => m.blockId === wm.blockId)
-    const tour = tourCourantCircuit(blocMovs, done)
     // Un tour entamé se défait jusqu'à son début ; un tour tout juste bouclé
-    // se défait d'un cran de plus, sinon « annuler » ne ferait rien.
-    const entame = blocMovs.some(m => (done[m.id] ?? 0) > tour)
-    const cible = entame ? tour : Math.max(0, tour - 1)
-    const perdus = blocMovs.reduce((n, m) => n + Math.max(0, (done[m.id] ?? 0) - cible), 0)
+    // d'un cran de plus (lib/session-undo.ts et son test).
+    const { cible, perdus } = annulationDeTour(blocMovs, done)
     if (perdus === 0) return
 
     const dropset = !!(wm.blockId && dropsetBlocs.has(wm.blockId))
