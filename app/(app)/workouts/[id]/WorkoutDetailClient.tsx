@@ -1,14 +1,11 @@
 'use client'
 import React from 'react'
-import RichEditor from '@/components/RichEditor'
-import MovementModal from '@/components/MovementModal'
+import { RichEditor, MovementModal, LibraryPicker, CutModal, CombineModal } from './lazy'
 import ResumeSessionBanner from '@/components/ResumeSessionBanner'
-import LibraryPicker, { type PickableMovement } from '@/components/LibraryPicker'
+import type { PickableMovement } from '@/components/LibraryPicker'
 import { BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, COMPLEXITIES, FAILURE_REPS, effectiveDifficulty } from '@/lib/types'
 import { estimateWorkoutMinutes, type DurationMovement } from '@/lib/duration'
 import { combine, cutWorkoutFrom, isCombinable, parseSessionCut, proposeVersions, sessionCutJson, whyNoVersions } from '@/lib/cuts'
-import CutModal from './CutModal'
-import CombineModal from './CombineModal'
 import { useToast } from '@/components/Toast'
 import CreatorBadge, { creatorName } from '@/components/CreatorBadge'
 import OverflowMenu from '@/components/OverflowMenu'
@@ -1775,7 +1772,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         </div>
       )}
 
-      <MovementModal movementId={selectedMovementId} onClose={() => setSelectedMovementId(null)} />
+      {selectedMovementId && <MovementModal movementId={selectedMovementId} onClose={() => setSelectedMovementId(null)} />}
 
       {addingToBlockId && (
         <LibraryPicker

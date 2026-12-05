@@ -1,7 +1,6 @@
 'use client'
 import { sizedImage, sizedImageSrcSet } from '@/lib/image'
-import RichEditor from '@/components/RichEditor'
-import LibraryPicker from '@/components/LibraryPicker'
+import { RichEditor, LibraryPicker } from './lazy'
 import DifficultyImageTint, { DIFFICULTY_TINT_IMG_FILTER } from '@/components/DifficultyImageTint'
 import {
   BIO_TYPES, BIO_TYPE_COLORS, BIO_TYPE_ICONS,
