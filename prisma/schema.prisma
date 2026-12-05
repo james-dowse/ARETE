@@ -15,6 +15,12 @@ model Movement {
   description      String?
   imageUrl         String?
   videoUrl         String?
+  // La vidéo est-elle une des miennes (tournée pour ARETE) ou une vidéo trouvée
+  // en ligne ? Sert à suivre le remplacement progressif des secondes par les
+  // premières : filtre « à remplacer » dans Admin > Mouvements, colonne de
+  // l'export Excel, et part de vidéos perso dans les statistiques.
+  // N'a de sens qu'avec une videoUrl ; sans vidéo, la valeur est ignorée.
+  videoPerso       Boolean            @default(false)
   // Mouvement personnalisé créé "à la volée" par un utilisateur (nom + vidéo
   // seulement, id "custom-xxx") — jamais retourné par la recherche générale de
   // GET /api/movements, pour ne pas polluer la bibliothèque partagée.

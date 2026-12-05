@@ -8,7 +8,7 @@ export async function GET() {
   const user = await getCurrentUser()
   if (!isAdmin(user?.email)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const movements = await prisma.movement.findMany({ where: { custom: false }, orderBy: [{ bioType: 'asc' }, { name: 'asc' }] }) as { id: string; name: string; bioType: string; complexity: string; equipment: string | null; description: string | null; videoUrl: string | null }[]
+  const movements = await prisma.movement.findMany({ where: { custom: false }, orderBy: [{ bioType: 'asc' }, { name: 'asc' }] }) as { id: string; name: string; bioType: string; complexity: string; equipment: string | null; description: string | null; videoUrl: string | null; videoPerso: boolean }[]
 
   const rows = movements.map(m => ({
     ID: m.id,
@@ -18,6 +18,9 @@ export async function GET() {
     EQUIPMENT: m.equipment ?? '',
     DESCRIPTION: m.description ?? '',
     VIDEO: m.videoUrl ?? '',
+    // OUI / NON seulement quand il y a une vidéo : « NON » sur une ligne sans
+    // vidéo laisserait croire à une vidéo en ligne qui n'existe pas.
+    'VIDEO PERSO': m.videoUrl ? (m.videoPerso ? 'OUI' : 'NON') : '',
   }))
 
   const ws = XLSX.utils.json_to_sheet(rows)
@@ -31,6 +34,7 @@ export async function GET() {
     { wch: 16 },  // EQUIPMENT
     { wch: 50 },  // DESCRIPTION
     { wch: 60 },  // VIDEO
+    { wch: 12 },  // VIDEO PERSO
   ]
 
   const wb = XLSX.utils.book_new()

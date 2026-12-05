@@ -23,6 +23,22 @@ export default function AdminClient({
   const [complexityFilter, setComplexityFilter] = useState('')
   const [equipmentFilter, setEquipmentFilter] = useState('')
   const [noVideoFilter, setNoVideoFilter] = useState(false)
+  // « En ligne » = a une vidéo, mais pas une des miennes : la liste de ce qui
+  // reste à remplacer.
+  const [enLigneFilter, setEnLigneFilter] = useState(false)
+
+  // Bascule perso / en ligne en un clic, sans passer par le mode édition de la
+  // ligne : c'est un geste qu'on répète sur des dizaines de mouvements. Mise à
+  // jour immédiate à l'écran, annulée si le serveur refuse.
+  const basculerVideoPerso = async (m: Movement) => {
+    const valeur = !m.videoPerso
+    setMovements(prev => prev.map(x => x.id === m.id ? { ...x, videoPerso: valeur } : x))
+    const res = await fetch(`/api/movements/${encodeURIComponent(m.id)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ videoPerso: valeur }),
+    }).catch(() => null)
+    if (!res?.ok) setMovements(prev => prev.map(x => x.id === m.id ? { ...x, videoPerso: !valeur } : x))
+  }
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({ key: 'name', dir: 'asc' })
 
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -95,11 +111,12 @@ export default function AdminClient({
     if (complexityFilter) list = list.filter(m => m.complexity === complexityFilter)
     if (equipmentFilter) list = list.filter(m => m.equipment === equipmentFilter)
     if (noVideoFilter) list = list.filter(m => !m.videoUrl)
+    if (enLigneFilter) list = list.filter(m => !!m.videoUrl && !m.videoPerso)
     return [...list].sort((a: Movement, b: Movement) => {
       const va = a[sort.key] ?? ''; const vb = b[sort.key] ?? ''
       return sort.dir === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va))
     })
-  }, [movements, search, bioFilter, complexityFilter, equipmentFilter, noVideoFilter, sort])
+  }, [movements, search, bioFilter, complexityFilter, equipmentFilter, noVideoFilter, enLigneFilter, sort])
 
   const toggleSort = (key: SortKey) => {
     setSort(s => s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' })
@@ -371,8 +388,14 @@ export default function AdminClient({
             🎬 Sans vidéo
             <span style={{ fontWeight: 700 }}>{movements.filter(m => !m.videoUrl).length}</span>
           </button>
-          {(search || bioFilter || complexityFilter || equipmentFilter || noVideoFilter) && (
-            <button onClick={() => { setSearch(''); setBioFilter(''); setComplexityFilter(''); setEquipmentFilter(''); setNoVideoFilter(false) }}
+          <button onClick={() => setEnLigneFilter(v => !v)}
+            title="Mouvements dont la vidéo vient d'Internet : ce qui reste à remplacer par les tiennes"
+            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 9, border: `1px solid ${enLigneFilter ? 'var(--crimson)' : 'var(--border)'}`, background: enLigneFilter ? 'var(--crimson-ghost)' : 'var(--bg-card)', color: enLigneFilter ? 'var(--crimson-bright)' : 'var(--text-muted)', fontSize: 13, cursor: 'pointer' }}>
+            🌐 En ligne
+            <span style={{ fontWeight: 700 }}>{movements.filter(m => !!m.videoUrl && !m.videoPerso).length}</span>
+          </button>
+          {(search || bioFilter || complexityFilter || equipmentFilter || noVideoFilter || enLigneFilter) && (
+            <button onClick={() => { setSearch(''); setBioFilter(''); setComplexityFilter(''); setEquipmentFilter(''); setNoVideoFilter(false); setEnLigneFilter(false) }}
               style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 12px', background: 'none', border: '1px solid var(--border)', borderRadius: 9, color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer' }}>
               <X size={12} /> Réinitialiser
             </button>
@@ -551,7 +574,19 @@ export default function AdminClient({
                         {isEditing
                           ? <EditableCell value={editBuf.videoUrl ?? ''} onChange={v => setEditBuf(b => ({ ...b, videoUrl: v }))} onKeyDown={e => handleEditKey(e, m.id)} />
                           : m.videoUrl
-                            ? <a href={m.videoUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', fontSize: 12 }}>▶ Voir</a>
+                            ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <a href={m.videoUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', fontSize: 12 }}>▶ Voir</a>
+                                {/* Mousse pour « perso » : la charte la réserve à l'accompli,
+                                    et une vidéo remplacée par la sienne est exactement ça. */}
+                                <button onClick={() => basculerVideoPerso(m)}
+                                  title={m.videoPerso ? 'Ta vidéo — cliquer pour la marquer « en ligne »' : 'Vidéo trouvée en ligne — cliquer pour la marquer comme la tienne'}
+                                  style={{ padding: '2px 8px', borderRadius: 20, cursor: 'pointer', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
+                                    border: `1px solid ${m.videoPerso ? 'var(--green)' : 'var(--border-plus)'}`,
+                                    background: m.videoPerso ? 'rgba(90,140,90,0.12)' : 'transparent',
+                                    color: m.videoPerso ? 'var(--green)' : 'var(--text-dim)' }}>
+                                  {m.videoPerso ? '✓ Perso' : 'En ligne'}
+                                </button>
+                              </span>
                             : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 7px', borderRadius: 20, background: 'rgba(192,57,43,0.1)', border: '1px solid rgba(192,57,43,0.25)', color: 'var(--red)', fontSize: 11, fontWeight: 600 }}>Sans vidéo</span>}
                       </td>
 

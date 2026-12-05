@@ -8,7 +8,7 @@ import { Plus, Search, Trash2, Pencil, X, Check, AlertTriangle, ChevronUp, Chevr
 
 export interface Movement {
   id: string; name: string; bioType: string; complexity: string; equipment?: string | null
-  description?: string | null; imageUrl?: string | null; videoUrl?: string | null
+  description?: string | null; imageUrl?: string | null; videoUrl?: string | null; videoPerso?: boolean
 }
 
 export interface UsageWorkout {
@@ -1013,6 +1013,10 @@ interface StatsData {
   totals: { users: number; workouts: number; movements: number; saved: number; favorites: number }
   topMovements: { movement: { id: string; name: string; bioType: string }; count: number }[]
   workoutsByUser: { email: string; count: number }[]
+  videos?: {
+    bibliotheque: number; avecVideo: number; perso: number; enLigne: number; sansVideo: number
+    aTourner: { movement: { id: string; name: string; bioType: string }; count: number; etat: 'en ligne' | 'sans vidéo' }[]
+  }
 }
 
 export function StatsTab() {
@@ -1035,7 +1039,7 @@ export function StatsTab() {
   if (error) return <div style={{ color: 'var(--red)', fontSize: 13 }}>{error}</div>
   if (!data) return null
 
-  const { totals, topMovements, workoutsByUser } = data
+  const { totals, topMovements, workoutsByUser, videos } = data
   const maxMov = topMovements[0]?.count ?? 1
   const maxUser = workoutsByUser[0]?.count ?? 1
 
@@ -1061,6 +1065,48 @@ export function StatsTab() {
           </div>
         ))}
       </div>
+
+      {/* ── Vidéos : où en est le remplacement ───────────────────────────
+          La part de vidéos perso se lit sur la bibliothèque ENTIÈRE, pas sur
+          les seuls mouvements qui ont une vidéo : sinon, filmer un mouvement
+          qui n'en avait pas ferait baisser le pourcentage. */}
+      {videos && (
+        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 12, padding: '16px 18px', marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Vidéos perso</span>
+            <span style={{ fontSize: 28, fontWeight: 800, color: 'var(--gold)' }}>{videos.perso}</span>
+            <span style={{ fontSize: 14, color: 'var(--text-muted)' }}>
+              / {videos.bibliotheque} mouvements · {videos.bibliotheque ? Math.round((videos.perso / videos.bibliotheque) * 100) : 0} %
+            </span>
+          </div>
+          {/* Une barre en trois parts : les miennes, celles en ligne, rien. */}
+          <div style={{ display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden', background: 'var(--bg-elevated)' }}>
+            <div style={{ width: `${videos.bibliotheque ? (videos.perso / videos.bibliotheque) * 100 : 0}%`, background: 'var(--green)' }} />
+            <div style={{ width: `${videos.bibliotheque ? (videos.enLigne / videos.bibliotheque) * 100 : 0}%`, background: 'var(--text-dim)', opacity: 0.6 }} />
+          </div>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 8, fontSize: 12, color: 'var(--text-muted)' }}>
+            <span><span style={{ color: 'var(--green)', fontWeight: 700 }}>■</span> perso {videos.perso}</span>
+            <span><span style={{ color: 'var(--text-dim)', fontWeight: 700 }}>■</span> en ligne {videos.enLigne}</span>
+            <span>sans vidéo {videos.sansVideo}</span>
+          </div>
+
+          {videos.aTourner.length > 0 && (
+            <div style={{ marginTop: 16 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.07em', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>
+                À tourner en priorité — les plus présents dans les séances
+              </div>
+              {videos.aTourner.map((m, i) => (
+                <div key={m.movement.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}>
+                  <span style={{ fontSize: 11, color: 'var(--text-dim)', minWidth: 18, textAlign: 'right' }}>{i + 1}</span>
+                  <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.movement.name}</span>
+                  <span style={{ fontSize: 11, color: m.etat === 'sans vidéo' ? 'var(--red)' : 'var(--text-dim)' }}>{m.etat}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', minWidth: 54, textAlign: 'right' }}>{m.count} fois</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
         {/* Top mouvements */}

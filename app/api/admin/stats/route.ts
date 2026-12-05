@@ -16,6 +16,11 @@ export async function GET() {
     totalFavorites,
     topMovements,
     workoutsByUser,
+    bibliotheque,
+    avecVideo,
+    videosPerso,
+    usageTous,
+    candidats,
   ] = await Promise.all([
     prisma.invitedUser.count(),
     prisma.workout.count(),
@@ -36,6 +41,17 @@ export async function GET() {
       orderBy: { _count: { id: 'desc' } },
       take: 10,
     }),
+    // ── Vidéos : remplacer petit à petit celles trouvées en ligne par les
+    // miennes. La bibliothèque seulement — les mouvements « custom » créés à la
+    // volée par un utilisateur ne sont pas à moi de filmer.
+    prisma.movement.count({ where: { custom: false } }),
+    prisma.movement.count({ where: { custom: false, videoUrl: { not: null } } }),
+    prisma.movement.count({ where: { custom: false, videoUrl: { not: null }, videoPerso: true } }),
+    prisma.workoutMovement.groupBy({ by: ['movementId'], _count: { movementId: true } }),
+    prisma.movement.findMany({
+      where: { custom: false, OR: [{ videoUrl: null }, { videoPerso: false }] },
+      select: { id: true, name: true, bioType: true, videoUrl: true },
+    }),
   ])
 
   // `groupBy` avec `orderBy` sur un agrégat casse l'inférence de type de Prisma
@@ -53,7 +69,24 @@ export async function GET() {
   const users = await prisma.invitedUser.findMany({ where: { id: { in: uIds } }, select: { id: true, email: true } }) as { id: string; email: string }[]
   const userMap = Object.fromEntries(users.map(u => [u.id, u.email]))
 
+  // « À tourner en priorité » : les mouvements pas encore filmés par moi, rangés
+  // par nombre d'apparitions dans les séances. Remplacer d'abord la vidéo d'un
+  // exercice présent dans vingt séances vaut mieux que celle d'un exercice
+  // jamais utilisé — c'est l'ordre qui fait progresser le plus vite ce que les
+  // utilisateurs voient réellement.
+  const usage = new Map((usageTous as { movementId: string; _count: { movementId: number } }[]).map(u => [u.movementId, u._count.movementId]))
+  const aTourner = (candidats as { id: string; name: string; bioType: string; videoUrl: string | null }[])
+    .map(m => ({ movement: { id: m.id, name: m.name, bioType: m.bioType }, count: usage.get(m.id) ?? 0, etat: m.videoUrl ? 'en ligne' : 'sans vidéo' }))
+    .filter(m => m.count > 0)
+    .sort((a, b) => b.count - a.count || a.movement.name.localeCompare(b.movement.name))
+    .slice(0, 10)
+
   return NextResponse.json({
+    videos: {
+      bibliotheque, avecVideo, perso: videosPerso,
+      enLigne: avecVideo - videosPerso, sansVideo: bibliotheque - avecVideo,
+      aTourner,
+    },
     totals: { users: totalUsers, workouts: totalWorkouts, movements: totalMovements, saved: totalSaved, favorites: totalFavorites },
     topMovements: topMoves.map(m => ({
       movement: movMap[m.movementId] ?? { id: m.movementId, name: '?', bioType: '?' },

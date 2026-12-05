@@ -28,7 +28,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const { id } = await params
   const body = await req.json()
-  const { name, bioType, complexity, equipment, description, imageUrl, videoUrl } = body
+  const { name, bioType, complexity, equipment, description, imageUrl, videoUrl, videoPerso } = body
 
   const m = await prisma.movement.update({
     where: { id },
@@ -40,6 +40,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       ...(description !== undefined && { description: description?.trim() || null }),
       ...(imageUrl !== undefined && { imageUrl: imageUrl?.trim() || null }),
       ...(videoUrl !== undefined && { videoUrl: videoUrl?.trim() || null }),
+      ...(videoPerso !== undefined && { videoPerso: !!videoPerso }),
     },
   })
   return NextResponse.json(m)

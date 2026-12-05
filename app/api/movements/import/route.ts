@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
   // matche (normalisé) — met à jour ce mouvement au lieu d'en créer un
   // doublon : l'ID fait foi s'il est présent et valide, le nom sert de repli.
   const seenInFile = new Set<string>()
-  type Row = { line: number; id: string | null; name: string; bioType: string; complexity: string; equipment: string | null; description: string | null; videoUrl: string | null }
+  type Row = { line: number; id: string | null; name: string; bioType: string; complexity: string; equipment: string | null; description: string | null; videoUrl: string | null; videoPerso: boolean | null }
   const toCreate: Row[] = []
   const toUpdate: Row[] = []
 
@@ -68,6 +68,13 @@ export async function POST(req: NextRequest) {
     const equipment = row['EQUIPMENT'] ? String(row['EQUIPMENT']).trim() : null
     const description = row['DESCRIPTION'] ? String(row['DESCRIPTION']).trim() : null
     const videoUrl = row['VIDEO'] ? String(row['VIDEO']).trim() : null
+    // VIDEO PERSO : OUI / NON, avec les variantes qu'on tape à la main. Cellule
+    // vide = on ne touche pas, comme pour les autres colonnes — un fichier
+    // exporté avant l'ajout de cette colonne ne doit rien remettre à « en ligne ».
+    const persoBrut = String(row['VIDEO PERSO'] ?? '').trim().toUpperCase()
+    const videoPerso = ['OUI', 'O', 'X', '1', 'VRAI', 'TRUE', 'PERSO'].includes(persoBrut) ? true
+      : ['NON', 'N', '0', 'FAUX', 'FALSE', 'EN LIGNE', 'ONLINE'].includes(persoBrut) ? false
+      : null
 
     if (!name || !bioType || !complexity) {
       errors.push({ line, name: name || '(sans nom)', id: rawId, type: 'champs_manquants', message: 'MOVE, TYPE BIOMECANIQUE et COMPLEXITY sont requis' })
@@ -78,10 +85,10 @@ export async function POST(req: NextRequest) {
       const matchedId = idByNormalizedName.get(normalizeMovementName(name))
       if (matchedId && !seenInFile.has(matchedId)) {
         seenInFile.add(matchedId)
-        toUpdate.push({ line, id: matchedId, name, bioType, complexity, equipment, description, videoUrl })
+        toUpdate.push({ line, id: matchedId, name, bioType, complexity, equipment, description, videoUrl, videoPerso })
       } else {
         // Pas de match par nom (ou déjà traité plus haut dans ce fichier) : sera généré en passe 2.
-        toCreate.push({ line, id: null, name, bioType, complexity, equipment, description, videoUrl })
+        toCreate.push({ line, id: null, name, bioType, complexity, equipment, description, videoUrl, videoPerso })
       }
       return
     }
@@ -98,9 +105,9 @@ export async function POST(req: NextRequest) {
 
     seenInFile.add(rawId)
     if (existingIds.has(rawId)) {
-      toUpdate.push({ line, id: rawId, name, bioType, complexity, equipment, description, videoUrl })
+      toUpdate.push({ line, id: rawId, name, bioType, complexity, equipment, description, videoUrl, videoPerso })
     } else {
-      toCreate.push({ line, id: rawId, name, bioType, complexity, equipment, description, videoUrl })
+      toCreate.push({ line, id: rawId, name, bioType, complexity, equipment, description, videoUrl, videoPerso })
     }
   })
 
@@ -118,7 +125,7 @@ export async function POST(req: NextRequest) {
   for (const r of toCreate) {
     try {
       await prisma.movement.create({
-        data: { id: r.id!, name: r.name, bioType: r.bioType, complexity: r.complexity, equipment: r.equipment, description: r.description, videoUrl: r.videoUrl },
+        data: { id: r.id!, name: r.name, bioType: r.bioType, complexity: r.complexity, equipment: r.equipment, description: r.description, videoUrl: r.videoUrl, videoPerso: r.videoPerso ?? false },
       })
       createdIds.push(r.id!)
     } catch (e) {
@@ -142,6 +149,7 @@ export async function POST(req: NextRequest) {
           ...(r.equipment !== null ? { equipment: r.equipment } : {}),
           ...(r.description !== null ? { description: r.description } : {}),
           ...(r.videoUrl !== null ? { videoUrl: r.videoUrl } : {}),
+          ...(r.videoPerso !== null ? { videoPerso: r.videoPerso } : {}),
         },
       })
       updatedIds.push(r.id!)
