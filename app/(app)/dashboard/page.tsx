@@ -68,7 +68,7 @@ const SECTION_LABEL_GOLD: React.CSSProperties = {
 
 // Capitales : interlettrage unique, indispensable pour rester lisible en petit.
 const MICRO: React.CSSProperties = {
-  fontSize: 11,
+  fontSize: 'var(--fs-micro)',
   fontWeight: 800,
   letterSpacing: '0.12em',
   textTransform: 'uppercase',
@@ -231,7 +231,7 @@ export default async function DashboardPage() {
                   </svg>
                   <div style={{ position: 'absolute', top: 0, left: 0, width: 76, height: 76, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
                     <span className="display tnum" style={{ fontSize: 22, color: '#F0EBE1', lineHeight: 1 }}>
-                      {weekSessionCount}<span style={{ color: 'rgba(240,235,225,0.40)', fontSize: 14 }}>/{WEEK_GOAL}</span>
+                      {weekSessionCount}<span style={{ color: 'rgba(240,235,225,0.40)', fontSize: 'var(--fs-body)' }}>/{WEEK_GOAL}</span>
                     </span>
                     <span style={{ ...MICRO, fontSize: 8, color: 'rgba(240,235,225,0.45)' }}>semaine</span>
                   </div>
@@ -274,7 +274,7 @@ export default async function DashboardPage() {
               {heroEntry ? heroEntry.workout.name : 'Forge ta séance'}
             </h1>
             {heroDateLabel && (
-              <span style={{ fontSize: 14, fontWeight: 600, color: 'rgba(240,235,225,0.55)', marginTop: -8 }}>
+              <span style={{ fontSize: 'var(--fs-body)', fontWeight: 600, color: 'rgba(240,235,225,0.55)', marginTop: -8 }}>
                 {heroDateLabel}
               </span>
             )}
@@ -284,11 +284,11 @@ export default async function DashboardPage() {
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(240,235,225,0.60)" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></svg>
-                    <span style={{ fontSize: 14, fontWeight: 600, color: 'rgba(240,235,225,0.78)' }}>{heroEntry.workout.duration ? `${heroEntry.workout.duration} min` : '—'}</span>
+                    <span style={{ fontSize: 'var(--fs-body)', fontWeight: 600, color: 'rgba(240,235,225,0.78)' }}>{heroEntry.workout.duration ? `${heroEntry.workout.duration} min` : '—'}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(240,235,225,0.60)" strokeWidth="2" strokeLinecap="round"><path d="M4 9 v6 M20 9 v6 M7 7 v10 M17 7 v10 M7 12 h10" /></svg>
-                    <span style={{ fontSize: 14, fontWeight: 600, color: 'rgba(240,235,225,0.78)' }}>{heroEntry.workout.movements.length} mouvements</span>
+                    <span style={{ fontSize: 'var(--fs-body)', fontWeight: 600, color: 'rgba(240,235,225,0.78)' }}>{heroEntry.workout.movements.length} mouvements</span>
                   </div>
                   <div style={{ display: 'flex', gap: 6 }}>
                     {heroBioTypes.map(bt => (
@@ -369,14 +369,14 @@ export default async function DashboardPage() {
           <div style={{ marginBottom: 32, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.07), 0 2px 16px rgba(0,0,0,0.5)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px 12px 20px' }}>
               <p style={{ ...SECTION_LABEL_GOLD, margin: 0 }}>Ressources utiles</p>
-              <Link href="/resources" style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-muted)' }}>Tout voir →</Link>
+              <Link href="/resources" style={{ fontSize: 'var(--fs-micro)', fontWeight: 700, color: 'var(--text-muted)' }}>Tout voir →</Link>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {resources.map((r, i) => (
                 <a key={r.id} href={r.url} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 20px', borderTop: '1px solid var(--border)', textDecoration: 'none' }}>
                   <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.title}</span>
-                    <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>{r.source}</span>
+                    <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>{r.source}</span>
                   </div>
                 </a>
               ))}
@@ -400,11 +400,11 @@ export default async function DashboardPage() {
                     <span style={{ ...MICRO, fontSize: 10, color: 'var(--gold)', width: 82, flexShrink: 0 }}>
                       {entry.dayOfWeek === dayIdx ? "Aujourd'hui" : DAY_LABELS[entry.dayOfWeek]}
                     </span>
-                    <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', flexGrow: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: 'var(--fs-body)', fontWeight: 600, color: 'var(--text-primary)', flexGrow: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {entry.workout.name}
                     </span>
                     {entry.workout.duration && (
-                      <span style={{ fontSize: 12, color: 'var(--text-dim)', flexShrink: 0 }}>{entry.workout.duration} min</span>
+                      <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', flexShrink: 0 }}>{entry.workout.duration} min</span>
                     )}
                   </div>
                 </Link>
@@ -468,10 +468,10 @@ export default async function DashboardPage() {
                       }}>
                         <div style={{ width: 3, height: 28, background: barColor, flexShrink: 0 }} />
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          <div style={{ fontSize: 'var(--fs-body)', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {s.workout.name}
                           </div>
-                          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginTop: 2 }}>
                             {doneStr}{s.workout.duration ? ` · ${s.workout.duration} min` : ''}
                           </div>
                         </div>
@@ -498,7 +498,7 @@ export default async function DashboardPage() {
               }} className="cta-ghost-gold">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
-                  <span className="display" style={{ fontSize: 17, color: 'var(--gold)' }}>Forger une nouvelle séance</span>
+                  <span className="display" style={{ fontSize: 'var(--fs-lg)', color: 'var(--gold)' }}>Forger une nouvelle séance</span>
                 </div>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
               </div>
@@ -516,7 +516,7 @@ export default async function DashboardPage() {
                   return (
                     <div key={stat.bioType}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-                        <span style={{ fontSize: 14, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span style={{ fontSize: 'var(--fs-body)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
                           <span style={{ opacity: 0.7 }}>{BIO_TYPE_ICONS[stat.bioType]}</span>
                           {stat.bioType}
                         </span>
@@ -542,7 +542,7 @@ export default async function DashboardPage() {
               Aucune séance encore
             </div>
             <Link href="/generator" style={{ textDecoration: 'none' }}>
-              <button style={{ ...MICRO, fontSize: 12, padding: '12px 32px', background: 'var(--crimson)', color: '#F1EAD8', border: 'none', cursor: 'pointer' }}>
+              <button style={{ ...MICRO, fontSize: 'var(--fs-sm)', padding: '12px 32px', background: 'var(--crimson)', color: '#F1EAD8', border: 'none', cursor: 'pointer' }}>
                 Commencer
               </button>
             </Link>
