@@ -2,7 +2,7 @@
 // les caches dont le nom diffère, sinon les réponses d'API déjà en cache
 // (servies cache d'abord par la version précédente) survivraient à la
 // correction et continueraient à montrer une édition de retard.
-const CACHE = 'arete-v3'
+const CACHE = 'arete-v4'
 const SHELL = ['/generator', '/offline']
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()))
@@ -43,6 +43,18 @@ self.addEventListener('fetch', (e) => {
   // (seules pages où un rechargement à froid sans réseau doit rester utilisable —
   // le state + localStorage suffisent tant que l'onglet reste ouvert), fallback
   // cache puis /offline si vraiment rien n'est disponible.
+  // Préchargement des séances de la semaine (components/ServiceWorkerRegister.tsx) :
+  // la page de séance active demandée par un fetch du client, pas par une
+  // navigation. Même traitement que la navigation ci-dessous — réseau, puis mise
+  // en cache — pour qu'une séance planifiée jamais ouverte se lance sans réseau.
+  if (request.headers.get('x-arete-prechargement') === '1' && //workouts/[^/]+/active$/.test(url.pathname)) {
+    e.respondWith(fetch(request).then(res => {
+      if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(url.href, cp)) }
+      return res
+    }))
+    return
+  }
+
   if (request.mode === 'navigate') {
     const cacheable = /\/workouts\/[^/]+\/active$/.test(url.pathname)
     e.respondWith(
@@ -51,7 +63,9 @@ self.addEventListener('fetch', (e) => {
           if (cacheable && res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(request, cp)) }
           return res
         })
-        .catch(() => caches.match(request).then(r => r || caches.match('/offline')))
+        // ignoreVary : une page préchargée par fetch n'a pas les en-têtes d'une
+        // navigation (Accept…), elle doit pourtant servir de repli.
+        .catch(() => caches.match(request, { ignoreVary: true }).then(r => r || caches.match('/offline')))
     )
     return
   }
