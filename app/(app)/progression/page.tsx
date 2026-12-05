@@ -36,8 +36,21 @@ export default async function ProgressionPage() {
   // Cast du ternary entier plutôt que branche par branche : TS abandonnait
   // l'inférence sur ce `findMany` à includes imbriqués et retombait sur `any`
   // pour toute l'expression, quelle que soit la branche.
-  const sessions = (user
-    ? await prisma.workoutSession.findMany({
+  // Les charges : une seule lecture, lancée en même temps que les séances.
+  // Seules les lignes chargées comptent — weight null, c'est le poids du corps,
+  // on n'invente pas de charge.
+  type LigneCharge = { movementId: string; weight: number | null; session: { id: string; doneAt: Date } }
+  const chargesP = (user
+    ? prisma.sessionSet.findMany({
+        where: { weight: { gt: 0 }, session: { userId: user.id } },
+        select: { movementId: true, weight: true, session: { select: { id: true, doneAt: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: 5000,
+      }).catch(() => [])
+    : Promise.resolve([])) as Promise<LigneCharge[]>
+
+  const [sessions, lignesCharge]: [ProgressionSession[], LigneCharge[]] = await Promise.all([(user
+    ? prisma.workoutSession.findMany({
         where: { userId: user.id },
         orderBy: { doneAt: 'desc' },
         take: 200,
@@ -46,8 +59,33 @@ export default async function ProgressionPage() {
             select: { id: true, name: true, movements: { select: { movement: { select: { bioType: true } } } } },
           },
         },
-      }).catch(() => { chargementEchoue = true; return [] })
-    : []) as ProgressionSession[]
+      }).catch(() => { chargementEchoue = true; return [] as ProgressionSession[] })
+    : Promise.resolve([])) as Promise<ProgressionSession[]>, chargesP])
+
+  // Par mouvement : la meilleure charge de chaque séance. Dans un bloc enchaîné,
+  // un même mouvement revient plusieurs fois dans la séance : on prend le
+  // maximum, jamais la somme.
+  const parMouvement = new Map<string, Map<string, { date: Date; kg: number }>>()
+  for (const l of lignesCharge) {
+    if (!l.weight) continue
+    const seances = parMouvement.get(l.movementId) ?? new Map<string, { date: Date; kg: number }>()
+    const cur = seances.get(l.session.id)
+    if (!cur || l.weight > cur.kg) seances.set(l.session.id, { date: new Date(l.session.doneAt), kg: l.weight })
+    parMouvement.set(l.movementId, seances)
+  }
+  const retenus = [...parMouvement.entries()]
+    .filter(([, m]) => m.size >= 3)
+    .sort((a, b) => b[1].size - a[1].size)
+    .slice(0, 10)
+  const noms: { id: string; name: string }[] = retenus.length
+    ? await prisma.movement.findMany({ where: { id: { in: retenus.map(([id]) => id) } }, select: { id: true, name: true } }).catch(() => [] as { id: string; name: string }[])
+    : []
+  const nomDe = new Map(noms.map(m => [m.id, m.name]))
+  const charges = retenus.map(([id, m]) => {
+    const points = [...m.values()].sort((a, b) => a.date.getTime() - b.date.getTime())
+    const record = points.reduce((best, p) => (p.kg > best.kg ? p : best), points[0])
+    return { id, nom: nomDe.get(id) ?? 'Mouvement supprimé', points, record, dernier: points[points.length - 1] }
+  })
 
   const totalSessions = sessions.length
 
@@ -199,7 +237,48 @@ export default async function ProgressionPage() {
               </div>
             )}
 
+            {/* ── Charges ── */}
+            <div className="card" style={{ padding: '24px 28px', marginBottom: 'var(--sp-7)' }}>
+              <p className="t-micro" style={{ color: 'var(--gold-dim)', marginBottom: 'var(--sp-5)' }}>Charges</p>
+              {charges.length === 0 ? (
+                <div className="t-body" style={{ color: 'var(--text-muted)' }}>
+                  Renseigne tes charges pendant trois séances pour voir ta progression.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
+                  {charges.map(c => {
+                    const kgs = c.points.map(p => p.kg)
+                    const min = Math.min(...kgs), max = Math.max(...kgs)
+                    const W = 120, H = 32
+                    const pts = c.points.map((p, i) => {
+                      const x = c.points.length === 1 ? W / 2 : (i / (c.points.length - 1)) * W
+                      const y = max === min ? H / 2 : H - 2 - ((p.kg - min) / (max - min)) * (H - 4)
+                      return `${x.toFixed(1)},${y.toFixed(1)}`
+                    }).join(' ')
+                    const fmt = (kg: number) => `${Number.isInteger(kg) ? kg : kg.toFixed(1)} kg`
+                    return (
+                      <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-4)' }}>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div className="t-body" style={{ fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.nom}</div>
+                          <div className="t-sm" style={{ color: 'var(--text-muted)', marginTop: 2 }}>
+                            Record <span className="tnum" style={{ color: 'var(--gold)', fontWeight: 700 }}>{fmt(c.record.kg)}</span>
+                            {' '}le {c.record.date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+                            {' · '}dernière <span className="tnum">{fmt(c.dernier.kg)}</span>
+                            {' · '}{c.points.length} séances
+                          </div>
+                        </div>
+                        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ flexShrink: 0 }} aria-hidden="true">
+                          <polyline points={pts} fill="none" stroke="var(--gold)" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
             {/* ── Historique ── */}
+
             <div>
               <p className="t-micro" style={{ color: 'var(--gold-dim)', marginBottom: 'var(--sp-4)' }}>Historique</p>
               {/* .card pose un rayon que cette liste n'avait pas : sans overflow, le
