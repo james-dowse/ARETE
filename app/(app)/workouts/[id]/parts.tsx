@@ -57,9 +57,19 @@ export function toDurationMovement(wm: WorkoutMovement): DurationMovement {
 }
 
 // ─── Image zone (view) ────────────────────────────────────────────────────────
-export function WorkoutImage({ src, position, difficulty }: { src: string; position?: string | null; difficulty?: string | null }) {
+export function WorkoutImage({ src, position, difficulty, carre }: { src: string; position?: string | null; difficulty?: string | null; carre?: boolean }) {
+  // `carre` : vignette à côté du titre ou au-dessus des actions, sur grand
+  // écran — le bandeau pleine largeur y tombait sous les blocs, hors de vue.
+  if (carre) {
+    return (
+      <div style={{ position: 'relative', aspectRatio: '1 / 1', borderRadius: 'var(--r-md)', overflow: 'hidden', background: 'var(--bg-elevated)', boxShadow: 'var(--card-lift-sm)' }}>
+        <img src={sizedImage(src, { width: 480, height: 480 }) ?? src} srcSet={sizedImageSrcSet(src, { width: 480, height: 480 })} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: position || '50% 50%', display: 'block', filter: difficulty ? DIFFICULTY_TINT_IMG_FILTER : undefined }} />
+        <DifficultyImageTint difficulty={difficulty ?? null} />
+      </div>
+    )
+  }
   return (
-    <div style={{ position: 'relative', marginBottom: 22, borderRadius: 14, overflow: 'hidden', border: '1px solid var(--border-cartouche)', background: 'var(--bg-elevated)' }}>
+    <div className="wd-cover-band" style={{ position: 'relative', marginBottom: 22, borderRadius: 14, overflow: 'hidden', border: '1px solid var(--border-cartouche)', background: 'var(--bg-elevated)' }}>
       {/* Bandeau : large mais borné à 320 px de haut — inutile d'y servir
           l'original de 3,2 Mo (voir lib/image.ts). */}
       <img src={sizedImage(src, { width: 1000, height: 640 }) ?? src} srcSet={sizedImageSrcSet(src, { width: 1000, height: 640 })} alt="" style={{ width: '100%', maxHeight: 320, objectFit: 'cover', objectPosition: position || '50% 50%', display: 'block', filter: difficulty ? DIFFICULTY_TINT_IMG_FILTER : undefined }} />

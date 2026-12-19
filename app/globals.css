@@ -990,7 +990,17 @@ h1,
    En édition, la fiche reprend toute la largeur et sa mise en page actuelle :
    la liste et le panneau s'effacent (.wd-edition).
    =================================================================== */
-.wd-table, .wd-aside { display: none; }
+.wd-table, .wd-aside, .wd-cover-head { display: none; }
+
+/* L'illustration de la séance : bandeau sous 1024 px, carré à droite du titre
+   de 1024 à 1439 px, carré en tête du panneau d'actions à partir de 1440 px. */
+@media (min-width: 1024px) {
+  .wd-lecture .wd-cover-band { display: none; }
+  .wd-lecture .wd-cover-head { display: block; }
+}
+@media (min-width: 1440px) {
+  .wd-lecture .wd-cover-head { display: none; }
+}
 
 @media (min-width: 1024px) {
   .wd-lecture .wd-table { display: block; }

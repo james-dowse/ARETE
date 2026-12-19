@@ -1068,6 +1068,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         {!editMode && (
           <aside className="wd-aside" aria-label="Actions de la séance">
             <div className="wd-aside-inner">
+              {initial.imageUrl && <WorkoutImage carre src={initial.imageUrl} position={initial.imagePosition} difficulty={difficulty} />}
               <div className="card" style={{ padding: 'var(--sp-5)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' }}>
                 <button onClick={() => startVersion(isCut ? version.key : null)} className="btn btn-lg btn-primary" style={{ width: '100%' }}>
                   <PlayCircle size={16} /> Démarrer{isCut ? ` · ${version.label}` : ''}
@@ -1124,8 +1125,11 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
           </div>
         )}
 
-        {/* Header */}
-        <div style={{ marginBottom: 22 }}>
+        {/* Header — entre 1024 et 1440 px, l'illustration s'y loge en carré à
+            droite (.wd-cover-head) ; au-delà elle monte dans le panneau
+            d'actions, en deçà elle reste le bandeau de la présentation. */}
+        <div style={{ marginBottom: 22, display: 'flex', gap: 'var(--sp-5)', alignItems: 'flex-start' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ minWidth: 0, marginBottom: 14 }}>
             {editMode ? (
               <input
@@ -1183,6 +1187,12 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
               </div>
             )}
           </div>
+        </div>
+        {!editMode && initial.imageUrl && (
+          <div className="wd-cover-head" style={{ width: 168, flexShrink: 0 }}>
+            <WorkoutImage carre src={initial.imageUrl} position={initial.imagePosition} difficulty={difficulty} />
+          </div>
+        )}
         </div>
 
         {/* Versions — rangée de pastilles, rien n'est écrit en la touchant. */}
