@@ -275,7 +275,11 @@ html[data-theme="light"] textarea {
 
 /* ── Reset ─────────────────────────────────────────────────────── */
 * { box-sizing: border-box; }
-html, body { overflow-x: hidden; }
+/* `clip` après `hidden` : même rognage horizontal, mais sans faire de html
+   et body des conteneurs de défilement — ce qui neutralisait tout
+   `position: sticky` (liste et actions de la fiche de séance sur grand
+   écran). Les navigateurs qui ignorent `clip` gardent `hidden`. */
+html, body { overflow-x: hidden; overflow-x: clip; }
 
 body {
   background: var(--grain-desk), var(--bg-primary);
@@ -972,3 +976,88 @@ h1,
 
 /* Visible seulement sous 768 px (voir la media query mobile). */
 .wd-only-mobile { display: none; }
+
+/* ===================================================================
+   SÉANCES SUR GRAND ÉCRAN — liste, fiche, actions
+
+   Trois paliers, tous au-dessus du téléphone (rien ne change sous 768 px) :
+   - ≥ 1024 px : la fiche se lit en TABLEAU (.wd-table) au lieu des
+     cartouches (.wd-cards). Les blocs restent empilés dans leur ordre.
+   - ≥ 1200 px : la liste des séances s'affiche à gauche de la fiche
+     (.wsplit, app/(app)/workouts/WorkoutsSplit.tsx).
+   - ≥ 1440 px : les actions quittent l'en-tête pour un panneau à droite
+     (.wd-aside), Démarrer en tête.
+   En édition, la fiche reprend toute la largeur et sa mise en page actuelle :
+   la liste et le panneau s'effacent (.wd-edition).
+   =================================================================== */
+.wd-table, .wd-aside { display: none; }
+
+@media (min-width: 1024px) {
+  .wd-lecture .wd-table { display: block; }
+  .wd-lecture .wd-cards { display: none; }
+  /* Comme sur téléphone : on vient pour faire la séance, l'image et la
+     description se lisent après les blocs. Les quatre tuiles de chiffres
+     cèdent la place à leur ligne de résumé. */
+  .wd-lecture { display: flex; flex-direction: column; }
+  .wd-lecture > .wd-intro { order: 1; margin-top: var(--sp-6); }
+  .wd-lecture .r-detail-stats { display: none !important; }
+  .wd-lecture .wd-stats-line { display: block !important; font-size: var(--fs-body) !important; }
+}
+
+.wsplit-rail { display: none; }
+
+@media (min-width: 1200px) {
+  .wsplit {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: var(--sp-6);
+    align-items: start;
+  }
+  .wsplit-rail {
+    display: block;
+    position: sticky;
+    top: var(--sp-4);
+    max-height: calc(100vh - var(--sp-8));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2px 4px var(--sp-4) 2px;
+  }
+  .wsplit:has(.wd-edition) { display: block; }
+  .wsplit:has(.wd-edition) > .wsplit-rail { display: none; }
+  .wsplit .page-list.wd-lecture { max-width: none; }
+}
+
+.wsplit-rail-inner { display: flex; flex-direction: column; gap: var(--sp-3); }
+.wsplit-rail-list { display: flex; flex-direction: column; gap: var(--sp-2); }
+.wsplit-rail-item { background: var(--bg-card); transition: background var(--t-fast) var(--ease); }
+.wsplit-rail-item:hover { background: var(--btn-2); }
+
+@media (min-width: 1440px) {
+  .wd-lecture {
+    position: relative;
+    padding-right: calc(240px + var(--sp-5));
+  }
+  .wd-lecture > .wd-aside {
+    display: block;
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 240px;
+  }
+  .wd-lecture .wd-head-actions { display: none !important; }
+}
+.wd-aside-inner {
+  position: sticky;
+  top: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.wd-aside-action {
+  display: flex; align-items: center; gap: var(--sp-3);
+  height: 40px; padding: 0 var(--sp-2);
+  background: none; border: 0; border-radius: var(--r-sm);
+  color: var(--text-muted); font: inherit; font-size: var(--fs-body);
+  cursor: pointer; text-align: left;
+}
+.wd-aside-action:hover:not(:disabled) { background: var(--btn-2); color: var(--text-primary); }
+.wd-aside-action:disabled { opacity: 0.5; cursor: default; }

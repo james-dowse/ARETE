@@ -1005,3 +1005,112 @@ export function fmtSec(sec: number) {
   const m = Math.floor(sec / 60), s = sec % 60
   return s > 0 ? `${m}min${String(s).padStart(2, '0')}` : `${m} min`
 }
+
+// ─── Lecture en tableau (grand écran) ─────────────────────────────────────────
+// Sur bureau, la fiche se lit comme un tableau : une carte par bloc, dans
+// l'ordre, et une ligne par mouvement avec des colonnes alignées d'un bloc à
+// l'autre. Sous 1024 px, ce rendu est masqué au profit des cartouches
+// (MovementRowView) : voir .wd-table / .wd-cards dans globals.css.
+//
+// Pas de colonne « charge » : une séance ne prescrit aucune charge (le modèle
+// ne porte que séries, reps, durée et repos). La charge vue ici est celle de la
+// dernière fois, lue sur /api/workouts/[id]/last-performance. Les colonnes
+// repos et dernière fois ne sont posées que si au moins un mouvement de la
+// séance a la donnée : une colonne entière de tirets n'apprend rien.
+export interface TableCols { rest: boolean; last: boolean }
+
+export function tableTemplate(c: TableCols): string {
+  return ['minmax(0, 1fr)', '88px', c.rest ? '64px' : null, c.last ? '112px' : null].filter(Boolean).join(' ')
+}
+
+export function BlockTableHead({ cols }: { cols: TableCols }) {
+  return (
+    <div aria-hidden style={{
+      display: 'grid', gridTemplateColumns: tableTemplate(cols), gap: 'var(--sp-3)', alignItems: 'center',
+      padding: '0 var(--sp-5) 0 calc(var(--sp-5) + 28px + var(--sp-4))',
+      fontSize: 'var(--fs-micro)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)',
+    }}>
+      <span>Mouvement</span>
+      <span>Dose</span>
+      {cols.rest && <span>Repos</span>}
+      {cols.last && <span>Dernière fois</span>}
+    </div>
+  )
+}
+
+function depuisJours(lastAt?: Date | string | null): string | null {
+  if (!lastAt) return null
+  const j = Math.floor((Date.now() - new Date(lastAt).getTime()) / 86_400_000)
+  return j <= 0 ? "aujourd'hui" : j === 1 ? 'hier' : j < 31 ? `il y a ${j} j` : `il y a ${Math.round(j / 30)} mois`
+}
+
+export function BlockTable({ number, block, title, mode = 'classique', movements, lastPerf, cols, onMovementClick }: {
+  number?: number
+  block?: WorkoutBlock
+  title?: string
+  mode?: ModeBloc
+  movements: WorkoutMovement[]
+  lastPerf: Record<string, LastPerf>
+  cols: TableCols
+  onMovementClick: (id: string) => void
+}) {
+  const enchaine = mode !== 'classique' && movements.length > 1
+  const tours = movements[0]?.sets ?? 3
+  const setsUniformes = movements.length > 0 && movements.every(m => (m.sets ?? null) === (movements[0].sets ?? null))
+  const regime = enchaine
+    ? (mode === 'dropset' ? `Dropset · ${movements.length} paliers` : `Superset · ${tours} tour${tours > 1 ? 's' : ''}`)
+    : (setsUniformes && movements[0]?.sets ? `${movements[0].sets} série${movements[0].sets > 1 ? 's' : ''}` : null)
+  const estMin = block ? estimateWorkoutMinutes(movements.map(toDurationMovement), [block]) : null
+  const libelle = title ?? (block?.bioType || (number != null ? `Bloc ${number}` : 'Mouvements'))
+  return (
+    <div className="card" style={{ padding: 'var(--sp-4) var(--sp-5)', display: 'flex', gap: 'var(--sp-4)' }}>
+      <span style={{ flex: 'none', width: 28, height: 28, borderRadius: 'var(--r-full)', background: 'var(--btn-2)', color: 'var(--text-primary)', fontSize: 'var(--fs-body)', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {number ?? '·'}
+      </span>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--sp-3)', flexWrap: 'wrap', paddingBottom: 'var(--sp-2)' }}>
+          <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>
+            {block?.bioType && <TypeIcon type={block.bioType} fallback={BIO_TYPE_ICONS[block.bioType]} />} {libelle}
+          </span>
+          {regime && <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>{regime}</span>}
+          {block && <BlockRoleTag block={block} />}
+          {estMin != null && movements.length > 0 && <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', marginLeft: 'auto' }}>{fmtMin(estMin)}</span>}
+        </div>
+        {block?.instructions && (
+          <div className="rich-content" style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.55, color: 'var(--text-muted)', paddingBottom: 'var(--sp-2)' }}
+            dangerouslySetInnerHTML={{ __html: block.instructions }} />
+        )}
+        {movements.map(wm => {
+          const lp = lastPerf[wm.movement.id]
+          const last = lp?.last && (lp.last.weight != null || lp.last.reps != null) ? lp.last : null
+          const unite = wm.duration != null ? `${wm.duration} s` : (wm.reps ? `${wm.reps} reps` : '—')
+          // Enchaîné : les tours sont dans l'en-tête, la ligne ne dit que la dose
+          // d'un passage. Classique : chaque mouvement porte ses séries.
+          const dose = enchaine || !wm.sets ? unite : `${wm.sets} × ${wm.duration != null ? `${wm.duration} s` : (wm.reps ?? '—')}`
+          return (
+            <div key={wm.id} style={{ display: 'grid', gridTemplateColumns: tableTemplate(cols), gap: 'var(--sp-3)', alignItems: 'center', minHeight: 40, borderTop: '1px solid var(--border)', fontSize: 'var(--fs-body)' }}>
+              <button type="button" onClick={() => onMovementClick(wm.movement.id)}
+                style={{ all: 'unset', cursor: 'pointer', fontWeight: 600, minWidth: 0, padding: '8px 0', lineHeight: 1.3, overflowWrap: 'anywhere', textDecoration: 'underline dotted', textUnderlineOffset: 3, textDecorationColor: 'var(--border-plus)' }}>
+                {wm.movement.name}{wm.movement.videoUrl ? <span aria-label="vidéo" style={{ color: 'var(--text-dim)', marginLeft: 6, fontSize: 'var(--fs-micro)' }}>▶</span> : null}
+              </button>
+              <span className="tnum">{dose}</span>
+              {cols.rest && <span className="tnum" style={{ color: 'var(--text-muted)' }}>{wm.rest ? fmtSec(wm.rest) : '—'}</span>}
+              {cols.last && (
+                <span className="tnum" style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', minWidth: 0 }}>
+                  {last ? (
+                    <>
+                      <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                        {last.weight != null ? `${last.weight} kg` : ''}{last.weight != null && last.reps != null ? ' × ' : ''}{last.reps != null ? (last.weight != null ? `${last.reps}` : `${last.reps} reps`) : ''}
+                      </span>
+                      {depuisJours(lp?.lastAt) && <span style={{ display: 'block', color: 'var(--text-dim)', fontSize: 'var(--fs-micro)' }}>{depuisJours(lp?.lastAt)}</span>}
+                    </>
+                  ) : lp ? <span style={{ color: 'var(--text-dim)' }}>jamais</span> : '—'}
+                </span>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

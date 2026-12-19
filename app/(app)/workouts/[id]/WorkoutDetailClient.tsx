@@ -26,6 +26,7 @@ import {
   WorkoutImage, ImageEditZone, MovementRowView, MovementRowEdit,
   BlockHeaderView, BlockHeaderEdit, BlockRestAfterEdit, EditBar, AddToWeekModal, Stat,
   AssignFromWorkoutModal, RailBloc, type ModeBloc,
+  BlockTable, BlockTableHead, type TableCols,
   toEditState, toDurationMovement, stripHtml, fmtMin, fmtSec,
 } from './parts'
 import { ShareModal } from '@/components/ShareModal'
@@ -996,9 +997,64 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
     )
   }
 
+  // Actions secondaires : les mêmes dans le menu « … » de l'en-tête et dans le
+  // panneau latéral du grand écran — une seule liste, pour qu'aucune ne
+  // manque d'un côté.
+  const actionsSecondaires: { label: string; icon: React.ReactNode; onClick: () => void; danger?: boolean; disabled?: boolean }[] = [
+    ...(hasBlocks ? [{ label: 'Raccourcir…', icon: <Scissors size={14} />, onClick: () => setShowCut('duree') }] : []),
+    { label: 'Recommander', icon: <Share2 size={14} />, onClick: () => setShowShare(true) },
+    ...(isAdmin ? [{ label: 'Assigner à un utilisateur', icon: <UserPlus size={14} />, onClick: () => setShowAssign(true) }] : []),
+    { label: 'Exporter en PDF', icon: <FileText size={14} />, onClick: () => window.open(`/workouts/${initial.id}/print`, '_blank') },
+    { label: duplicating ? 'Copie…' : 'Dupliquer', icon: <Copy size={14} />, onClick: () => handleDuplicate(), disabled: duplicating },
+    { label: 'Combiner avec…', icon: <Layers size={14} />, onClick: () => setShowCombine(true) },
+    { label: 'Modifier', icon: <Pencil size={14} />, onClick: () => handleEnterEdit() },
+    { label: deleting ? 'Suppression…' : 'Supprimer', icon: <Trash2 size={14} />, onClick: () => handleDelete(), danger: true, disabled: deleting },
+  ]
+
+  // Colonnes du tableau de lecture (grand écran) : seulement celles dont la
+  // séance a la donnée.
+  const tableCols: TableCols = {
+    rest: initial.movements.some(m => !!m.rest),
+    last: Object.values(lastPerf).some(lp => !!lp?.last && (lp.last.weight != null || lp.last.reps != null)),
+  }
+
   return (
     <>
-      <div className={`page-list${editMode ? '' : ' wd-lecture'}`} style={{ paddingBottom: isDirty ? 100 : 32 }}>
+      <div className={`page-list${editMode ? ' wd-edition' : ' wd-lecture'}`} style={{ paddingBottom: isDirty ? 100 : 32 }}>
+        {/* Panneau d'actions du grand écran (≥ 1440 px, voir .wd-aside dans
+            globals.css) : il remplace la rangée de boutons de l'en-tête, qui
+            reste celle du téléphone et des écrans moyens. */}
+        {!editMode && (
+          <aside className="wd-aside" aria-label="Actions de la séance">
+            <div className="wd-aside-inner">
+              <div className="card" style={{ padding: 'var(--sp-5)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)' }}>
+                <button onClick={() => startVersion(isCut ? version.key : null)} className="btn btn-lg btn-primary" style={{ width: '100%' }}>
+                  <PlayCircle size={16} /> Démarrer{isCut ? ` · ${version.label}` : ''}
+                </button>
+                <button onClick={() => setShowAddToWeek(true)} className="btn btn-md btn-secondary" style={{ width: '100%' }}>
+                  <CalendarPlus size={15} /> Planifier
+                </button>
+                <button onClick={handleLogSession} disabled={loggingSession} className="btn btn-md btn-ghost" style={{ width: '100%', color: 'var(--green)', borderColor: 'var(--cypress-light)' }}>
+                  <CheckCircle2 size={15} /> {loggingSession ? '…' : 'J\'ai fait'}
+                </button>
+                <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
+                  {dernierPassage
+                    ? `Dernière fois : ${new Date(dernierPassage).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}`
+                    : 'Jamais faite'}
+                </span>
+              </div>
+              <div className="card" style={{ padding: 'var(--sp-2) var(--sp-3)', display: 'flex', flexDirection: 'column' }}>
+                {actionsSecondaires.map(a => (
+                  <button key={a.label} onClick={a.onClick} disabled={a.disabled} className="wd-aside-action"
+                    style={{ color: a.danger ? 'var(--red)' : undefined }}>
+                    {a.icon} {a.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
+        )}
+
         <Link href={backTo ?? '/workouts'} style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-muted)', textDecoration: 'none', fontSize: 13, marginBottom: 24 }}>
           <ArrowLeft size={14} /> {backTo === '/admin' ? 'Retour à l\'administration' : 'Retour aux séances'}
         </Link>
@@ -1057,7 +1113,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
               )}
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="wd-head-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {!editMode ? (
               <>
                 {/* Deux actions en clair, le reste dans le menu « … ». Huit
@@ -1077,16 +1133,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                   style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '9px 15px', background: 'none', border: '1px solid var(--border)', borderRadius: 'var(--r-sm)', color: 'var(--text-muted)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                   <CalendarPlus size={14} /> Planning
                 </button>
-                <OverflowMenu items={[
-                  ...(hasBlocks ? [{ label: 'Raccourcir…', icon: <Scissors size={14} />, onClick: () => setShowCut('duree') }] : []),
-                  { label: 'Recommander', icon: <Share2 size={14} />, onClick: () => setShowShare(true) },
-                  ...(isAdmin ? [{ label: 'Assigner à un utilisateur', icon: <UserPlus size={14} />, onClick: () => setShowAssign(true) }] : []),
-                  { label: 'Exporter en PDF', icon: <FileText size={14} />, onClick: () => window.open(`/workouts/${initial.id}/print`, '_blank') },
-                  { label: duplicating ? 'Copie…' : 'Dupliquer', icon: <Copy size={14} />, onClick: () => handleDuplicate(), disabled: duplicating },
-                  { label: 'Combiner avec…', icon: <Layers size={14} />, onClick: () => setShowCombine(true) },
-                  { label: 'Modifier', icon: <Pencil size={14} />, onClick: () => handleEnterEdit() },
-                  { label: deleting ? 'Suppression…' : 'Supprimer', icon: <Trash2 size={14} />, onClick: () => handleDelete(), danger: true, disabled: deleting },
-                ]} />
+                <OverflowMenu items={actionsSecondaires} />
               </>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', background: 'var(--accent)', border: '1px solid var(--accent)', borderRadius: 9 }}>
@@ -1155,7 +1202,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
 
         {/* Stats — sous 768 px en lecture, une ligne de texte remplace les tuiles. */}
         {!editMode && (
-          <div className="wd-only-mobile" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginBottom: 'var(--sp-3)' }}>
+          <div className="wd-only-mobile wd-stats-line" style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', marginBottom: 'var(--sp-3)' }}>
             {isCut ? initial.movements.filter(wm => !!wm.blockId && keptBlocks.has(wm.blockId)).length : initial.movements.length} mouvements · {bioTypes.length} type{bioTypes.length > 1 ? 's' : ''} · <span style={{ color: 'var(--gold)', fontWeight: 700 }}>{fmtMin(versionMin)}</span>
           </div>
         )}
@@ -1371,6 +1418,9 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
 
         {/* ── MOVEMENTS ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {!editMode && initial.movements.length > 0 && (
+            <div className="wd-table"><BlockTableHead cols={tableCols} /></div>
+          )}
           {hasBlocks ? (
             initial.blocks
               .filter(block => !removedBlockIds.has(block.id))
@@ -1489,11 +1539,20 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                       onDragEnd={() => { setDraggedBlockId(null); setCibleBloc(null) }}
                     />
                   ) : (
+                    <div className="wd-cards">
                     <BlockHeaderView
                       block={block} index={bi} movements={blockMovementsMap[block.id] || []}
                       collapsed={blockCollapsed} onToggle={() => toggleViewBlock(block.id)}
                       mode={modeDuBloc(block)}
                     />
+                    </div>
+                  )}
+                  {!editMode && (
+                    <div className="wd-table" style={{ marginTop: bi === 0 ? 0 : 'var(--sp-2)' }}>
+                      <BlockTable number={bi + 1} block={block} mode={modeDuBloc(block)}
+                        movements={blockMovements} lastPerf={lastPerf} cols={tableCols}
+                        onMovementClick={setSelectedMovementId} />
+                    </div>
                   )}
                   {!blockCollapsed && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1547,11 +1606,11 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                               </>
                             })()}
                           </>
-                        : <RailBloc
+                        : <div className="wd-cards"><RailBloc
                             mode={modeDuBloc(block)}
                             tours={blockMovements[0]?.sets ?? 3}
                             lignes={blockMovements.map((wm, i) => <MovementRowView key={wm.id} wm={wm} index={i} onMovementClick={setSelectedMovementId} lastPerf={lastPerf[wm.movement.id]} />)}
-                          />
+                          /></div>
                       }
                       {editMode && (
                         <button onClick={() => setAddingToBlockId(block.id)}
@@ -1625,7 +1684,16 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                   })}
                   {zoneDepot(HORS_BLOC, getBlockOrderedIds(HORS_BLOC).length)}
                 </>
-              : initial.movements.map((wm, i) => <MovementRowView key={wm.id} wm={wm} index={i} onMovementClick={setSelectedMovementId} lastPerf={lastPerf[wm.movement.id]} />)
+              : <>
+                  <div className="wd-cards" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {initial.movements.map((wm, i) => <MovementRowView key={wm.id} wm={wm} index={i} onMovementClick={setSelectedMovementId} lastPerf={lastPerf[wm.movement.id]} />)}
+                  </div>
+                  {initial.movements.length > 0 && (
+                    <div className="wd-table">
+                      <BlockTable title="Mouvements" movements={initial.movements} lastPerf={lastPerf} cols={tableCols} onMovementClick={setSelectedMovementId} />
+                    </div>
+                  )}
+                </>
           )}
           {/* Les mouvements rattachés à aucun bloc. Sans ce rattrapage, une séance
               qui a des blocs mais dont les mouvements portent `blockId = null`
@@ -1633,11 +1701,16 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
               paraissait vide alors que la séance était complète. Même défaut que
               celui déjà corrigé sur l'écran de séance active. */}
           {!editMode && !isCut && hasBlocks && orphanMovements.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+            <>
+            <div className="wd-cards" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
               {orphanMovements.map((wm, i) => (
                 <MovementRowView key={wm.id} wm={wm} index={i} onMovementClick={setSelectedMovementId} lastPerf={lastPerf[wm.movement.id]} />
               ))}
             </div>
+            <div className="wd-table" style={{ marginTop: 'var(--sp-2)' }}>
+              <BlockTable title="Hors bloc" movements={orphanMovements} lastPerf={lastPerf} cols={tableCols} onMovementClick={setSelectedMovementId} />
+            </div>
+            </>
           )}
           {/* Les mêmes orphelins, mais EN ÉDITION. Sans cette section, la boucle
               par bloc était le seul rendu du mode édition : une séance de 22
