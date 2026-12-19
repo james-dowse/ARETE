@@ -203,7 +203,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         onDragLeave={() => { if (vise) setCibleDepot(null) }}
         onDrop={e => {
           e.preventDefault()
-          if (draggedWmId) deplacerMouvement(draggedWmId, blockId, pos)
+          if (draggedWmId) reordonner(draggedWmId, blockId, pos)
           setDraggedWmId(null); setCibleDepot(null)
         }}
         style={{ height: 2, margin: '-6px 0', padding: '6px 0', boxSizing: 'content-box' }}
@@ -217,6 +217,47 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
       </div>
     )
   }
+
+  // Le casier (bloc, ou HORS_BLOC) d'une ligne, enregistrée ou ajoutée.
+  const casierDeLigne = (rowId: string): string => {
+    const pend = pendingAdds.find(x => x.tempId === rowId)
+    if (pend) return pend.blockId ?? HORS_BLOC
+    const o = originals.find(x => x.id === rowId)
+    return o ? casier(o) : HORS_BLOC
+  }
+
+  const poserRepos = (rowId: string, rest: number | null) => {
+    setEditStates(prev => prev.map((es, i) => originals[i]?.id === rowId ? { ...es, rest } : es))
+    setPendingAdds(prev => prev.map(x => x.tempId === rowId ? { ...x, es: { ...x.es, rest } } : x))
+  }
+
+  // Déplacer un mouvement (glisser à la souris OU flèches, ces dernières seules
+  // utilisables au doigt : le glisser HTML5 n'existe pas sur écran tactile).
+  // Passe par deplacerMouvement, puis fait suivre la règle des blocs enchaînés
+  // : si le dernier mouvement d'un bloc superset/dropset change, le nouveau
+  // dernier reprend le repos d'avant le tour suivant et l'ancien passe à 0.
+  const reordonner = (rowId: string, versBlocId: string, pos: number) => {
+    const deBloc = casierDeLigne(rowId)
+    const blocs = deBloc === versBlocId ? [versBlocId] : [deBloc, versBlocId]
+    const avant = Object.fromEntries(blocs.map(b => [b, getBlockOrderedIds(b)]))
+    deplacerMouvement(rowId, versBlocId, pos)
+    for (const b of blocs) {
+      if (b === HORS_BLOC || !estEnchaine(b)) continue
+      const apres = avant[b].filter(id => id !== rowId)
+      if (b === versBlocId) apres.splice(Math.max(0, Math.min(pos, apres.length)), 0, rowId)
+      const ancien = avant[b][avant[b].length - 1]
+      const nouveau = apres[apres.length - 1]
+      if (!nouveau || ancien === nouveau) continue
+      poserRepos(nouveau, ancien ? getRowRest(ancien) : null)
+      for (const id of apres) if (id !== nouveau) poserRepos(id, 0)
+    }
+  }
+
+  // Flèches monter/descendre d'une ligne dans son bloc.
+  const fleches = (blocId: string, rowId: string, pos: number, n: number) => ({
+    onMonter: pos > 0 ? () => reordonner(rowId, blocId, pos - 1) : undefined,
+    onDescendre: pos < n - 1 ? () => reordonner(rowId, blocId, pos + 1) : undefined,
+  })
 
   const deplacerBloc = (blocId: string, pos: number) => {
     const ordre = initial.blocks
@@ -1572,6 +1613,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                                   {zoneDepot(block.id, pos)}
                                   <MovementRowEdit es={p.es} original={p.orig} index={-1} displayNumber={pos + 1} allMovementIds={allMovementIds} onMovementClick={setSelectedMovementId}
                                     supersetRole={roleFor(p.tempId)} regime={regimeBloc}
+                                    {...fleches(block.id, p.tempId, pos, ordre.length)}
                                     onUpdate={(_, patch) => handlePendingUpdate(p.tempId, patch, block.id)}
                                     onRevert={() => setPendingAdds(prev => prev.map(x => x.tempId === p.tempId ? { ...x, es: toEditState(x.orig) } : x))}
                                     onRemove={() => setPendingAdds(prev => prev.filter(x => x.tempId !== p.tempId))}
@@ -1589,6 +1631,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                               {zoneDepot(block.id, pos)}
                               <MovementRowEdit es={es} original={orig} index={absIdx} displayNumber={pos + 1} allMovementIds={allMovementIds} onUpdate={handleUpdate} onRevert={handleRevert} onMovementClick={setSelectedMovementId}
                                 supersetRole={roleFor(orig.id)} regime={regimeBloc}
+                                {...fleches(block.id, orig.id, pos, ordre.length)}
                                 onRemove={() => setRemovedWmIds(prev => new Set([...prev, orig.id]))}
                                 isDragging={draggedWmId === orig.id}
                                 onDragStart={() => setDraggedWmId(orig.id)}
@@ -1657,6 +1700,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                     const p = i === -1 ? pendingAdds.find(x => x.tempId === rowId) : null
                     if (i === -1 && !p) return null
                     const glisser = {
+                      ...fleches(HORS_BLOC, rowId, pos, getBlockOrderedIds(HORS_BLOC).length),
                       isDragging: draggedWmId === rowId,
                       onDragStart: () => setDraggedWmId(rowId),
                       onDragOver: () => {},
@@ -1733,6 +1777,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                       es={es} original={orig} index={absIdx} displayNumber={pos + 1}
                       allMovementIds={allMovementIds} onUpdate={handleUpdate} onRevert={handleRevert}
                       onMovementClick={setSelectedMovementId}
+                      {...fleches(HORS_BLOC, orig.id, pos, (blockEditStatesMap[HORS_BLOC] ?? []).length)}
                       onRemove={() => setRemovedWmIds(prev => new Set([...prev, orig.id]))}
                       isDragging={draggedWmId === orig.id}
                       onDragStart={() => setDraggedWmId(orig.id)}
@@ -1786,6 +1831,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
                     <MovementRowEdit es={p.es} original={p.orig} index={-1} displayNumber={pos + 1} allMovementIds={allMovementIds} onMovementClick={setSelectedMovementId}
                       supersetRole={!pb.superset && !pb.dropset ? 'none' : (pos === liste.length - 1 ? 'last' : 'linked')}
                       regime={pb.dropset ? 'dropset' : 'superset'}
+                      {...fleches(pb.tempId, p.tempId, pos, liste.length)}
                       onUpdate={(_, patch) => handlePendingUpdate(p.tempId, patch, pb.tempId)}
                       onRevert={() => setPendingAdds(prev => prev.map(x => x.tempId === p.tempId ? { ...x, es: toEditState(x.orig) } : x))}
                       onRemove={() => setPendingAdds(prev => prev.filter(x => x.tempId !== p.tempId))}

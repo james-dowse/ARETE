@@ -1061,3 +1061,71 @@ h1,
 }
 .wd-aside-action:hover:not(:disabled) { background: var(--btn-2); color: var(--text-primary); }
 .wd-aside-action:disabled { opacity: 0.5; cursor: default; }
+
+/* Poignée de glisser des lignes en édition : inutile au doigt (le glisser
+   HTML5 n'existe pas sur écran tactile), ce sont les flèches qui servent. */
+@media (hover: none) { .wd-grip { display: none !important; } }
+
+/* ===================================================================
+   FORGER (générateur) SUR GRAND ÉCRAN — app/(app)/generator/page.tsx
+
+   Sous 1200 px, rien ne change : réglages puis proposition en colonne, ou
+   côte à côte comme avant. Une fois la proposition générée :
+   - ≥ 1200 px : réglages à gauche (plus étroits) ; au centre, l'enregistrement
+     en tête, puis le SOMMAIRE des blocs et, à côté, le seul bloc ouvert.
+   - ≥ 1440 px : le syllabus en colonne de droite (LibraryPicker en mode
+     `inline`) ajoute au bloc ouvert ou remplace le mouvement choisi.
+   =================================================================== */
+.gen-sommaire { display: none; }
+
+@media (min-width: 1200px) {
+  .gen-layout.gen-avec-resultat { grid-template-columns: 300px minmax(0, 1fr) !important; gap: var(--sp-6) !important; }
+  .gen-layout.gen-avec-resultat.gen-avec-syllabus { grid-template-columns: 280px minmax(0, 1fr) 280px !important; }
+  .gen-avec-resultat .gen-resultat-inner { display: flex; flex-direction: column; }
+  .gen-avec-resultat .gen-save { order: -1; margin-bottom: var(--sp-5); }
+  .gen-proposition {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: var(--sp-4);
+    align-items: start;
+  }
+  .gen-sommaire {
+    display: flex; flex-direction: column; gap: var(--sp-2);
+    position: sticky; top: var(--sp-4);
+  }
+  .gen-bloc:not(.gen-bloc-ouvert) { display: none; }
+  .gen-bloc-trait { display: none; }
+  .gen-bloc-entete { flex-wrap: wrap; row-gap: var(--sp-2) !important; }
+  .gen-bloc-entete > :first-child { flex: 1 1 100% !important; }
+  .gen-bloc-entete > :nth-child(3) { margin-left: auto; }
+  .gen-ajout-bloc { display: none !important; }
+  .gen-avec-syllabus .gen-depuis-syllabus { display: none !important; }
+  .gen-syllabus {
+    position: sticky; top: var(--sp-4);
+    height: calc(100vh - var(--sp-8));
+    min-height: 0;
+  }
+}
+
+.gen-sommaire-item {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3); border-radius: var(--r-md);
+  background: var(--bg-card); border: 1px solid transparent;
+  color: var(--text-primary); font: inherit; text-align: left; cursor: pointer;
+}
+.gen-sommaire-item:hover:not(.card) { background: var(--btn-2); }
+.gen-sommaire-num {
+  flex: none; width: 26px; height: 26px; border-radius: var(--r-full);
+  background: var(--btn-2); display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-sm); font-weight: 700;
+}
+.gen-sommaire-ajout {
+  justify-content: center; background: none; border: 1px dashed var(--border);
+  color: var(--text-muted); font-size: var(--fs-sm); font-weight: 600;
+}
+
+/* Forger au téléphone : réglages, puis proposition (et son enregistrement). */
+@media (max-width: 768px) {
+  .gen-avec-resultat:not(.gen-mobile-reglages) > .gen-reglages { display: none; }
+  .gen-avec-resultat.gen-mobile-reglages > .gen-resultat { display: none; }
+}

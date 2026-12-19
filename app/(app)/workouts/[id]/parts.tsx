@@ -261,7 +261,10 @@ export function MovementRowView({ wm, index, onMovementClick, lastPerf }: { wm: 
 }
 
 // ─── Edit Row ─────────────────────────────────────────────────────────────────
-export function MovementRowEdit({ es, original, index, displayNumber, allMovementIds, onUpdate, onRevert, onMovementClick, onRemove, onDragStart, onDragOver, onDrop, onDragEnd, isDragging, supersetRole = 'none', regime = 'superset' }: {
+export function MovementRowEdit({ es, original, index, displayNumber, allMovementIds, onUpdate, onRevert, onMovementClick, onRemove, onDragStart, onDragOver, onDrop, onDragEnd, isDragging, supersetRole = 'none', regime = 'superset', onMonter, onDescendre }: {
+  // Flèches monter/descendre : le seul réordonnancement qui marche au doigt
+  // (le glisser HTML5 n'existe pas sur écran tactile). Absentes = bout de liste.
+  onMonter?: () => void; onDescendre?: () => void
   es: EditState; original: WorkoutMovement; index: number; displayNumber: number; allMovementIds: string[]
   onUpdate: (idx: number, patch: Partial<EditState>) => void; onRevert: (idx: number) => void
   onMovementClick: (id: string) => void; onRemove: () => void
@@ -295,8 +298,20 @@ export function MovementRowEdit({ es, original, index, displayNumber, allMovemen
         onDragEnd={onDragEnd}
         style={{ background: isDirty ? 'var(--dirty)' : 'var(--bg-card)', border: `1px solid ${isDirty ? 'var(--dirty-border)' : 'var(--border)'}`, borderRadius: 12, padding: '12px 14px', transition: 'all 0.2s', opacity: isDragging ? 0.4 : 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-          <div style={{ display: 'flex', alignItems: 'center', color: 'var(--text-dim)', cursor: 'grab', flexShrink: 0 }} title="Glisser pour réordonner">
-            <GripVertical size={14} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
+            <div className="wd-grip" style={{ display: 'flex', alignItems: 'center', color: 'var(--text-dim)', cursor: 'grab' }} title="Glisser pour réordonner">
+              <GripVertical size={14} />
+            </div>
+            <span style={{ display: 'flex', flexDirection: 'column' }}>
+              <button type="button" onClick={onMonter} disabled={!onMonter} title="Monter" aria-label={`Monter ${m.name}`}
+                style={{ background: 'none', border: 'none', width: 28, height: 22, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: onMonter ? 'pointer' : 'default', color: 'var(--text-dim)', opacity: onMonter ? 1 : 0.25 }}>
+                <ChevronUp size={15} />
+              </button>
+              <button type="button" onClick={onDescendre} disabled={!onDescendre} title="Descendre" aria-label={`Descendre ${m.name}`}
+                style={{ background: 'none', border: 'none', width: 28, height: 22, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: onDescendre ? 'pointer' : 'default', color: 'var(--text-dim)', opacity: onDescendre ? 1 : 0.25 }}>
+                <ChevronDown size={15} />
+              </button>
+            </span>
           </div>
           <div style={{ width: 26, height: 26, borderRadius: 7, background: 'var(--bg-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-micro)', fontWeight: 800, color: 'var(--text-dim)', flexShrink: 0 }}>{displayNumber}</div>
           <div

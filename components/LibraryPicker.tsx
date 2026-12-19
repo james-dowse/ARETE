@@ -23,6 +23,11 @@ interface Props {
   excludeIds?: string[]
   onPick: (m: PickableMovement) => void
   onClose: () => void
+  // Panneau posé dans la page (colonne « Syllabus » du générateur sur grand
+  // écran) au lieu d'une fenêtre : pas de voile, pas de focus forcé, filtres
+  // repliés. `title` remplace alors l'en-tête « Choisir un mouvement ».
+  inline?: boolean
+  title?: string
 }
 
 function Chip({ active, color, onClick, children }: {
@@ -41,7 +46,8 @@ function Chip({ active, color, onClick, children }: {
   )
 }
 
-export default function LibraryPicker({ currentName, currentId, excludeIds, onPick, onClose }: Props) {
+export default function LibraryPicker({ currentName, currentId, excludeIds, onPick, onClose, inline = false, title }: Props) {
+  const [filtresOuverts, setFiltresOuverts] = useState(!inline)
   const exclus = new Set((excludeIds ?? []).filter(id => id !== currentId))
   const [search, setSearch] = useState('')
   // Multi-sélection : un ensemble vide = pas de restriction sur ce critère
@@ -79,14 +85,17 @@ export default function LibraryPicker({ currentName, currentId, excludeIds, onPi
   }, [bioFilter, complexityFilter, equipmentFilter, search, favoritesOnly])
 
   useEffect(() => { const t = setTimeout(doFetch, 200); return () => clearTimeout(t) }, [doFetch])
-  useEffect(() => { inputRef.current?.focus() }, [])
+  useEffect(() => { if (!inline) inputRef.current?.focus() }, [inline])
 
   // Tirage aléatoire dans l'ensemble déjà filtré (mêmes critères que la liste
   // affichée : types, niveau, équipement, favoris, recherche) — l'aléatoire
   // n'est plus un bouton à part, juste une façon de choisir dans ce même picker.
   const handleRandomPick = () => {
-    const pool = results.filter(m => m.id !== currentId)
-    const pick = (pool.length > 0 ? pool : results)[Math.floor(Math.random() * (pool.length > 0 ? pool.length : results.length))]
+    // Jamais un mouvement déjà dans la séance (ni l'actuel) : un tirage qui
+    // retombait sur la liste complète quand tout était exclu fabriquait le
+    // doublon que l'exclusion devait empêcher. Plus rien de distinct : rien.
+    const pool = results.filter(m => m.id !== currentId && !exclus.has(m.id))
+    const pick = pool[Math.floor(Math.random() * pool.length)]
     if (pick) onPick(pick)
   }
 
@@ -110,28 +119,24 @@ export default function LibraryPicker({ currentName, currentId, excludeIds, onPi
     }
   }
 
-  return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div onClick={onClose} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)' }} />
-      <div className="modal-in" style={{
-        position: 'relative', zIndex: 1,
-        background: 'var(--bg-card)', border: '1px solid var(--gold-border)', borderRadius: 'var(--r-lg)',
-        width: 560, maxWidth: 'calc(100vw - 32px)', maxHeight: '82vh', display: 'flex', flexDirection: 'column',
-        overflow: 'hidden', boxShadow: 'var(--elev-3)',
-      }}>
+  const nbFiltres = bioFilter.size + complexityFilter.size + equipmentFilter.size
+  const contenu = (
+    <>
         {/* Header */}
         <div style={{ padding: '16px 20px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: 15 }}>Choisir un mouvement</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 700, fontSize: 15 }}>{title ?? 'Choisir un mouvement'}</div>
             {currentName && (
               <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 1 }}>
                 Remplace : <span style={{ color: 'var(--text-primary)' }}>{currentName}</span>
               </div>
             )}
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4 }}>
-            <X size={17} />
-          </button>
+          {(!inline || currentName) && (
+            <button onClick={onClose} aria-label={inline ? 'Annuler le remplacement' : 'Fermer'} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', padding: 4 }}>
+              <X size={17} />
+            </button>
+          )}
         </div>
 
         {/* Source tabs */}
@@ -166,8 +171,8 @@ export default function LibraryPicker({ currentName, currentId, excludeIds, onPi
 
         {/* Filters */}
         <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 7 }}>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '6px 11px', flex: 1 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: inline ? 'wrap' : undefined }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '6px 11px', flex: 1, minWidth: inline ? 150 : undefined }}>
               <Search size={13} color="var(--text-muted)" />
               <input
                 ref={inputRef}
@@ -184,6 +189,13 @@ export default function LibraryPicker({ currentName, currentId, excludeIds, onPi
               <Shuffle size={13} /> Aléatoire
             </button>
           </div>
+          {inline && (
+            <button onClick={() => setFiltresOuverts(o => !o)} aria-expanded={filtresOuverts}
+              style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600 }}>
+              {filtresOuverts ? 'Masquer les filtres' : `Filtres${nbFiltres ? ` (${nbFiltres})` : ''}`}
+            </button>
+          )}
+          {filtresOuverts && <>
           <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
             {bioFilter.size > 0 && <Chip active={false} color="" onClick={() => setBioFilter(new Set())}>✕ Tous</Chip>}
             {BIO_TYPES.map(bt => (
@@ -208,6 +220,7 @@ export default function LibraryPicker({ currentName, currentId, excludeIds, onPi
               </Chip>
             ))}
           </div>
+          </>}
         </div>
 
         {/* Results */}
@@ -297,11 +310,34 @@ export default function LibraryPicker({ currentName, currentId, excludeIds, onPi
           )})}
         </div>
 
+        {!inline && (
         <div style={{ padding: '10px 16px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'flex-end' }}>
           <button onClick={onClose} style={{ padding: '7px 16px', background: 'none', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text-muted)', fontSize: 13, cursor: 'pointer' }}>
             Annuler
           </button>
         </div>
+        )}
+    </>
+  )
+
+  if (inline) {
+    return (
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', height: '100%', minHeight: 0 }}>
+        {contenu}
+      </div>
+    )
+  }
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div onClick={onClose} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)' }} />
+      <div className="modal-in" style={{
+        position: 'relative', zIndex: 1,
+        background: 'var(--bg-card)', border: '1px solid var(--gold-border)', borderRadius: 'var(--r-lg)',
+        width: 560, maxWidth: 'calc(100vw - 32px)', maxHeight: '82vh', display: 'flex', flexDirection: 'column',
+        overflow: 'hidden', boxShadow: 'var(--elev-3)',
+      }}>
+        {contenu}
       </div>
     </div>
   )

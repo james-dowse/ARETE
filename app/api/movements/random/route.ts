@@ -30,11 +30,9 @@ export async function GET(req: NextRequest) {
   const pool = await prisma.movement.findMany({ where }) as { id: string }[]
   const filtered = exclude.length ? pool.filter(m => !exclude.includes(m.id)) : pool
 
-  if (filtered.length === 0) {
-    // Fall back without exclusion if pool is too small
-    const fallback = pool[Math.floor(Math.random() * pool.length)]
-    return NextResponse.json(fallback ?? null)
-  }
+  // Pool épuisé : rien plutôt qu'un mouvement déjà présent dans la séance (le
+  // repli sans exclusion d'avant réintroduisait un doublon).
+  if (filtered.length === 0) return NextResponse.json(null)
 
   const pick = filtered[Math.floor(Math.random() * filtered.length)]
   return NextResponse.json(pick)

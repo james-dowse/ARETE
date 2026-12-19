@@ -3,7 +3,7 @@ import TypeIcon from '@/components/TypeIcon'
 import React from 'react'
 import { BIO_TYPES, COMPLEXITIES, EQUIPMENT_TYPES, EQUIPMENT_ICONS, BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, FAILURE_REPS, computeWorkoutDifficulty, type GeneratedMovement } from '@/lib/types'
 import RichEditor from '@/components/RichEditor'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2, Zap, Save, RefreshCw, Clock, Minus, ChevronDown, ChevronUp, Dices, Search, GripVertical } from 'lucide-react'
 import MovementModal from '@/components/MovementModal'
@@ -13,6 +13,18 @@ import {
   type Capacity, type Plan,
 } from '@/lib/generator-math'
 import { estimateWorkoutMinutes, type DurationMovement, type DurationBlock } from '@/lib/duration'
+import { appliquerEnchainement } from '@/lib/superset'
+
+// Paliers de mise en page sur grand écran (voir .gen-* dans globals.css) :
+// ≥ 1200 px, la proposition se lit en sommaire + bloc ouvert ; ≥ 1440 px, le
+// syllabus s'ajoute en colonne de droite et remplace la fenêtre de choix.
+function useLargeur(query: string): boolean {
+  return useSyncExternalStore(
+    cb => { const mq = window.matchMedia(query); mq.addEventListener('change', cb); return () => mq.removeEventListener('change', cb) },
+    () => window.matchMedia(query).matches,
+    () => false,
+  )
+}
 
 interface Block {
   id: string
@@ -53,6 +65,7 @@ export default function GeneratorPage() {
   const [globalBlockRest, setGlobalBlockRest] = useState(120) // secondes de repos entre blocs
 
   const [workoutDescription, setWorkoutDescription] = useState('')
+  const [descOuverte, setDescOuverte] = useState(false)
 
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -199,6 +212,18 @@ export default function GeneratorPage() {
 
   // Result panel blocks — snapshot from left panel on generate, then independent
   const [resultBlocks, setResultBlocks] = useState<Block[]>([])
+  // Bloc déplié à côté du sommaire, sur grand écran.
+  const [blocOuvert, setBlocOuvert] = useState(0)
+  // Téléphone : une étape par écran. Après la génération, les réglages
+  // s'effacent derrière la proposition (où se trouve l'enregistrement) ; un
+  // bouton permet d'y revenir. Sans effet au-dessus de 768 px (globals.css).
+  const [voirReglages, setVoirReglages] = useState(false)
+  const allerALaProposition = () => {
+    setVoirReglages(false)
+    setBlocOuvert(0)
+    if (window.matchMedia('(max-width: 768px)').matches) window.scrollTo({ top: 0 })
+  }
+  const large1440 = useLargeur('(min-width: 1440px)')
   // Per-gap rests: blockRests[i] = rest (min) between resultBlock[i] and resultBlock[i+1]
   const [blockRests, setBlockRests] = useState<number[]>([])
 
@@ -294,6 +319,9 @@ export default function GeneratorPage() {
         body: JSON.stringify({
           blocks: [{ bioTypes: rb.bioTypes, complexities: rb.complexities, equipments: rb.equipments, count: 1 }],
           videoOnly,
+          // Toute la séance : un mouvement déjà tiré, dans ce bloc ou ailleurs,
+          // ne revient pas (lib/generate-pick.ts côté serveur).
+          exclude: (generatedRef.current ?? []).map(g => g.id),
         }),
       })
       if (!res.ok) {
@@ -303,10 +331,12 @@ export default function GeneratorPage() {
         return
       }
       const data = await res.json()
-      const newMov = data.movements?.[0]
+      const newMov = Array.isArray(data?.movements) ? data.movements[0] : null
       if (newMov) {
         insererDansBloc(bi, { ...newMov, blockIndex: bi },
           { sets: rb?.sets ?? DEFAULT_SETS, reps: rb?.reps ?? DEFAULT_REPS, rest: rb?.rest ?? DEFAULT_REST, duration: null })
+      } else {
+        setInfoGeneration(`Bloc ${bi + 1} : plus aucun mouvement distinct pour ces filtres — tous sont déjà dans la séance.`)
       }
     } finally {
       setAddingRandomToBlock(null)
@@ -323,8 +353,28 @@ export default function GeneratorPage() {
   }
 
   const addBlock = () => setBlocks(prev => [...prev, { id: uid(), bioTypes: [], complexities: [], equipments: [], count: 3, order: prev.length, instructions: '', sets: DEFAULT_SETS, reps: DEFAULT_REPS, rest: DEFAULT_REST, duration: null, superset: false }])
+  // Basculer le superset ne réécrit pas les repos saisis : la règle (repos 0
+  // sauf le dernier, mêmes séries) est appliquée à l'affichage et à l'envoi
+  // par appliquerEnchainement (lib/superset.ts). Le désactiver rend donc à
+  // chaque mouvement le repos qu'il avait avant.
   const toggleResultSuperset = (bi: number) =>
     setResultBlocks(prev => prev.map((b, i) => i === bi ? { ...b, superset: !b.superset } : b))
+  // Dans un superset, un tour fait passer tout le monde : changer les séries
+  // d'un mouvement les change pour tout le bloc.
+  const setSeriesBloc = (bi: number, sets: number) =>
+    setParams(prev => prev.map((p, i) => generated?.[i]?.blockIndex === bi ? { ...p, sets } : p))
+  // Monter ou descendre un mouvement DANS son bloc (flèches : le glisser HTML5
+  // ne marche pas au doigt). Les deux tableaux parallèles bougent ensemble,
+  // sinon séries, reps et repos passeraient d'un mouvement à l'autre.
+  const deplacerMouvementResultat = (i: number, sens: -1 | 1) => {
+    const j = i + sens
+    if (!generated || j < 0 || j >= generated.length || generated[j].blockIndex !== generated[i].blockIndex) return
+    const echange = <T,>(arr: T[]) => { const c = arr.slice(); [c[i], c[j]] = [c[j], c[i]]; return c }
+    setGenerated(prev => prev ? echange(prev) : prev)
+    setParams(prev => echange(prev))
+    if (substitutingIndex === i) setSubstitutingIndex(j)
+    else if (substitutingIndex === j) setSubstitutingIndex(i)
+  }
   const toggleBlockDuration = (bi: number, movs: typeof generated, offset: number) => {
     if (!movs) return
     const allTimed = movs.every((_, j) => params[offset + j]?.duration != null)
@@ -416,7 +466,7 @@ export default function GeneratorPage() {
       // Mode sur mesure : les filtres viennent de l'utilisateur, on les respecte tels
       // quels — mais on l'avertit si la bibliothèque n'a pas pu servir son quota.
       const manque = blocks
-        .map((b, i) => ({ b, i, recu: (data.movements as GeneratedMovement[]).filter(m => m.blockIndex === i).length }))
+        .map((b, i) => ({ b, i, recu: ((data?.movements ?? []) as GeneratedMovement[]).filter(m => m.blockIndex === i).length }))
         .filter(x => x.recu < x.b.count)
       setInfoGeneration(manque.length === 0 ? null : manque.map(({ b, i, recu }) => {
         const critere = [b.bioTypes.join('/'), b.complexities.join('/'), b.equipments.join('/')].filter(Boolean).join(' · ') || 'tous critères'
@@ -424,8 +474,9 @@ export default function GeneratorPage() {
       }).join(' — ') + '.')
       setResultBlocks([...blocks])
       setBlockRests(Array(Math.max(0, blocks.length - 1)).fill(globalBlockRest))
-      setGenerated(data.movements)
-      setParams(data.movements.map((m: { blockIndex: number }) => {
+      setGenerated(Array.isArray(data?.movements) ? data.movements : [])
+      allerALaProposition()
+      setParams((Array.isArray(data?.movements) ? data.movements : []).map((m: { blockIndex: number }) => {
         const b = blocks[m.blockIndex]
         return { sets: b?.sets ?? DEFAULT_SETS, reps: b?.reps ?? DEFAULT_REPS, rest: b?.rest ?? DEFAULT_REST, duration: b?.duration ?? null }
       }))
@@ -454,10 +505,10 @@ export default function GeneratorPage() {
           movements: generated.map((m, i) => ({
             movementId: m.id,
             order: i,
-            sets: params[i]?.sets ?? DEFAULT_SETS,
-            reps: params[i]?.duration != null ? null : (params[i]?.reps ?? DEFAULT_REPS),
-            rest: params[i]?.rest ?? DEFAULT_REST,
-            duration: params[i]?.duration ?? null,
+            sets: paramsEff[i]?.sets ?? DEFAULT_SETS,
+            reps: paramsEff[i]?.duration != null ? null : (paramsEff[i]?.reps ?? DEFAULT_REPS),
+            rest: paramsEff[i]?.rest ?? DEFAULT_REST,
+            duration: paramsEff[i]?.duration ?? null,
             blockIndex: m.blockIndex,
           })),
           blocks: resultBlocks.map((b, i) => ({
@@ -502,10 +553,10 @@ export default function GeneratorPage() {
           movements: generated.map((m, i) => ({
             movementId: m.id,
             order: i,
-            sets: params[i]?.sets ?? DEFAULT_SETS,
-            reps: params[i]?.duration != null ? null : (params[i]?.reps ?? DEFAULT_REPS),
-            rest: params[i]?.rest ?? DEFAULT_REST,
-            duration: params[i]?.duration ?? null,
+            sets: paramsEff[i]?.sets ?? DEFAULT_SETS,
+            reps: paramsEff[i]?.duration != null ? null : (paramsEff[i]?.reps ?? DEFAULT_REPS),
+            rest: paramsEff[i]?.rest ?? DEFAULT_REST,
+            duration: paramsEff[i]?.duration ?? null,
             blockIndex: m.blockIndex,
           })),
           blocks: resultBlocks.map((b, i) => ({
@@ -629,6 +680,15 @@ export default function GeneratorPage() {
     ? resultBlocks.map((_, bi) => (generated || []).filter(m => m.blockIndex === bi))
     : []
 
+  // Séries et repos tels qu'ils seront ENREGISTRÉS : la règle superset
+  // appliquée par-dessus la saisie (lib/superset.ts). Affichage, estimation de
+  // durée, sauvegarde et démarrage lisent tous ce tableau-ci.
+  const enchaine = (bi: number) => !!resultBlocks[bi]?.superset && (generatedByBlock[bi]?.length ?? 0) >= 2
+  const paramsEff: MovementParams[] = generated
+    ? appliquerEnchainement(generated.map(m => m.blockIndex), params, enchaine, bi => resultBlocks[bi]?.rest ?? DEFAULT_REST)
+        .map(p => ({ ...p, rest: p.rest ?? DEFAULT_REST }))
+    : params
+
   // ── Duration estimates ──
   const fmtMin = (min: number) => {
     const r = Math.round(min)
@@ -647,8 +707,8 @@ export default function GeneratorPage() {
   // pas encore choisis : l'ancien forfait 30s/série reste la meilleure approximation.
   const toGenDurationMovements = (): DurationMovement[] =>
     (generated ?? []).map((m, i) => ({
-      sets: params[i]?.sets ?? DEFAULT_SETS, reps: params[i]?.reps ?? DEFAULT_REPS,
-      duration: params[i]?.duration, rest: params[i]?.rest ?? DEFAULT_REST,
+      sets: paramsEff[i]?.sets ?? DEFAULT_SETS, reps: paramsEff[i]?.reps ?? DEFAULT_REPS,
+      duration: paramsEff[i]?.duration, rest: paramsEff[i]?.rest ?? DEFAULT_REST,
       bioType: m.bioType, blockId: String(m.blockIndex), order: i,
     }))
   const toGenDurationBlocks = (): DurationBlock[] =>
@@ -751,10 +811,15 @@ export default function GeneratorPage() {
         return
       }
       const data = await res.json()
+      if (data?.incomplet) {
+        const recus = Array.isArray(data.movements) ? data.movements.length : 0
+        setInfoGeneration(`Pas assez de mouvements distincts pour ces filtres : ${recus} au lieu de ${totalMov}.`)
+      }
       setResultBlocks([...randomBlocks])
       setBlockRests(Array(Math.max(0, randomBlocks.length - 1)).fill(globalBlockRest))
-      setGenerated(data.movements)
-      setParams(data.movements.map((m: { blockIndex: number }) => {
+      setGenerated(Array.isArray(data?.movements) ? data.movements : [])
+      allerALaProposition()
+      setParams((Array.isArray(data?.movements) ? data.movements : []).map((m: { blockIndex: number }) => {
         const b = randomBlocks[m.blockIndex]
         return { sets: b?.sets ?? sets, reps: b?.reps ?? DEFAULT_REPS, rest: b?.rest ?? DEFAULT_REST, duration: null }
       }))
@@ -764,6 +829,26 @@ export default function GeneratorPage() {
       setLoading(false)
     }
   }
+
+  // Une seule action orange par écran : avant la proposition, c'est
+  // « Générer » ; après, c'est « Sauvegarder », et Générer passe en secondaire.
+  const boutonGenerer: React.CSSProperties = generated
+    ? { background: 'var(--btn-2)', color: 'var(--text-primary)' }
+    : { background: 'var(--accent)', color: 'var(--on-accent)' }
+
+  // Grand écran : sommaire + bloc ouvert, puis syllabus en colonne.
+  const blocOuvertEff = Math.max(0, Math.min(blocOuvert, resultBlocks.length - 1))
+  const syllabusInline = large1440 && !!generated && resultBlocks.length > 0
+  const choisirDansSyllabus = (m: PickableMovement) => {
+    if (substitutingIndex !== null) { handleLibraryPick(m); return }
+    const bi = blocOuvertEff
+    const rb = resultBlocks[bi]
+    if (!rb) return
+    insererDansBloc(bi,
+      { id: m.id, name: m.name, bioType: m.bioType, complexity: m.complexity, videoUrl: m.videoUrl ?? null, blockIndex: bi },
+      { sets: rb.sets ?? DEFAULT_SETS, reps: rb.reps ?? DEFAULT_REPS, rest: rb.rest ?? DEFAULT_REST, duration: null })
+  }
+  const titreBloc = (b: Block | undefined, bi: number) => (b?.bioTypes.length ? b.bioTypes.join(' / ') : `Bloc ${bi + 1}`)
 
   return (
     <>
@@ -775,10 +860,15 @@ export default function GeneratorPage() {
           <div className="tick-rule" style={{ marginTop: 'var(--sp-4)' }} />
         </header>
 
-        <div className="r-gen-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 420px) 1fr', gap: 32 }}>
+        <div className={`r-gen-layout gen-layout${generated ? ' gen-avec-resultat' : ''}${syllabusInline ? ' gen-avec-syllabus' : ''}${voirReglages ? ' gen-mobile-reglages' : ''}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 420px) 1fr', gap: 32 }}>
 
           {/* ── Left: Builder ── */}
-          <div>
+          <div className="gen-reglages">
+            {generated && (
+              <button onClick={() => { setVoirReglages(false); window.scrollTo({ top: 0 }) }} className="btn btn-md btn-secondary wd-only-mobile" style={{ width: '100%', marginBottom: 'var(--sp-4)' }}>
+                Revenir à la proposition →
+              </button>
+            )}
 
             {/* ── Les trois modes de composition ── */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 20 }}>
@@ -832,7 +922,7 @@ export default function GeneratorPage() {
               <button
                 onClick={() => generateRandom(randomDifficulty)}
                 disabled={loading}
-                style={{ width: '100%', padding: '13px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 'var(--fs-body)', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
+                style={{ width: '100%', padding: '13px', ...boutonGenerer, border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 'var(--fs-body)', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
               >
                 {loading ? <><RefreshCw size={14} style={{ animation: 'spin 1s linear infinite' }} /> Composition…</> : <><Dices size={14} /> Composer</>}
               </button>
@@ -885,7 +975,7 @@ export default function GeneratorPage() {
               <button
                 onClick={() => generateRandom(randomDifficulty, timeTarget)}
                 disabled={loading}
-                style={{ width: '100%', padding: '13px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 'var(--fs-body)', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
+                style={{ width: '100%', padding: '13px', ...boutonGenerer, border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 'var(--fs-body)', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
               >
                 {loading ? <><RefreshCw size={14} style={{ animation: 'spin 1s linear infinite' }} /> Composition…</> : <><Clock size={14} /> Composer {timeTarget} min</>}
               </button>
@@ -1220,7 +1310,7 @@ export default function GeneratorPage() {
               </div>
             )}
 
-            <button onClick={generate} disabled={loading} style={{ marginTop: 16, width: '100%', padding: '14px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 10, fontWeight: 800, fontSize: 15, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.8 : 1 }}>
+            <button onClick={generate} disabled={loading} style={{ marginTop: 16, width: '100%', padding: '14px', ...boutonGenerer, border: 'none', borderRadius: 10, fontWeight: 800, fontSize: 15, cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.8 : 1 }}>
               {loading ? <><RefreshCw size={16} style={{ animation: 'spin 1s linear infinite' }} /> Génération...</> : <><Zap size={16} /> Générer</>}
             </button>
 
@@ -1250,7 +1340,7 @@ export default function GeneratorPage() {
           </div>
 
           {/* ── Right: Generated workout ── */}
-          <div>
+          <div className="gen-resultat">
             {!generated && (
               <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-dim)', gap: 12 }}>
                 <Zap size={48} strokeWidth={1} />
@@ -1260,9 +1350,9 @@ export default function GeneratorPage() {
             )}
 
             {generated && (
-              <div>
+              <div className="gen-resultat-inner">
                 {bandeauInfo}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--sp-2)', marginBottom: 16 }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <div className="t-lg tnum">{generated.length} mouvements · {fmtMin(totalEstMin)}</div>
@@ -1274,13 +1364,41 @@ export default function GeneratorPage() {
                     </div>
                     {duration && <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{duration} min défini</div>}
                   </div>
+                  <button onClick={() => { setVoirReglages(true); window.scrollTo({ top: 0 }) }} className="btn btn-sm btn-ghost wd-only-mobile">
+                    ← Réglages
+                  </button>
                   <button onClick={generate} className="btn btn-sm btn-ghost">
                     <RefreshCw size={12} /> Regénérer
                   </button>
                 </div>
 
-                {/* Movements grouped by block */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
+                {/* Movements grouped by block. Sur grand écran : sommaire des
+                    blocs à gauche, seul le bloc choisi est déplié à droite. */}
+                <div className="gen-proposition">
+                <nav className="gen-sommaire" aria-label="Blocs de la séance">
+                  <span className="t-micro" style={{ color: 'var(--text-dim)' }}>Sommaire</span>
+                  {resultBlocks.map((b, bi) => {
+                    const movs = generatedByBlock[bi] ?? []
+                    const ouvert = bi === blocOuvertEff
+                    const tours = paramsEff[(generated ?? []).findIndex(m => m.blockIndex === bi)]?.sets
+                    return (
+                      <button key={b.id} onClick={() => setBlocOuvert(bi)} aria-current={ouvert ? 'true' : undefined}
+                        className={ouvert ? 'card gen-sommaire-item' : 'gen-sommaire-item'}>
+                        <span className="gen-sommaire-num">{bi + 1}</span>
+                        <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, gap: 2 }}>
+                          <span style={{ fontWeight: 700, fontSize: 'var(--fs-body)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{titreBloc(b, bi)}</span>
+                          <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
+                            {enchaine(bi) && tours ? `Superset · ${tours} tour${tours > 1 ? 's' : ''} · ` : ''}{movs.length} mvt
+                          </span>
+                        </span>
+                      </button>
+                    )
+                  })}
+                  <button onClick={() => { addResultBlock(); setBlocOuvert(resultBlocks.length) }} className="gen-sommaire-item gen-sommaire-ajout">
+                    <Plus size={14} /> Ajouter un bloc
+                  </button>
+                </nav>
+                <div className="gen-blocs" style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
                   {generatedByBlock.map((movs, bi) => {
                     const block = resultBlocks[bi]
                     if (!block) return null
@@ -1288,9 +1406,9 @@ export default function GeneratorPage() {
                     const offset = generatedByBlock.slice(0, bi).reduce((s, g) => s + g.length, 0)
                     const resultCollapsed = !!collapsedResultBlocks[block.id]
                     return (
-                      <div key={block.id}>
+                      <div key={block.id} className={`gen-bloc${bi === blocOuvertEff ? ' gen-bloc-ouvert' : ''}`}>
                         {/* Block header */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: resultCollapsed ? 0 : 8 }}>
+                        <div className="gen-bloc-entete" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: resultCollapsed ? 0 : 8 }}>
                           <div
                             onClick={() => setCollapsedResultBlocks(prev => ({ ...prev, [block.id]: !prev[block.id] }))}
                             style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', flex: 1, cursor: 'pointer', userSelect: 'none' }}
@@ -1310,8 +1428,8 @@ export default function GeneratorPage() {
                             <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)' }}>
                               {fmtMin(estimateWorkoutMinutes(
                                 movs.map((m, j) => ({
-                                  sets: params[offset + j]?.sets ?? DEFAULT_SETS, reps: params[offset + j]?.reps ?? DEFAULT_REPS,
-                                  duration: params[offset + j]?.duration, rest: params[offset + j]?.rest ?? DEFAULT_REST,
+                                  sets: paramsEff[offset + j]?.sets ?? DEFAULT_SETS, reps: paramsEff[offset + j]?.reps ?? DEFAULT_REPS,
+                                  duration: paramsEff[offset + j]?.duration, rest: paramsEff[offset + j]?.rest ?? DEFAULT_REST,
                                   bioType: m.bioType, blockId: block.id, order: j,
                                 })),
                                 [{ id: block.id, superset: block.superset }],
@@ -1321,7 +1439,7 @@ export default function GeneratorPage() {
                               {resultCollapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
                             </span>
                           </div>
-                          <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+                          <div className="gen-bloc-trait" style={{ flex: 1, height: 1, background: 'var(--border)' }} />
                           {(() => {
                             const allTimed = movs.length > 0 && movs.every((_, j) => params[offset + j]?.duration != null)
                             return (
@@ -1416,7 +1534,19 @@ export default function GeneratorPage() {
                                     >
                                       <Trash2 size={11} />
                                     </button>
-                                    <span style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', fontWeight: 700 }}>#{i + 1}</span>
+                                    {/* Ordre dans le bloc : flèches, utilisables au doigt comme à la souris. */}
+                                    <span style={{ display: 'flex', flexDirection: 'column' }}>
+                                      <button onClick={() => deplacerMouvementResultat(i, -1)} disabled={j === 0}
+                                        title="Monter" aria-label={`Monter ${m.name}`}
+                                        style={{ background: 'none', border: 'none', width: 28, height: 20, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: j === 0 ? 'default' : 'pointer', color: 'var(--text-dim)', opacity: j === 0 ? 0.25 : 1 }}>
+                                        <ChevronUp size={15} />
+                                      </button>
+                                      <button onClick={() => deplacerMouvementResultat(i, 1)} disabled={j === movs.length - 1}
+                                        title="Descendre" aria-label={`Descendre ${m.name}`}
+                                        style={{ background: 'none', border: 'none', width: 28, height: 20, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: j === movs.length - 1 ? 'default' : 'pointer', color: 'var(--text-dim)', opacity: j === movs.length - 1 ? 0.25 : 1 }}>
+                                        <ChevronDown size={15} />
+                                      </button>
+                                    </span>
                                   </div>
                                 </div>
 
@@ -1437,7 +1567,7 @@ export default function GeneratorPage() {
                                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
                                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
                                       <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, textTransform: 'uppercase' }}>Séries</span>
-                                      <Stepper value={params[i]?.sets ?? DEFAULT_SETS} min={1} max={10} onChange={v => setParam(i, 'sets', v)} />
+                                      <Stepper value={paramsEff[i]?.sets ?? DEFAULT_SETS} min={1} max={10} onChange={v => enchaine(bi) ? setSeriesBloc(bi, v) : setParam(i, 'sets', v)} />
                                     </div>
                                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
                                       {params[i]?.duration != null ? (
@@ -1470,8 +1600,17 @@ export default function GeneratorPage() {
                                       )}
                                     </div>
                                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
-                                      <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, textTransform: 'uppercase' }}>Repos (sec)</span>
-                                      <Stepper value={params[i]?.rest ?? DEFAULT_REST} min={0} max={300} step={15} onChange={v => setParam(i, 'rest', v)} />
+                                      {enchaine(bi) && j < movs.length - 1 ? (
+                                        <>
+                                          <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, textTransform: 'uppercase' }}>Repos</span>
+                                          <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-dim)', padding: '6px 0', textAlign: 'center' }}>0 s — enchaîné</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: 0.5, textTransform: 'uppercase', textAlign: 'center' }}>{enchaine(bi) ? 'Repos avant le tour suivant (s)' : 'Repos (sec)'}</span>
+                                          <Stepper value={paramsEff[i]?.rest ?? DEFAULT_REST} min={0} max={300} step={15} onChange={v => setParam(i, 'rest', v)} />
+                                        </>
+                                      )}
                                     </div>
                                   </div>
                                 </div>
@@ -1490,6 +1629,7 @@ export default function GeneratorPage() {
                             Mouvement aléatoire
                           </button>
                           <button
+                            className="gen-depuis-syllabus"
                             onClick={() => setAddingToBlockIndex(bi)}
                             style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '7px 10px', background: 'var(--bg-elevated)', border: '1px dashed var(--border-cartouche)', borderRadius: 8, color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', cursor: 'pointer' }}
                           >
@@ -1519,9 +1659,11 @@ export default function GeneratorPage() {
                     )
                   })}
                 </div>
+                </div>
 
                 {/* Add a new block to the result */}
                 <button
+                  className="gen-ajout-bloc"
                   onClick={addResultBlock}
                   style={{ width: '100%', marginBottom: 20, padding: '9px', border: '1px dashed var(--border)', borderRadius: 10, background: 'none', color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                   onMouseEnter={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.borderColor = 'var(--text-dim)' }}
@@ -1531,13 +1673,22 @@ export default function GeneratorPage() {
                 </button>
 
                 {!savedId ? (
-                  <div className="card" style={{ padding: 'var(--sp-4)' }}>
+                  <div className="card gen-save" style={{ padding: 'var(--sp-4)' }}>
                     <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Sauvegarder cette séance</div>
                     <input value={workoutName} onChange={e => setWorkoutName(e.target.value)} placeholder="Nom de la séance" style={{ width: '100%', background: 'var(--bg-elevated)', border: '1px solid var(--border-cartouche)', borderRadius: 8, padding: '8px 12px', color: 'var(--text-primary)', fontSize: 13, outline: 'none', marginBottom: 10 }} />
-                    <div style={{ marginBottom: 10 }}>
-                      <label className="t-micro" style={{ color: 'var(--text-muted)', display: 'block', marginBottom: 5 }}>DESCRIPTION (optionnel)</label>
-                      <RichEditor value={workoutDescription} onChange={setWorkoutDescription} placeholder="Décris cette séance…" minHeight={60} />
-                    </div>
+                    {/* Repliée tant qu'elle est vide : facultative, elle prenait la
+                        moitié de la carte d'enregistrement. */}
+                    {descOuverte || workoutDescription ? (
+                      <div style={{ marginBottom: 10 }}>
+                        <label className="t-micro" style={{ color: 'var(--text-muted)', display: 'block', marginBottom: 5 }}>DESCRIPTION (optionnel)</label>
+                        <RichEditor value={workoutDescription} onChange={setWorkoutDescription} placeholder="Décris cette séance…" minHeight={60} />
+                      </div>
+                    ) : (
+                      <button onClick={() => setDescOuverte(true)}
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10, padding: 0, background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer' }}>
+                        <Plus size={13} /> Ajouter une description
+                      </button>
+                    )}
                     {saveError && (
                       <div style={{ padding: '8px 12px', background: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', borderRadius: 7, fontSize: 'var(--fs-sm)', color: 'var(--red)', marginBottom: 8 }}>
                         ⚠ {saveError}
@@ -1558,7 +1709,7 @@ export default function GeneratorPage() {
                     </button>
                   </div>
                 ) : (
-                  <div style={{ background: 'var(--bg-card)', border: '1px solid var(--green)', borderRadius: 10, padding: 16, textAlign: 'center' }}>
+                  <div className="gen-save" style={{ background: 'var(--bg-card)', border: '1px solid var(--green)', borderRadius: 10, padding: 16, textAlign: 'center' }}>
                     <div style={{ color: 'var(--green)', fontWeight: 700, fontSize: 'var(--fs-body)' }}>✓ Séance sauvegardée !</div>
                     <a href={`/workouts/${savedId}`} style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', display: 'block', marginTop: 4 }}>Voir la séance →</a>
                   </div>
@@ -1566,6 +1717,20 @@ export default function GeneratorPage() {
               </div>
             )}
           </div>
+
+          {syllabusInline && (
+            <aside className="gen-syllabus" aria-label="Syllabus">
+              <LibraryPicker
+                inline
+                title={substitutingIndex !== null ? 'Syllabus' : `Syllabus · ajouter au bloc ${blocOuvertEff + 1}`}
+                currentName={substitutingIndex !== null && generated ? (generated[substitutingIndex]?.name ?? '') : ''}
+                excludeIds={(generated ?? []).map(g => g.id)}
+                currentId={substitutingIndex !== null && generated ? generated[substitutingIndex]?.id : undefined}
+                onPick={choisirDansSyllabus}
+                onClose={() => { setSubstitutingIndex(null); setAddingToBlockIndex(null) }}
+              />
+            </aside>
+          )}
         </div>
       </div>
 
@@ -1573,7 +1738,7 @@ export default function GeneratorPage() {
 
       <MovementModal movementId={selectedMovementId} onClose={() => setSelectedMovementId(null)} />
 
-      {(substitutingIndex !== null || addingToBlockIndex !== null) && (
+      {!syllabusInline && (substitutingIndex !== null || addingToBlockIndex !== null) && (
         <LibraryPicker
           currentName={substitutingIndex !== null && generated ? (generated[substitutingIndex]?.name ?? '') : ''}
           // Toute la séance générée : un exercice déjà tiré dans un autre bloc
