@@ -1020,7 +1020,7 @@ export default function ActivePage() {
         {draft && (
           // Mousse : ces series sont de l'accompli, et c'est la seule chose a
           // rassurer ici — l'echec n'a pas touche le brouillon en localStorage.
-          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--green)', background: 'var(--cypress-ghost)', border: '1px solid rgba(134,160,107,0.25)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) var(--sp-4)', maxWidth: 340, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--green)', background: 'var(--cypress-ghost)', border: '1px solid color-mix(in srgb, var(--green) 25%, transparent)', borderRadius: 'var(--r-md)', padding: 'var(--sp-3) var(--sp-4)', maxWidth: 340, lineHeight: 1.5 }}>
             {draft.name ? `${draft.name} — ` : ''}{draft.doneSets} série{draft.doneSets > 1 ? 's' : ''} déjà cochée{draft.doneSets > 1 ? 's' : ''}, conservée{draft.doneSets > 1 ? 's' : ''} sur ce téléphone.
           </div>
         )}
@@ -1237,7 +1237,7 @@ export default function ActivePage() {
                       style={{
                         height: 30, minWidth: isHere ? 26 : 16, padding: 0, cursor: 'pointer',
                         borderRadius: 'var(--r-xs)', border: 'none',
-                        background: isDone ? 'var(--cypress-light)' : isHere ? 'var(--accent)' : 'rgba(240,235,225,0.12)',
+                        background: isDone ? 'var(--cypress-light)' : isHere ? 'var(--accent)' : 'var(--track)',
                         boxShadow: isHere ? '0 0 0 1px var(--crimson-border)' : 'none',
                         transition: 'min-width 0.15s, background 0.2s',
                       }} />
@@ -1373,7 +1373,7 @@ export default function ActivePage() {
                   doit se lire du coin de l'oeil, et le tic suffit au reste. */}
               {setup && setup.wmId === currentWm.id && (
                 <div style={{ display: 'flex', justifyContent: 'center', margin: 'var(--sp-5) 0' }}>
-                  <ProgressRing progress={setup.sec / Math.max(setup.total, 1)} size={132} stroke={6} color="var(--crimson-bright)" track="rgba(240,235,225,0.12)">
+                  <ProgressRing progress={setup.sec / Math.max(setup.total, 1)} size={132} stroke={6} color="var(--crimson-bright)" track="var(--track)">
                     <span className="tnum display" style={{ fontSize: 48, fontWeight: 800, color: 'var(--text-primary)' }}>{setup.sec}</span>
                   </ProgressRing>
                 </div>

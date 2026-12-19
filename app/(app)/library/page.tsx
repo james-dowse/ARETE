@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon, { aUnPictogramme } from '@/components/TypeIcon'
 import MovementModal from '@/components/MovementModal'
 import { BIO_TYPES, COMPLEXITIES, EQUIPMENT_TYPES, BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, EQUIPMENT_ICONS } from '@/lib/types'
 import { useState, useEffect, useCallback, useRef } from 'react'
@@ -335,7 +336,7 @@ export default function LibraryPage() {
                 const color = BIO_TYPE_COLORS[bt]
                 return (
                   <button key={bt} onClick={() => toggleInSet(bioFilters, setBioFilters, bt)} style={{ padding: '6px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', border: `1px solid ${active ? color : 'var(--border)'}`, background: active ? `${color}22` : 'var(--bg-card)', color: active ? color : 'var(--text-muted)', fontWeight: active ? 600 : 400 }}>
-                    {BIO_TYPE_ICONS[bt]} {bt}
+                    <TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /> {bt}
                   </button>
                 )
               })}
@@ -409,7 +410,7 @@ export default function LibraryPage() {
 
                   style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: collapsed ? 0 : 12, cursor: 'pointer', userSelect: 'none' }}
                 >
-                  <span style={{ fontSize: 18 }}>{BIO_TYPE_ICONS[bt]}</span>
+                  <span style={{ fontSize: 18 }}><TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /></span>
                   <h2 className="t-lg" style={{ margin: 0, color: BIO_TYPE_COLORS[bt] || 'var(--text-primary)' }}>{bt}</h2>
                   <span className="t-sm tnum" style={{ color: 'var(--text-dim)' }}>{mvts.length}</span>
                   <span style={{ marginLeft: 'auto', color: 'var(--text-dim)', display: 'flex' }}>
@@ -498,8 +499,8 @@ function MovementCard({ movement: m, isFav, favIndispo, onFav, onClick }: { move
               alt="" loading="lazy" decoding="async"
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />
-          ) : BIO_TYPE_ICONS[m.bioType] ? (
-            BIO_TYPE_ICONS[m.bioType]
+          ) : (aUnPictogramme(m.bioType) || BIO_TYPE_ICONS[m.bioType]) ? (
+            <TypeIcon type={m.bioType} fallback={BIO_TYPE_ICONS[m.bioType]} size={20} />
           ) : (
             <span style={{ fontSize: 14, fontWeight: 800, color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)' }}>
               {m.name.trim().charAt(0).toUpperCase()}

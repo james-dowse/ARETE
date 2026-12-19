@@ -165,7 +165,7 @@ export default function UsersClient({ adminEmail }: { adminEmail: string }) {
             </div>
           )}
           {feedback?.type === 'success' && (
-            <div style={{ marginTop: 12, padding: '10px 14px', background: 'rgba(187,176,147,0.08)', border: '1px solid rgba(187,176,147,0.2)', borderRadius: 8, fontSize: 13, color: 'var(--green)', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ marginTop: 12, padding: '10px 14px', background: 'color-mix(in srgb, var(--cypress-light) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--cypress-light) 20%, transparent)', borderRadius: 8, fontSize: 13, color: 'var(--green)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <CheckCircle size={14} /> {feedback.msg}
             </div>
           )}
@@ -275,7 +275,7 @@ function InviteLinkBox({ url }: { url: string }) {
       <span style={{ flex: 1, fontSize: 'var(--fs-micro)', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{url}</span>
       <button
         onClick={copy}
-        style={{ display: 'flex', alignItems: 'center', gap: 5, background: copied ? 'rgba(187,176,147,0.15)' : 'var(--bg-card)', border: `1px solid ${copied ? 'rgba(187,176,147,0.3)' : 'var(--border)'}`, borderRadius: 6, padding: '5px 10px', color: copied ? 'var(--green)' : 'var(--text-primary)', fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: 'pointer', flexShrink: 0, transition: 'all 0.15s' }}
+        style={{ display: 'flex', alignItems: 'center', gap: 5, background: copied ? 'color-mix(in srgb, var(--cypress-light) 15%, transparent)' : 'var(--bg-card)', border: `1px solid ${copied ? 'color-mix(in srgb, var(--cypress-light) 30%, transparent)' : 'var(--border)'}`, borderRadius: 6, padding: '5px 10px', color: copied ? 'var(--green)' : 'var(--text-primary)', fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: 'pointer', flexShrink: 0, transition: 'all 0.15s' }}
       >
         {copied ? <Check size={12} /> : <Copy size={12} />}
         {copied ? 'Copié !' : 'Copier'}
@@ -342,7 +342,7 @@ function AdminProfileModal({ profile, onClose, onSaved }: { profile: UserProfile
   }
 
   return (
-    <div className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(8,6,2,0.45)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}
+    <div className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="modal-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--gold-border)', borderRadius: 'var(--r-lg)', padding: 28, width: '100%', maxWidth: 480, boxShadow: 'var(--elev-3)' }}>
 
@@ -385,7 +385,7 @@ function AdminProfileModal({ profile, onClose, onSaved }: { profile: UserProfile
                   <Trash2 size={10} /> Supprimer
                 </button>
               )}
-              <span style={{ padding: '2px 8px', borderRadius: 20, background: profile.status === 'accepted' ? 'rgba(187,176,147,0.1)' : 'rgba(245,158,11,0.1)', color: profile.status === 'accepted' ? 'var(--green)' : 'var(--orange)', fontWeight: 600, fontSize: 'var(--fs-micro)' }}>
+              <span style={{ padding: '2px 8px', borderRadius: 20, background: profile.status === 'accepted' ? 'color-mix(in srgb, var(--cypress-light) 10%, transparent)' : 'rgba(245,158,11,0.1)', color: profile.status === 'accepted' ? 'var(--green)' : 'var(--orange)', fontWeight: 600, fontSize: 'var(--fs-micro)' }}>
                 {profile.status === 'accepted' ? 'Actif' : 'En attente'}
               </span>
             </div>
@@ -430,7 +430,7 @@ function AdminProfileModal({ profile, onClose, onSaved }: { profile: UserProfile
           </button>
           <button
             onClick={handleSave} disabled={saving}
-            style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 20px', background: saved ? 'var(--green)' : 'var(--accent)', color: saved ? '#fff' : 'var(--on-accent)', border: 'none', borderRadius: 9, fontSize: 13, fontWeight: 700, cursor: saving ? 'wait' : 'pointer', transition: 'background 0.2s' }}
+            style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 20px', background: saved ? 'var(--green)' : 'var(--accent)', color: saved ? 'var(--ink)' : 'var(--on-accent)', border: 'none', borderRadius: 9, fontSize: 13, fontWeight: 700, cursor: saving ? 'wait' : 'pointer', transition: 'background 0.2s' }}
           >
             {saved ? <><Check size={13} /> Enregistré</> : <><Save size={13} /> {saving ? 'Sauvegarde…' : 'Enregistrer'}</>}
           </button>
@@ -449,7 +449,7 @@ function UserRow({ user, onRevoke, isProtected, onEditProfile, onAssignWod }: { 
     <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 10, padding: '12px 16px', boxShadow: 'var(--shadow-sm)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         {/* Avatar */}
-        <div style={{ width: 36, height: 36, borderRadius: '50%', flexShrink: 0, background: accepted ? 'rgba(187,176,147,0.1)' : 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-body)', fontWeight: 700, color: accepted ? 'var(--green)' : 'var(--orange)' }}>
+        <div style={{ width: 36, height: 36, borderRadius: '50%', flexShrink: 0, background: accepted ? 'color-mix(in srgb, var(--cypress-light) 10%, transparent)' : 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-body)', fontWeight: 700, color: accepted ? 'var(--green)' : 'var(--orange)' }}>
           {user.email[0].toUpperCase()}
         </div>
 
@@ -460,7 +460,7 @@ function UserRow({ user, onRevoke, isProtected, onEditProfile, onAssignWod }: { 
           </div>
         </div>
 
-        <span style={{ fontSize: 'var(--fs-micro)', padding: '3px 10px', borderRadius: 20, fontWeight: 600, flexShrink: 0, background: accepted ? 'rgba(187,176,147,0.1)' : 'rgba(245,158,11,0.1)', color: accepted ? 'var(--green)' : 'var(--orange)', border: `1px solid ${accepted ? 'rgba(187,176,147,0.25)' : 'rgba(245,158,11,0.25)'}` }}>
+        <span style={{ fontSize: 'var(--fs-micro)', padding: '3px 10px', borderRadius: 20, fontWeight: 600, flexShrink: 0, background: accepted ? 'color-mix(in srgb, var(--cypress-light) 10%, transparent)' : 'rgba(245,158,11,0.1)', color: accepted ? 'var(--green)' : 'var(--orange)', border: `1px solid ${accepted ? 'color-mix(in srgb, var(--cypress-light) 25%, transparent)' : 'rgba(245,158,11,0.25)'}` }}>
           {accepted ? 'Actif' : 'En attente'}
         </span>
 
@@ -633,7 +633,7 @@ function AssignWodModal({ user, onClose }: { user: { id: string; email: string }
                 <button
                   onClick={handleAssign}
                   disabled={saving}
-                  style={{ width: '100%', padding: '10px 16px', background: 'var(--gold)', color: '#1D1813', border: 'none', borderRadius: 6, fontSize: 13, fontWeight: 700, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1 }}
+                  style={{ width: '100%', padding: '10px 16px', background: 'var(--gold)', color: 'var(--ink)', border: 'none', borderRadius: 6, fontSize: 13, fontWeight: 700, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1 }}
                 >
                   {saving ? 'Envoi…' : 'Assigner ce WOD'}
                 </button>

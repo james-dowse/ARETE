@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon from '@/components/TypeIcon'
 import React from 'react'
 import { BIO_TYPES, COMPLEXITIES, EQUIPMENT_TYPES, EQUIPMENT_ICONS, BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, FAILURE_REPS, computeWorkoutDifficulty, type GeneratedMovement } from '@/lib/types'
 import RichEditor from '@/components/RichEditor'
@@ -376,7 +377,7 @@ export default function GeneratorPage() {
         <div style={{
           height: 3, borderRadius: 2,
           background: vise ? 'var(--accent)' : 'transparent',
-          boxShadow: vise ? '0 0 0 3px rgba(180,85,45,0.18)' : 'none',
+          boxShadow: vise ? '0 0 0 3px color-mix(in srgb, var(--crimson) 18%, transparent)' : 'none',
           transition: 'background 90ms',
         }} />
       </div>
@@ -797,8 +798,8 @@ export default function GeneratorPage() {
                     transition: 'all 0.15s',
                   }}>
                     <div style={{ fontSize: 20, marginBottom: 6, filter: active ? 'none' : 'grayscale(0.6)' }}>{icon}</div>
-                    <div className="t-body" style={{ fontWeight: 700, color: active ? '#F8F4EC' : 'var(--text-primary)' }}>{title}</div>
-                    <div style={{ fontSize: 10.5, color: active ? 'rgba(248,244,236,0.75)' : 'var(--text-dim)', marginTop: 3, lineHeight: 1.3 }}>{sub}</div>
+                    <div className="t-body" style={{ fontWeight: 700, color: active ? 'var(--on-accent)' : 'var(--text-primary)' }}>{title}</div>
+                    <div style={{ fontSize: 10.5, color: active ? 'var(--on-accent)' : 'var(--text-dim)', opacity: active ? 0.8 : 1, marginTop: 3, lineHeight: 1.3 }}>{sub}</div>
                   </button>
                 )
               })}
@@ -831,7 +832,7 @@ export default function GeneratorPage() {
               <button
                 onClick={() => generateRandom(randomDifficulty)}
                 disabled={loading}
-                style={{ width: '100%', padding: '13px', background: 'linear-gradient(180deg, var(--crimson-bright) 0%, var(--crimson) 100%)', color: '#F1EAD8', border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 'var(--fs-body)', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
+                style={{ width: '100%', padding: '13px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 'var(--fs-body)', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
               >
                 {loading ? <><RefreshCw size={14} style={{ animation: 'spin 1s linear infinite' }} /> Composition…</> : <><Dices size={14} /> Composer</>}
               </button>
@@ -884,7 +885,7 @@ export default function GeneratorPage() {
               <button
                 onClick={() => generateRandom(randomDifficulty, timeTarget)}
                 disabled={loading}
-                style={{ width: '100%', padding: '13px', background: 'linear-gradient(180deg, var(--crimson-bright) 0%, var(--crimson) 100%)', color: '#F1EAD8', border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 'var(--fs-body)', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
+                style={{ width: '100%', padding: '13px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r-sm)', fontWeight: 800, fontSize: 'var(--fs-body)', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: loading ? 0.7 : 1, boxShadow: '0 2px 0 rgba(0,0,0,0.4)' }}
               >
                 {loading ? <><RefreshCw size={14} style={{ animation: 'spin 1s linear infinite' }} /> Composition…</> : <><Clock size={14} /> Composer {timeTarget} min</>}
               </button>
@@ -927,7 +928,7 @@ export default function GeneratorPage() {
                 {estAdmin && (<button
                   onClick={claimTemplates}
                   disabled={claimingTemplates}
-                  style={{ fontSize: 'var(--fs-sm)', color: 'var(--gold)', background: 'none', border: '1px solid rgba(200,165,95,0.35)', borderRadius: 6, padding: '5px 11px', cursor: claimingTemplates ? 'wait' : 'pointer', whiteSpace: 'nowrap', opacity: claimingTemplates ? 0.6 : 1 }}
+                  style={{ fontSize: 'var(--fs-sm)', color: 'var(--gold)', background: 'none', border: '1px solid color-mix(in srgb, var(--gold) 35%, transparent)', borderRadius: 6, padding: '5px 11px', cursor: claimingTemplates ? 'wait' : 'pointer', whiteSpace: 'nowrap', opacity: claimingTemplates ? 0.6 : 1 }}
                 >
                   {claimingTemplates ? '…' : '↩ Récupérer mes anciens templates'}
                 </button>)}
@@ -988,7 +989,7 @@ export default function GeneratorPage() {
                         <span className="t-micro" style={{ color: 'var(--text-muted)' }}>BLOC {idx + 1}</span>
                         {block.bioTypes.map(bt => (
                           <span key={bt} style={{ fontSize: 'var(--fs-micro)', padding: '1px 8px', borderRadius: 20, background: `${BIO_TYPE_COLORS[bt]}22`, color: BIO_TYPE_COLORS[bt], border: `1px solid ${BIO_TYPE_COLORS[bt]}44`, fontWeight: 600 }}>
-                            {BIO_TYPE_ICONS[bt]} {bt}
+                            <TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /> {bt}
                           </span>
                         ))}
                         {block.complexities.map(c => (
@@ -1050,7 +1051,7 @@ export default function GeneratorPage() {
                               const c = BIO_TYPE_COLORS[bt]
                               return (
                                 <button key={bt} onClick={() => toggleBlockArr(block.id, 'bioTypes', bt)} style={{ padding: '5px 12px', borderRadius: 20, fontSize: 13, cursor: 'pointer', border: `1px solid ${active ? c : 'var(--border)'}`, background: active ? `${c}22` : 'var(--bg-elevated)', color: active ? c : 'var(--text-muted)', fontWeight: active ? 700 : 400 }}>
-                                  {BIO_TYPE_ICONS[bt]} {bt}
+                                  <TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /> {bt}
                                 </button>
                               )
                             })}
@@ -1106,7 +1107,7 @@ export default function GeneratorPage() {
                               const active = mode === 'durée' ? block.duration != null : block.duration == null
                               return (
                                 <button key={mode} onClick={() => updateBlock(block.id, 'duration', mode === 'durée' ? (block.duration ?? 45) : null)}
-                                  style={{ padding: '2px 10px', borderRadius: 20, fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: 'pointer', border: `1px solid ${active ? (mode === 'durée' ? 'rgba(99,179,237,0.5)' : 'rgba(200,165,95,0.5)') : 'var(--border)'}`, background: active ? (mode === 'durée' ? 'rgba(99,179,237,0.12)' : 'rgba(200,165,95,0.1)') : 'transparent', color: active ? (mode === 'durée' ? 'var(--blue)' : 'var(--gold)') : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                  style={{ padding: '2px 10px', borderRadius: 20, fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: 'pointer', border: `1px solid ${active ? (mode === 'durée' ? 'rgba(99,179,237,0.5)' : 'color-mix(in srgb, var(--gold) 50%, transparent)') : 'var(--border)'}`, background: active ? (mode === 'durée' ? 'rgba(99,179,237,0.12)' : 'color-mix(in srgb, var(--gold) 10%, transparent)') : 'transparent', color: active ? (mode === 'durée' ? 'var(--blue)' : 'var(--gold)') : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                   {mode === 'durée' ? '⏱ Durée' : 'Reps'}
                                 </button>
                               )
@@ -1197,7 +1198,7 @@ export default function GeneratorPage() {
 
             {/* Duration guidance banner */}
             {targetMovements && (
-              <div style={{ marginTop: 10, padding: '10px 14px', borderRadius: 9, background: durationOk ? 'var(--green-ghost)' : 'var(--orange-ghost)', border: `1px solid ${durationOk ? 'rgba(187,176,147,0.35)' : 'rgba(200,165,95,0.35)'}`, display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div style={{ marginTop: 10, padding: '10px 14px', borderRadius: 9, background: durationOk ? 'var(--green-ghost)' : 'var(--orange-ghost)', border: `1px solid ${durationOk ? 'color-mix(in srgb, var(--cypress-light) 35%, transparent)' : 'color-mix(in srgb, var(--gold) 35%, transparent)'}`, display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: durationOk ? 'var(--green)' : 'var(--orange)' }}>
                     {durationOk
@@ -1297,7 +1298,7 @@ export default function GeneratorPage() {
                             <span className="t-micro">BLOC {bi + 1}</span>
                             {block.bioTypes.map(bt => (
                               <span key={bt} style={{ fontSize: 'var(--fs-micro)', padding: '1px 8px', borderRadius: 20, background: `${BIO_TYPE_COLORS[bt]}22`, color: BIO_TYPE_COLORS[bt], border: `1px solid ${BIO_TYPE_COLORS[bt]}44`, fontWeight: 600 }}>
-                                {BIO_TYPE_ICONS[bt]} {bt}
+                                <TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /> {bt}
                               </span>
                             ))}
                             {block.complexities.map(c => (
@@ -1387,7 +1388,7 @@ export default function GeneratorPage() {
                                     style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0, cursor: 'pointer' }}
                                   >
                                     <div style={{ width: 28, height: 28, borderRadius: 8, background: `${BIO_TYPE_COLORS[m.bioType] || '#fff'}22`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, flexShrink: 0 }}>
-                                      {BIO_TYPE_ICONS[m.bioType] || '⚡'}
+                                      <TypeIcon type={m.bioType} fallback={BIO_TYPE_ICONS[m.bioType] || '⚡'} />
                                     </div>
                                     <div style={{ minWidth: 0 }}>
                                       <div style={{ fontWeight: 600, fontSize: 'var(--fs-body)', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{m.name}</div>
@@ -1427,7 +1428,7 @@ export default function GeneratorPage() {
                                       const active = mode === 'durée' ? params[i]?.duration != null : params[i]?.duration == null
                                       return (
                                         <button key={mode} onClick={() => setParam(i, 'duration', mode === 'durée' ? (params[i]?.duration ?? 45) : null)}
-                                          style={{ padding: '2px 10px', borderRadius: 20, fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: 'pointer', border: `1px solid ${active ? (mode === 'durée' ? 'rgba(99,179,237,0.5)' : 'rgba(200,165,95,0.5)') : 'var(--border)'}`, background: active ? (mode === 'durée' ? 'rgba(99,179,237,0.12)' : 'rgba(200,165,95,0.1)') : 'transparent', color: active ? (mode === 'durée' ? 'var(--blue)' : 'var(--gold)') : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                          style={{ padding: '2px 10px', borderRadius: 20, fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: 'pointer', border: `1px solid ${active ? (mode === 'durée' ? 'rgba(99,179,237,0.5)' : 'color-mix(in srgb, var(--gold) 50%, transparent)') : 'var(--border)'}`, background: active ? (mode === 'durée' ? 'rgba(99,179,237,0.12)' : 'color-mix(in srgb, var(--gold) 10%, transparent)') : 'transparent', color: active ? (mode === 'durée' ? 'var(--blue)' : 'var(--gold)') : 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                           {mode === 'durée' ? '⏱ Durée' : 'Reps'}
                                         </button>
                                       )
@@ -1552,7 +1553,7 @@ export default function GeneratorPage() {
                       </div>
                     )}
                     <button onClick={launchNow} disabled={launching}
-                      style={{ width: '100%', marginTop: 8, padding: '9px', background: 'rgba(200,165,95,0.1)', border: '1px solid rgba(200,165,95,0.3)', borderRadius: 8, color: 'var(--gold)', fontWeight: 700, fontSize: 13, cursor: launching ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: launching ? 0.7 : 1 }}>
+                      style={{ width: '100%', marginTop: 8, padding: '9px', background: 'color-mix(in srgb, var(--gold) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--gold) 30%, transparent)', borderRadius: 8, color: 'var(--gold)', fontWeight: 700, fontSize: 13, cursor: launching ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: launching ? 0.7 : 1 }}>
                       <Zap size={13} /> {launching ? 'Lancement…' : 'Démarrage rapide'}
                     </button>
                   </div>

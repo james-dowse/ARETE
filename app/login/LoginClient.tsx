@@ -66,7 +66,7 @@ export default function LoginClient() {
       position: 'relative', width: '100vw', minHeight: '100dvh', flexGrow: 1,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       overflow: 'hidden', padding: '24px 16px', boxSizing: 'border-box',
-      background: 'radial-gradient(120% 90% at 50% -10%, rgba(201,165,53,0.10), transparent 55%), radial-gradient(100% 80% at 50% 118%, rgba(180,85,45,0.16), transparent 62%), var(--bg-primary)',
+      background: 'var(--grain-desk), radial-gradient(120% 90% at 50% -10%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 55%), var(--bg-primary)',
     }}>
       {/* Logo en filigrane, très grand, débordant en bas */}
       <svg style={{ position: 'absolute', left: '50%', bottom: -220, transform: 'translateX(-50%)', pointerEvents: 'none' }} width="560" height="560" viewBox="0 0 100 100" fill="none" opacity={0.05}>
@@ -107,7 +107,7 @@ export default function LoginClient() {
               </div>
             )}
             <button type="submit" disabled={loading || !email.trim()}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '15px', background: 'var(--crimson)', color: '#F8F4EC', border: 'none', fontWeight: 800, fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', opacity: !email.trim() ? 0.5 : 1, transition: 'opacity 0.15s' }}>
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '15px', background: 'var(--crimson)', color: 'var(--on-accent)', border: 'none', fontWeight: 800, fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', opacity: !email.trim() ? 0.5 : 1, transition: 'opacity 0.15s' }}>
               {loading ? 'Envoi…' : 'Recevoir mon code'}
             </button>
           </form>
@@ -129,7 +129,7 @@ export default function LoginClient() {
             </div>
             {error && <div style={errorBox}>❌ {error}</div>}
             <button type="submit" disabled={loading || code.length < 6}
-              style={{ padding: '15px', background: 'var(--crimson)', color: '#F8F4EC', border: 'none', fontWeight: 800, fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', opacity: code.length < 6 ? 0.5 : 1, transition: 'opacity 0.15s' }}>
+              style={{ padding: '15px', background: 'var(--crimson)', color: 'var(--on-accent)', border: 'none', fontWeight: 800, fontSize: 13, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: loading ? 'wait' : 'pointer', opacity: code.length < 6 ? 0.5 : 1, transition: 'opacity 0.15s' }}>
               {loading ? 'Connexion…' : 'Se connecter'}
             </button>
             <button type="button" onClick={() => { setStep('email'); setCode(''); setError('') }}

@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon from '@/components/TypeIcon'
 import { sizedImage, sizedImageSrcSet } from '@/lib/image'
 import Link from 'next/link'
 import { useState, useEffect, useCallback, useRef } from 'react'
@@ -85,7 +86,7 @@ function WorkoutPickerModal({ dayLabel, onPick, onClose }: {
   })
 
   return (
-    <div onClick={onClose} className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(8,6,2,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: 24 }}>
+    <div onClick={onClose} className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: 24 }}>
       <div onClick={e => e.stopPropagation()} className="modal-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--gold-border)', borderRadius: 'var(--r-lg)', width: '100%', maxWidth: 420, maxHeight: '78vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: 'var(--elev-3)' }}>
         <div style={{ padding: '16px 20px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{ flex: 1 }}>
@@ -107,7 +108,7 @@ function WorkoutPickerModal({ dayLabel, onPick, onClose }: {
               return (
                 <button key={bt} onClick={() => toggleFilter(bioFilters, setBioFilters, bt)}
                   style={{ fontSize: 10.5, padding: '3px 8px', borderRadius: 20, cursor: 'pointer', fontWeight: active ? 600 : 400, background: active ? `${color}18` : 'var(--bg-elevated)', border: `1px solid ${active ? color : 'var(--border)'}`, color: active ? color : 'var(--text-muted)' }}>
-                  {BIO_TYPE_ICONS[bt]} {bt}
+                  <TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /> {bt}
                 </button>
               )
             })}
@@ -509,7 +510,7 @@ export default function PlannerPage() {
         style={{
           position: 'fixed', left: '50%', bottom: isDragging ? 'calc(24px + var(--mobile-tabbar-h, 0px))' : -80, transform: 'translateX(-50%)',
           zIndex: 1999, display: 'flex', alignItems: 'center', gap: 8, padding: '14px 28px', borderRadius: 999,
-          background: overDelete ? 'var(--red)' : 'rgba(23,19,15,0.92)', border: `1px solid ${overDelete ? 'var(--red)' : 'rgba(255,255,255,0.15)'}`,
+          background: overDelete ? 'var(--red)' : 'rgba(27,27,30,0.92)', border: `1px solid ${overDelete ? 'var(--red)' : 'rgba(255,255,255,0.15)'}`,
           color: '#fff', fontSize: 13, fontWeight: 700, boxShadow: '0 12px 32px rgba(0,0,0,0.5)',
           transition: 'bottom 0.25s ease, background 0.15s ease', pointerEvents: isDragging ? 'auto' : 'none',
         }}>

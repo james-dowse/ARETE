@@ -1,3 +1,4 @@
+import TypeIcon from '@/components/TypeIcon'
 import Link from 'next/link'
 import { parseSessionCut } from '@/lib/cuts'
 import { prisma } from '@/lib/prisma'
@@ -194,7 +195,7 @@ export default async function ProgressionPage() {
                       title={`${b.weekStart.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} · ${b.count} séance${b.count !== 1 ? 's' : ''}`}>
                       <div style={{
                         width: '100%', height: `${h}%`, minHeight: 2, borderRadius: 3,
-                        background: isCurrent ? 'var(--gold)' : b.count > 0 ? 'rgba(200,165,95,0.4)' : 'var(--border-plus)',
+                        background: isCurrent ? 'var(--gold)' : b.count > 0 ? 'color-mix(in srgb, var(--gold) 40%, transparent)' : 'var(--border-plus)',
                         transition: 'height 0.4s ease',
                       }} />
                     </div>
@@ -222,7 +223,7 @@ export default async function ProgressionPage() {
                       <div key={bioType}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
                           <span className="t-body" style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <span style={{ opacity: 0.7 }}>{BIO_TYPE_ICONS[bioType]}</span>
+                            <span style={{ opacity: 0.7 }}><TypeIcon type={bioType} fallback={BIO_TYPE_ICONS[bioType]} /></span>
                             {bioType}
                           </span>
                           <span className="t-body tnum" style={{ fontWeight: 700, color }}>{count}</span>
@@ -295,7 +296,7 @@ export default async function ProgressionPage() {
                         borderTop: i > 0 ? '1px solid var(--border)' : 'none',
                         transition: 'background 0.15s', cursor: 'pointer',
                       }} className="workout-row">
-                        <div style={{ width: 36, height: 36, borderRadius: 8, background: 'rgba(200,165,95,0.1)', border: '1px solid rgba(200,165,95,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <div style={{ width: 36, height: 36, borderRadius: 8, background: 'color-mix(in srgb, var(--gold) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--gold) 20%, transparent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                           <CheckCircle2 size={14} color="var(--gold)" />
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>

@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon from '@/components/TypeIcon'
 import { BIO_TYPES, COMPLEXITIES, EQUIPMENT_TYPES, EQUIPMENT_ICONS, BIO_TYPE_COLORS, BIO_TYPE_ICONS } from '@/lib/types'
 import { useAttributes, type AttributeOption } from '@/lib/useAttributes'
 import { useToast } from '@/components/Toast'
@@ -98,7 +99,7 @@ export function NewMovementModal({
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div onClick={onClose} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(8,6,2,0.5)' }} />
+      <div onClick={onClose} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)' }} />
       <form onSubmit={handleSubmit} className="modal-in" style={{ position: 'relative', zIndex: 1, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-lg)', width: 500, maxWidth: 'calc(100vw - 32px)', padding: '24px', boxShadow: 'var(--elev-3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
           <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700 }}>Nouveau mouvement</h2>
@@ -116,7 +117,7 @@ export function NewMovementModal({
               style={{ ...fieldStyle, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, fontFamily: 'monospace', fontWeight: 700, color: previewId ? 'var(--accent)' : 'var(--text-dim)', cursor: previewId ? 'pointer' : 'default', textAlign: 'left' }}
             >
               {previewId ?? '…'}
-              {previewId && <Copy size={13} color={copied ? 'var(--cypress-light, #86A06B)' : 'var(--text-dim)'} />}
+              {previewId && <Copy size={13} color={copied ? 'var(--cypress-light, #5FD08A)' : 'var(--text-dim)'} />}
             </button>
             <div style={{ fontSize: 10, color: 'var(--text-dim)', marginTop: 3 }}>{copied ? 'Copié ✓' : 'Auto-généré'}</div>
           </div>
@@ -220,7 +221,7 @@ export function ImportResultModal({
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div onClick={onClose} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(8,6,2,0.5)' }} />
+      <div onClick={onClose} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)' }} />
       <div className="modal-in" style={{ position: 'relative', zIndex: 1, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-lg)', width: 760, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column', boxShadow: 'var(--elev-3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 24px 16px' }}>
           <div>
@@ -229,7 +230,7 @@ export function ImportResultModal({
               {result.undone ? (
                 <span style={{ color: 'var(--text-dim)', fontStyle: 'italic' }}>Import annulé — mouvements supprimés</span>
               ) : (
-                <span style={{ color: 'var(--cypress-light, #86A06B)', fontWeight: 600 }}>{result.imported} importé{result.imported !== 1 ? 's' : ''}</span>
+                <span style={{ color: 'var(--cypress-light, #5FD08A)', fontWeight: 600 }}>{result.imported} importé{result.imported !== 1 ? 's' : ''}</span>
               )}
               {!!result.updated && <> · <span style={{ color: 'var(--gold)', fontWeight: 600 }}>{result.updated} mis à jour</span></>}
               {result.errorCount > 0 && <> · <span style={{ color: 'var(--red)', fontWeight: 600 }}>{result.errorCount} erreur{result.errorCount !== 1 ? 's' : ''}</span></>}
@@ -300,7 +301,7 @@ export function ImportResultModal({
 export function DeleteConfirm({ movement, onConfirm, onCancel }: { movement: Movement; onConfirm: () => void; onCancel: () => void }) {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div onClick={onCancel} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(8,6,2,0.45)' }} />
+      <div onClick={onCancel} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)' }} />
       <div className="modal-in" style={{ position: 'relative', zIndex: 1, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-lg)', padding: '24px 28px', width: 380, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--elev-3)', textAlign: 'center' }}>
         <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
         <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Supprimer ce mouvement ?</div>
@@ -442,7 +443,7 @@ function AttributeSection({
                   </div>
                 )}
                 <button onClick={() => commitEdit(opt.id)} disabled={saving} title="Sauvegarder"
-                  style={{ marginLeft: 'auto', width: 26, height: 26, borderRadius: 6, background: 'var(--dirty,rgba(200,165,95,0.15))', border: '1px solid var(--accent)', color: 'var(--accent)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  style={{ marginLeft: 'auto', width: 26, height: 26, borderRadius: 6, background: 'var(--dirty,color-mix(in srgb, var(--gold) 15%, transparent))', border: '1px solid var(--accent)', color: 'var(--accent)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Check size={12} />
                 </button>
                 <button onClick={cancelEdit} title="Annuler"
@@ -809,7 +810,7 @@ export function DuplicatesTab() {
                     style={{ accentColor: 'var(--gold)' }} title="Conserver ce mouvement" />
                   <span style={{ fontFamily: 'monospace', fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', minWidth: 48 }}>{m.id}</span>
                   <span style={{ fontWeight: 600, fontSize: 13, flex: 1 }}>{m.name}</span>
-                  <span style={{ fontSize: 'var(--fs-micro)', color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)', padding: '2px 8px', borderRadius: 10, background: `${BIO_TYPE_COLORS[m.bioType]}15` }}>{BIO_TYPE_ICONS[m.bioType]} {m.bioType}</span>
+                  <span style={{ fontSize: 'var(--fs-micro)', color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)', padding: '2px 8px', borderRadius: 10, background: `${BIO_TYPE_COLORS[m.bioType]}15` }}><TypeIcon type={m.bioType} fallback={BIO_TYPE_ICONS[m.bioType]} /> {m.bioType}</span>
                   {keepChoice[key] === m.id && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--gold)' }}>CONSERVER</span>}
                 </label>
               ))}
@@ -949,7 +950,7 @@ export function WorkoutsAdminTab() {
                     <td style={{ padding: '11px 12px', maxWidth: 180 }}>
                       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                         {tags.map(tag => (
-                          <span key={tag} style={{ fontSize: 10, padding: '2px 7px', borderRadius: 20, background: 'rgba(200,165,95,0.1)', color: 'var(--gold)', border: '1px solid rgba(200,165,95,0.2)' }}>#{tag}</span>
+                          <span key={tag} style={{ fontSize: 10, padding: '2px 7px', borderRadius: 20, background: 'color-mix(in srgb, var(--gold) 10%, transparent)', color: 'var(--gold)', border: '1px solid color-mix(in srgb, var(--gold) 20%, transparent)' }}>#{tag}</span>
                         ))}
                       </div>
                     </td>
@@ -977,7 +978,7 @@ export function WorkoutsAdminTab() {
       {/* Delete confirm */}
       {deletingWorkout && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div onClick={() => setDeletingId(null)} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(8,6,2,0.45)' }} />
+          <div onClick={() => setDeletingId(null)} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)' }} />
           <div className="modal-in" style={{ position: 'relative', zIndex: 1, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-lg)', padding: '24px 28px', width: 400, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--elev-3)', textAlign: 'center' }}>
             <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
             <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Supprimer cette séance ?</div>

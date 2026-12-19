@@ -270,7 +270,7 @@ function NewAssignmentModal({ onClose, onAssigned }: { onClose: () => void; onAs
         <button
           onClick={handleAssign}
           disabled={saving || !selectedUser || !selectedWod}
-          style={{ width: '100%', padding: '10px 16px', background: 'var(--gold)', color: '#1D1813', border: 'none', borderRadius: 6, fontSize: 13, fontWeight: 700, cursor: saving ? 'default' : 'pointer', opacity: (saving || !selectedUser || !selectedWod) ? 0.5 : 1 }}
+          style={{ width: '100%', padding: '10px 16px', background: 'var(--gold)', color: 'var(--ink)', border: 'none', borderRadius: 6, fontSize: 13, fontWeight: 700, cursor: saving ? 'default' : 'pointer', opacity: (saving || !selectedUser || !selectedWod) ? 0.5 : 1 }}
         >
           {saving ? 'Envoi…' : 'Assigner ce WOD'}
         </button>

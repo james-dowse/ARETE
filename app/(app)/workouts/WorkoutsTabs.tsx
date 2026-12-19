@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon from '@/components/TypeIcon'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -218,7 +219,7 @@ function AddToWeekModal({ workoutId, onClose, onAdded }: { workoutId: string; on
   }
 
   return (
-    <div onClick={onClose} className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(8,6,2,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: 24 }}>
+    <div onClick={onClose} className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: 24 }}>
       <div onClick={e => e.stopPropagation()} className="modal-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--gold-border)', borderRadius: 'var(--r-lg)', width: '100%', maxWidth: 380, padding: '24px 24px 20px', boxShadow: 'var(--elev-3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -233,9 +234,9 @@ function AddToWeekModal({ workoutId, onClose, onAdded }: { workoutId: string; on
               key={i}
               onClick={() => setSelected(i)}
               style={{
-                padding: '10px 4px', borderRadius: 10, border: `2px solid ${selected === i ? 'var(--crimson)' : i === todayIdx ? 'rgba(200,165,95,0.3)' : 'var(--border)'}`,
+                padding: '10px 4px', borderRadius: 10, border: `2px solid ${selected === i ? 'var(--crimson)' : i === todayIdx ? 'color-mix(in srgb, var(--gold) 30%, transparent)' : 'var(--border)'}`,
                 background: selected === i ? 'var(--crimson-ghost)' : 'var(--bg-elevated)',
-                color: selected === i ? 'var(--crimson-bright)' : i === todayIdx ? 'rgba(200,165,95,0.8)' : 'var(--text-muted)',
+                color: selected === i ? 'var(--crimson-bright)' : i === todayIdx ? 'color-mix(in srgb, var(--gold) 80%, transparent)' : 'var(--text-muted)',
                 fontSize: 'var(--fs-micro)', fontWeight: 700, cursor: 'pointer', textAlign: 'center',
               }}
             >{day}</button>
@@ -421,7 +422,7 @@ function WorkoutCard({
                     </>
                   )}
                   {context === 'saved' && w._savedSource === 'shared' && (
-                    <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 10, background: 'rgba(200,165,95,0.12)', color: 'var(--gold)', border: '1px solid rgba(200,165,95,0.25)', fontWeight: 600 }}>recommandé</span>
+                    <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 10, background: 'color-mix(in srgb, var(--gold) 12%, transparent)', color: 'var(--gold)', border: '1px solid color-mix(in srgb, var(--gold) 25%, transparent)', fontWeight: 600 }}>recommandé</span>
                   )}
                 </div>
               </div>
@@ -824,7 +825,7 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
             <button style={tabStyle('coach')} onClick={() => setTab('coach')}>
               <Star size={14} /> Programme du coach
               {assignments.some(a => !a.done) && (
-                <span style={{ fontSize: 10, fontWeight: 800, background: 'var(--crimson)', color: '#F8F4EC', borderRadius: 20, padding: '1px 6px', marginLeft: 2 }}>
+                <span style={{ fontSize: 10, fontWeight: 800, background: 'var(--crimson)', color: 'var(--on-accent)', borderRadius: 20, padding: '1px 6px', marginLeft: 2 }}>
                   {assignments.filter(a => !a.done).length}
                 </span>
               )}
@@ -905,7 +906,7 @@ export default function WorkoutsTabs({ currentUserId }: { currentUserId: string 
                 border: `1px solid ${active ? BIO_TYPE_COLORS[bt] : 'var(--border)'}`,
                 transition: 'all 0.15s',
               }}
-            >{BIO_TYPE_ICONS[bt]} {bt}</button>
+            ><TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /> {bt}</button>
           )
         })}
       </FilterGroup>

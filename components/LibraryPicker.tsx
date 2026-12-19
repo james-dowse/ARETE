@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon from '@/components/TypeIcon'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Search, X, Heart, Shuffle } from 'lucide-react'
 import { BIO_TYPES, COMPLEXITIES, EQUIPMENT_TYPES, BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, EQUIPMENT_ICONS } from '@/lib/types'
@@ -111,7 +112,7 @@ export default function LibraryPicker({ currentName, currentId, excludeIds, onPi
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div onClick={onClose} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(8,6,2,0.4)' }} />
+      <div onClick={onClose} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.4)' }} />
       <div className="modal-in" style={{
         position: 'relative', zIndex: 1,
         background: 'var(--bg-card)', border: '1px solid var(--gold-border)', borderRadius: 'var(--r-lg)',
@@ -187,7 +188,7 @@ export default function LibraryPicker({ currentName, currentId, excludeIds, onPi
             {bioFilter.size > 0 && <Chip active={false} color="" onClick={() => setBioFilter(new Set())}>✕ Tous</Chip>}
             {BIO_TYPES.map(bt => (
               <Chip key={bt} active={bioFilter.has(bt)} color={BIO_TYPE_COLORS[bt]} onClick={() => toggle(bioFilter, setBioFilter, bt)}>
-                {BIO_TYPE_ICONS[bt]} {bt}
+                <TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /> {bt}
               </Chip>
             ))}
           </div>
@@ -275,7 +276,7 @@ export default function LibraryPicker({ currentName, currentId, excludeIds, onPi
               onMouseLeave={e => { if (!isCurrent) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'transparent' } }}
             >
               <div style={{ width: 32, height: 32, borderRadius: 8, background: `${BIO_TYPE_COLORS[m.bioType] || '#000'}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, flexShrink: 0 }}>
-                {BIO_TYPE_ICONS[m.bioType] || '⚡'}
+                <TypeIcon type={m.bioType} fallback={BIO_TYPE_ICONS[m.bioType] || '⚡'} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</div>

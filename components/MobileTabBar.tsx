@@ -8,10 +8,10 @@ import { LayoutDashboard, Zap, BookOpen, Calendar, MoreHorizontal, Library, Tren
 // repliée (52px), inutilisable au pouce. Masquée en desktop via CSS
 // (.mobile-tab-bar, voir globals.css), affichée uniquement ≤768px.
 const TABS = [
-  { href: '/dashboard', label: 'Accueil',    icon: LayoutDashboard },
-  { href: '/generator', label: 'Générer',    icon: Zap },
-  { href: '/workouts',  label: 'Séances',    icon: BookOpen },
-  { href: '/planner',   label: 'Planning',   icon: Calendar },
+  { href: '/dashboard', label: 'Aujourd’hui', icon: LayoutDashboard },
+  { href: '/workouts',  label: 'Séances',     icon: BookOpen },
+  { href: '/planner',   label: 'Planning',    icon: Calendar },
+  { href: '/library',   label: 'Syllabus',    icon: Library },
   // Cinq entrées, pas six : au-delà, les cibles tactiles passent sous les
   // 48 px recommandés sur un écran de 360 px et les libellés se tronquent.
   // La cinquième est « Plus » : sous 768 px la barre latérale est masquée, et
@@ -20,7 +20,7 @@ const TABS = [
 ]
 
 const PLUS = [
-  { href: '/library',     label: 'Syllabus',    icon: Library,    admin: false },
+  { href: '/generator',   label: 'Forger une séance', icon: Zap,  admin: false },
   { href: '/progression', label: 'Progression', icon: TrendingUp, admin: false },
   { href: '/resources',   label: 'Ressources',  icon: FileText,   admin: false },
   { href: '/profile',     label: 'Mon profil',  icon: UserCircle, admin: false },
@@ -57,14 +57,16 @@ export default function MobileTabBar() {
   const onglet = (active: boolean) => ({
     flex: 1, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center',
     gap: 3, padding: '8px 4px 6px', textDecoration: 'none', background: 'none', border: 'none', cursor: 'pointer',
-    color: active ? 'var(--sidebar-text-active)' : 'var(--sidebar-text)',
+    // Pas de pastille ici : l'onglet actif se lit par sa couleur. --sidebar-text-active
+    // est sombre (posé sur la pastille orange de la barre latérale), d'où l'orange clair.
+    color: active ? 'var(--crimson-bright)' : 'var(--sidebar-text)',
   })
 
   return (
     <>
       {ouvert && (
         <div className="mobile-tab-bar" onClick={() => setOuvert(false)}
-          style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(8,6,2,0.55)', display: 'none', alignItems: 'flex-end' }}>
+          style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(0,0,0,0.55)', display: 'none', alignItems: 'flex-end' }}>
           <div onClick={e => e.stopPropagation()} role="dialog" aria-label="Plus"
             style={{ width: '100%', background: 'var(--bg-card)', borderTop: '1px solid var(--border-plus)', borderRadius: 'var(--r-lg) var(--r-lg) 0 0', padding: 'var(--sp-3) var(--sp-3) calc(64px + env(safe-area-inset-bottom))' }}>
             {entrees.map(({ href, label, icon: Icon, admin }, i) => {
@@ -83,14 +85,14 @@ export default function MobileTabBar() {
           </div>
         </div>
       )}
-      <nav className="mobile-tab-bar" style={{
+      <nav className="mobile-tab-bar surface-dark" style={{
         position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 80,
         background: 'var(--sidebar-bg)', borderTop: '1px solid var(--sidebar-border)',
         display: 'none', alignItems: 'stretch', justifyContent: 'space-around',
         paddingBottom: 'env(safe-area-inset-bottom)',
       }}>
         {TABS.map(({ href, label, icon: Icon }) => {
-          const active = path === href && !ouvert
+          const active = (path === href || path.startsWith(href + '/')) && !ouvert
           return (
             <Link key={href} href={href} style={onglet(active)}>
               <Icon size={20} strokeWidth={active ? 2.4 : 2} />

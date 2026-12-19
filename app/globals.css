@@ -9,122 +9,145 @@
      se faire recouvrir par la barre. */
   --mobile-tabbar-h: 0px;
 
-  /* ══ BASALTE — palette minérale chaude ══
-     Basalte #17130F · Or #C9A535 · Terracotta #B4552D · Mousse #86A06B
-     or = marque et progression · terracotta = l'action, le maintenant · mousse = l'accompli */
+  /* ══ TITANE — gris neutres, orange d'action ══
+     Fond #1B1B1E · Orange #FF8A1F · Blanc cassé #F4F4F5 · Vert #5FD08A
+     orange = l'action, le maintenant · blanc cassé = marque et progression ·
+     vert = l'accompli. Surfaces reprises de l'app RIDA (--ui-card, --ui-lift,
+     --ui-desk-grain dans notion-rida/app/globals.css).
 
-  /* ── Canvas — basalte réchauffé ────────────────────────────────── */
-  /* Le sol. --bg-canvas est la surface de travail (la zone principale),
-     --bg-primary ce qu’on voit autour et sous les modales. */
-  --bg-canvas:    #070604;   /* le sol : noir abyssal */
-  --bg-primary:   #0E0B08;
-  --bg-card:      #17130F;   /* cartes — plaque opaque, posée à plat */
-  --bg-card-solid: #17130F;  /* lu par aucun fichier — tenu en phase par sûreté */
-  --bg-elevated:  #1D1914;   /* modales, inputs, dropdowns */
-  --border:       rgba(240,235,225,0.10);
-  --border-plus:  rgba(240,235,225,0.16);
+     Les NOMS des variables datent de la palette Basalte (--gold, --crimson,
+     --cypress-light) : ils sont lus dans des centaines de styles en ligne, on
+     les garde. Lis-les comme des rôles, pas comme des teintes :
+       --crimson / --accent  → l'action (orange)
+       --gold                → la marque, la progression (blanc cassé)
+       --cypress-light / --green → l'accompli (vert) */
 
-  /* Le bord des CARTOUCHES seules, détaché de --border parce que ce
-     dernier sert aussi aux champs et aux séparateurs (294 usages) : le
-     teinter cernait toute l’interface de rouge. C’est ce liseré qui porte
-     la température, le remplissage restant sombre. */
-  --border-cartouche: rgba(240,235,225,0.12);
+  /* ── Surfaces ──────────────────────────────────────────────────── */
+  /* --bg-canvas : le sol de la zone principale. --bg-primary : autour et sous
+     les modales. --bg-card : une tuile posée sur le sol (et le fond des
+     fenêtres) — À PLAT, parce qu’elle sert aussi aux pastilles et aux filtres ;
+     le dégradé et l’ombre des cartes vivent dans --card-surface / --card-lift,
+     portés par .card, .panel et .card-hero. --bg-elevated : ce qui est en
+     CREUX dans une carte (champs, pastilles, pistes). */
+  --bg-canvas:    #1B1B1E;
+  --bg-primary:   #1B1B1E;
+  --bg-card:      #28282B;
+  --bg-card-solid: #28282B;  /* lu par aucun fichier — tenu en phase par sûreté */
+  --bg-elevated:  #19191B;
+  --bg-window:    #252528;   /* barre latérale, fenêtres */
+  --btn-2:        #3B3B3F;   /* bouton secondaire */
+  --btn-2-hover:  #4D4D52;
+  --track:        #3D3D42;   /* pistes de barre, anneaux vides */
+
+  --card-surface: linear-gradient(160deg, #38383C, #232325 62%);
+  --card-lift:    inset 0 1px 0 rgba(255,255,255,.10), 0 1px 2px rgba(0,0,0,.6), 0 6px 12px -4px rgba(0,0,0,.5), 0 28px 48px -16px rgba(0,0,0,.9);
+  --card-lift-sm: inset 0 1px 0 rgba(255,255,255,.10), 0 1px 2px rgba(0,0,0,.6), 0 6px 12px -4px rgba(0,0,0,.5), 0 14px 24px -12px rgba(0,0,0,.6);
+
+  /* Grain : bruit fractal très léger, repris tel quel de RIDA. Le sol porte le
+     grain gris (--grain-desk), les cartes un grain clair plus fin (--grain-card).
+     Posé comme PREMIÈRE couche de background : il ne capte aucun clic et reste
+     sous le texte. */
+  --grain-desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .52 0 0 0 0 .52 0 0 0 0 .54 .26 0 0 0 -.13'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .90 0 0 0 0 .90 0 0 0 0 .92 .22 0 0 0 -.105'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Pas de liseré sur les cartes : elles se détachent par le ton et l’ombre. */
+  --border:       #3E3E42;
+  --border-plus:  #4D4D52;
+  --border-cartouche: transparent;
   --glass-border: rgba(255,255,255,0.07);  /* rétro-compat (verre supprimé) */
   --glass-blur-sm: 0px;
   --glass-blur-lg: 0px;
   --shadow-sm:    0 0 0 1px rgba(0,0,0,0.5);
   --shadow-md:    0 8px 32px rgba(0,0,0,0.6);
 
-  /* ── Or — la marque : structure, titres, progression ──────────── */
-  --gold:         #C9A535;
-  --gold-bright:  #D9B856;
-  --gold-dim:     #B08F26;
-  --gold-ghost:   rgba(201,165,53,0.10);
-  --gold-border:  rgba(201,165,53,0.30);
+  /* ── Blanc cassé — la marque : structure, titres, progression ──── */
+  --gold:         #F4F4F5;
+  --gold-bright:  #FFFFFF;
+  --gold-dim:     #B9B9BE;
+  --gold-ghost:   rgba(244,244,245,0.08);
+  --gold-border:  rgba(244,244,245,0.22);
 
-  /* ── Terracotta — l'action, l'effort en cours ──────────────────── */
-  --crimson:        #B4552D;
-  --crimson-bright: #C96538;
-  --crimson-ghost:  rgba(180,85,45,0.14);
-  --crimson-border: rgba(201,101,56,0.40);
+  /* ── Orange — l'action, l'effort en cours ──────────────────────── */
+  --crimson:        #FF8A1F;
+  --crimson-bright: #FFA858;  /* libellés, eyebrows, texte orange sur sombre */
+  --crimson-ghost:  rgba(255,138,31,0.14);
+  --crimson-border: rgba(255,138,31,0.45);
 
-  /* ── Parchemin — le registre « maintenant » ────────────────────── */
-  --ivory:        #EFE8D8;
-  --ivory-card:   #F5F1E8;
-  --ink:          #17130F;   /* encre — texte sur or, terracotta clair et parchemin */
-  --ink-muted:    rgba(23,19,15,0.62);
-  --ink-dim:      rgba(23,19,15,0.38);
+  /* ── Panneau clair — le registre « maintenant » ────────────────── */
+  --ivory:        #E4E4E7;
+  --ivory-card:   #F4F4F5;
+  --ink:          #1B1B1E;   /* encre — texte posé sur blanc cassé, vert, ambre */
+  --ink-muted:    rgba(27,27,30,0.68);
+  --ink-dim:      rgba(27,27,30,0.50);
 
-  /* ── Mousse — tempérance, accompli (rétro-compat cyprès) ───────── */
-  --cypress:       #5F7A4E;
-  --cypress-deep:  #14120D;
-  --cypress-light: #86A06B;  /* Mousse — états accomplis */
-  --cypress-ghost: rgba(134,160,107,0.14);
+  /* ── Vert — l'accompli (rétro-compat cyprès) ───────────────────── */
+  --cypress:       #3E9E64;
+  --cypress-deep:  #141416;
+  --cypress-light: #5FD08A;
+  --cypress-ghost: rgba(95,208,138,0.14);
 
-  /* ── Rétro-compat ────────────────────────────────────────────── */
-  /* Accent de sélection — surbrillances, onglets actifs, filtres cochés.
-     Distinct de l'or, réservé à la marque et à la progression (logo, anneau, série). */
+  /* ── Accent ──────────────────────────────────────────────────── */
+  /* Le texte POSÉ SUR l’orange est sombre : le blanc sur #FF8A1F ne passe pas
+     le contraste AA (2,3:1), #2A1300 le passe largement (8:1). */
   --accent:       var(--crimson);
   --accent-dim:   var(--crimson-ghost);
-  --on-accent:    #F8F4EC;
+  --accent-hover: #FF9D45;
+  --on-accent:    #2A1300;
 
   /* ── Sidebar width (mis à jour par JS au toggle) ─────────────── */
   --sidebar-w: 184px;
   --sidebar-gap: 12px;
 
-  /* ── Sidebar — basalte profond, pastille terracotta ────────────── */
-  --sidebar-bg:           #1D1914;
-  --sidebar-border:       rgba(201,165,53,0.16);
-  --sidebar-text:         rgba(240,235,225,0.58);
-  --sidebar-text-hover:   rgba(240,235,225,0.95);
-  --sidebar-text-active:  #F8F4EC;
+  /* ── Sidebar — titane, pastille orange ─────────────────────────── */
+  --sidebar-bg:           var(--bg-window);
+  --sidebar-border:       rgba(255,255,255,0.06);
+  --sidebar-text:         #B9B9BE;
+  --sidebar-text-hover:   #F4F4F5;
+  --sidebar-text-active:  var(--on-accent);
   --sidebar-active-bg:    var(--crimson);
 
   /* ── Texte ───────────────────────────────────────────────────── */
-  --text-primary: #F0EBE1;   /* parchemin clair */
-  /* 0,55 et 0,40 donnaient 5,26:1 et 3,40:1 sur une carte — la seconde sous le
-     seuil AA, et c’est le niveau des etiquettes en capitales de .t-micro et
-     .eyebrow, a 11px, le libelle le plus repete de l’interface. 0,68 et 0,51
-     remontent a 7,37:1 et 4,71:1 au pire des trois fonds, et ecartent les deux
-     niveaux de 2,66 points au lieu de 1,86 : la hierarchie se lit mieux qu’avant,
-     pas moins bien. */
-  --text-muted:   rgba(240,235,225,0.68);
-  --text-dim:     rgba(240,235,225,0.51);
+  /* --text-dim ne descend pas sous #A6A6AC : il garde 4,5:1 sur le haut du
+     dégradé de carte (#38383C), le fond le plus clair où il se pose. */
+  --text-primary: #F4F4F5;
+  --text-muted:   #B9B9BE;
+  --text-dim:     #A6A6AC;
 
-  /* ── Dirty / warning ─────────────────────────────────────────── */
-  --dirty:        rgba(201,165,53,0.10);
-  --dirty-border: rgba(201,165,53,0.30);
-  --dirty-text:   #D9B856;
+  /* ── Dirty / warning — ambre, distinct de l'orange d'action ───── */
+  --dirty:        rgba(240,184,74,0.10);
+  --dirty-border: rgba(240,184,74,0.40);
+  --dirty-text:   #F0B84A;
 
-  /* ── Status — recalés sur la palette basalte ─────────────────── */
-  --red:    #C96538;             /* terracotta éclairci pour rester lisible */
-  --red-ghost:    var(--crimson-ghost);
-  --green:  var(--cypress-light); /* Mousse — accompli */
+  /* ── Status ──────────────────────────────────────────────────── */
+  --red:    #FF6B5E;
+  --red-ghost:    rgba(255,107,94,0.14);
+  --green:  var(--cypress-light);
   --green-ghost:  var(--cypress-ghost);
-  --blue:   #8FA0B3;
-  --blue-ghost:   rgba(122,136,152,0.16);
-  --orange: #C9A535;             /* rabattu sur l'or */
-  --orange-ghost: rgba(201,165,53,0.14);
-  --purple: #9D8C71;
-  --teal:   #7A8898;
+  --blue:   #8FB4E0;
+  --blue-ghost:   rgba(143,180,224,0.16);
+  --orange: #F0B84A;             /* ambre d'avertissement */
+  --orange-ghost: rgba(240,184,74,0.14);
+  --purple: #B9A3DC;
+  --teal:   #7FBFC9;
 
   /* ── Radius ────────────────────────────────────────────────── */
-  --r-xs:   5px;    /* badges, chips, micro-boutons */
-  --r-sm:   8px;    /* boutons, inputs */
-  --r-md:   12px;   /* cartes, rows */
-  --r-lg:   16px;   /* modales, hero */
-  --r-full: 999px;  /* pills */
+  --r-xs:   6px;    /* badges, micro-boutons */
+  --r-sm:   10px;   /* contrôles : boutons, champs */
+  --r-md:   16px;   /* cartes, rows */
+  --r-lg:   20px;   /* modales, hero */
+  --r-full: 999px;  /* pastilles */
 
   /* ── Espacement — grille 4px ─────────────────────────────────── */
   --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
   --sp-6: 24px; --sp-7: 32px; --sp-8: 40px; --sp-9: 48px; --sp-10: 64px;
 
-  /* ── Élévation — courtes et nettes, objets posés à plat ───────── */
-  --elev-1: 0 1px 0 rgba(0,0,0,0.45), 0 3px 10px rgba(8,6,2,0.30);
-  --elev-2: 0 2px 0 rgba(0,0,0,0.40), 0 8px 20px rgba(8,6,2,0.38);
-  --elev-3: 0 4px 0 rgba(0,0,0,0.35), 0 20px 48px rgba(8,6,2,0.55);
-  --elev-gold: 0 0 0 1px rgba(200,169,81,0.22), 0 4px 20px rgba(200,169,81,0.14);
-  --elev-gold-lg: 0 0 0 1px rgba(200,169,81,0.35), 0 8px 32px rgba(200,169,81,0.20);
+  /* ── Élévation ───────────────────────────────────────────────── */
+  --elev-1: var(--card-lift-sm);
+  --elev-2: var(--card-lift);
+  --elev-3: inset 0 1px 0 rgba(255,255,255,.10), 0 2px 3px rgba(0,0,0,.6), 0 10px 18px -6px rgba(0,0,0,.55), 0 36px 60px -18px rgba(0,0,0,.95);
+  /* Plus de halo doré : la carte héroïque se détache comme les autres. */
+  --elev-gold: var(--card-lift);
+  --elev-gold-lg: var(--elev-3);
 
   /* ── Motion ──────────────────────────────────────────────────── */
   --ease:        cubic-bezier(0.32, 0.72, 0.24, 1);
@@ -134,60 +157,114 @@
   --t-slow: 300ms;  /* modales, sidebar */
 }
 
-/* ── Light mode — inversion : fond ivoire, sidebar cyprès, or inchangé ── */
+/* ── Thème clair — DÉRIVÉ, non maquetté ───────────────────────────────
+   Gris neutres clairs, mêmes rôles. Ce qui change de sens :
+   - l’orange se dédouble : #E86F00 en aplat (texte #2A1300 dessus, 5,7:1),
+     #B45309 quand il est TEXTE sur fond clair (5:1) ;
+   - le « blanc cassé » de la marque devient un quasi-noir, sinon il disparaît ;
+   - les panneaux « maintenant » s’inversent en sombre, et --ink passe au clair
+     (il est posé sur --gold, devenu sombre, et sur le vert). */
 html[data-theme="light"] {
-  --border-cartouche: #DDD3BC;
-  --bg-primary:   #EFE8D8;
-  --bg-card:      #F5F1E8;
-  --bg-card-solid: #F5F1E8;
-  --bg-elevated:  #E9E1CD;
-  --border:       #DDD3BC;
-  --border-plus:  #CBBFA3;
+  --bg-canvas:    #ECECEE;
+  --bg-primary:   #ECECEE;
+  --bg-card:      #F7F7F8;
+  --bg-card-solid: #F7F7F8;
+  --bg-elevated:  #EAEAEC;
+  --bg-window:    #F7F7F8;
+  --btn-2:        #E2E2E5;
+  --btn-2-hover:  #D6D6DA;
+  --track:        #D9D9DD;
+
+  --card-surface: linear-gradient(160deg, #FFFFFF, #F6F6F7 62%);
+  --card-lift:    inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 .5px rgba(24,24,27,.10), 0 1px 2px rgba(24,24,27,.12), 0 6px 12px -6px rgba(24,24,27,.14), 0 24px 40px -18px rgba(24,24,27,.28);
+  --card-lift-sm: inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 .5px rgba(24,24,27,.10), 0 1px 2px rgba(24,24,27,.10), 0 4px 10px -4px rgba(24,24,27,.12);
+  --grain-desk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .30 0 0 0 0 .30 0 0 0 0 .32 .30 0 0 0 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .35 0 0 0 0 .37 .16 0 0 0 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  --border:       #D4D4D8;
+  --border-plus:  #BDBDC3;
+  --border-cartouche: transparent;
   --glass-border: rgba(255,255,255,0.6);
-  --shadow-sm:    0 0 0 1px rgba(23,19,15,0.08);
-  --shadow-md:    0 8px 32px rgba(23,19,15,0.12);
+  --shadow-sm:    0 0 0 1px rgba(24,24,27,0.08);
+  --shadow-md:    0 8px 32px rgba(24,24,27,0.12);
 
-  /* Ivoire ↔ sombre inversés : les panneaux « maintenant » deviennent sombres */
-  --ivory:        #1D1914;
-  --ivory-card:   #221D17;
-  --ink:          #F0EBE1;
-  --ink-muted:    rgba(240,235,225,0.65);
-  --ink-dim:      rgba(240,235,225,0.40);
+  --gold:         #18181B;
+  --gold-bright:  #3F3F46;
+  --gold-dim:     #52525B;
+  --gold-ghost:   rgba(24,24,27,0.06);
+  --gold-border:  rgba(24,24,27,0.22);
 
-  --cypress-light: #4A6339;
-  --cypress-ghost: rgba(74,99,57,0.12);
+  --crimson:        #E86F00;
+  --crimson-bright: #B45309;
+  --crimson-ghost:  rgba(232,111,0,0.12);
+  --crimson-border: rgba(232,111,0,0.45);
+  --accent-hover:   #F57F12;
+  --on-accent:      #2A1300;
 
-  --sidebar-bg:           #221D17;
-  --sidebar-border:       rgba(201,165,53,0.20);
-  --sidebar-text:         rgba(240,235,225,0.62);
-  --sidebar-text-hover:   rgba(240,235,225,0.95);
-  --sidebar-text-active:  #F8F4EC;
+  /* Panneaux « maintenant » inversés : sombres, encre claire */
+  --ivory:        #26262A;
+  --ivory-card:   #2C2C30;
+  --ink:          #F4F4F5;
+  --ink-muted:    rgba(244,244,245,0.72);
+  --ink-dim:      rgba(244,244,245,0.52);
+
+  --cypress:       #237A47;
+  --cypress-light: #237A47;
+  --cypress-ghost: rgba(35,122,71,0.12);
+
+  /* La barre latérale (et la barre d’onglets mobile) reste titane sombre en
+     thème clair, comme sous Basalte : elle porte la classe .surface-dark, et ses
+     styles en ligne sont écrits en blancs translucides. */
+  --sidebar-bg:           #252528;
+  --sidebar-border:       rgba(255,255,255,0.06);
+  --sidebar-text:         #B9B9BE;
+  --sidebar-text-hover:   #F4F4F5;
+  --sidebar-text-active:  var(--on-accent);
   --sidebar-active-bg:    var(--crimson);
 
-  --text-primary: #1F1B14;
-  --text-muted:   #55503F;
-  --text-dim:     #7A7359;
+  --text-primary: #18181B;
+  --text-muted:   #45454C;
+  --text-dim:     #5E5E66;
 
-  --dirty:        rgba(201,165,53,0.14);
-  --dirty-border: rgba(201,165,53,0.40);
-  --dirty-text:   #8A6F14;
+  --dirty:        rgba(163,95,0,0.10);
+  --dirty-border: rgba(163,95,0,0.40);
+  --dirty-text:   #8A5000;
 
   /* Status — assombris pour fond clair */
-  --red:    #C24B38;
-  --red-ghost:    rgba(194,75,56,0.12);
+  --red:    #C2372B;
+  --red-ghost:    rgba(194,55,43,0.10);
   --blue:   #2F6FA7;
   --blue-ghost:   rgba(47,111,167,0.12);
-  --orange: #C46A1F;
-  --orange-ghost: rgba(196,106,31,0.12);
-  --purple: #7C4DA0;
-  --teal:   #1F8A7D;
+  --orange: #A35F00;
+  --orange-ghost: rgba(163,95,0,0.12);
+  --purple: #6E4BA0;
+  --teal:   #1F7D72;
 
-  /* Élévation courte et nette sur fond ivoire */
-  --elev-1: 0 1px 0 rgba(14,12,8,0.10), 0 3px 10px rgba(60,50,30,0.08);
-  --elev-2: 0 2px 0 rgba(14,12,8,0.08), 0 8px 20px rgba(60,50,30,0.10);
-  --elev-3: 0 4px 0 rgba(14,12,8,0.08), 0 20px 48px rgba(60,50,30,0.18);
-  --elev-gold: 0 0 0 1px rgba(200,169,81,0.30), 0 4px 20px rgba(200,169,81,0.18);
-  --elev-gold-lg: 0 0 0 1px rgba(200,169,81,0.45), 0 8px 32px rgba(200,169,81,0.24);
+  --elev-3: inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 .5px rgba(24,24,27,.12), 0 2px 4px rgba(24,24,27,.14), 0 14px 24px -10px rgba(24,24,27,.20), 0 40px 64px -24px rgba(24,24,27,.40);
+}
+
+/* Surface toujours sombre, quel que soit le thème (hero du tableau de bord).
+   Redéclare les rôles en valeurs sombres pour que var(--gold), var(--text-*)
+   et var(--crimson-bright) restent lisibles dessus en thème clair. */
+.surface-dark {
+  --gold: #F4F4F5;
+  --gold-border: rgba(244,244,245,0.22);
+  --gold-ghost: rgba(244,244,245,0.08);
+  --text-primary: #F4F4F5;
+  --text-muted: #B9B9BE;
+  --text-dim: #A6A6AC;
+  --border-plus: #4D4D52;
+  --track: #3D3D42;
+  --crimson: #FF8A1F;
+  --crimson-bright: #FFA858;
+  --accent-hover: #FF9D45;
+  --bg-elevated: #19191B;
+  --bg-card: #28282B;
+  --bg-primary: #1B1B1E;
+  --border: #3E3E42;
+  --card-surface: linear-gradient(160deg, #38383C, #232325 62%);
+  --ink: #1B1B1E;
+  color: var(--text-primary);
 }
 
 html[data-theme="light"] input,
@@ -196,16 +273,12 @@ html[data-theme="light"] textarea {
   color-scheme: light;
 }
 
-html[data-theme="light"] .main-grid {
-  background-color: #EEE6D2;
-}
-
 /* ── Reset ─────────────────────────────────────────────────────── */
 * { box-sizing: border-box; }
 html, body { overflow-x: hidden; }
 
 body {
-  background: var(--bg-primary);
+  background: var(--grain-desk), var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -232,21 +305,11 @@ input, select, textarea {
      l’application — .main-grid enveloppe chaque ecran, voir
      components/AppShell.tsx — echappait entierement au systeme de variables.
      Toute tentative de changer le fond ne teintait donc que les cartes. */
-  background-color: var(--bg-canvas);
+  /* Grain en PREMIÈRE couche de fond, comme le bureau de RIDA : il reste sous
+     le contenu (l’ancien voile ::before, fixé par-dessus, tramait aussi le
+     texte des cartes) et ne capte aucun clic. */
+  background: var(--grain-desk), var(--bg-canvas);
   position: relative;
-}
-
-.main-grid::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  /* z-index 0 : reste sous les modales/overlays (l'ancien 9999 passait devant tout) */
-  z-index: 0;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 200px 200px;
 }
 
 /* ── Scrollbar ─────────────────────────────────────────────────── */
@@ -256,7 +319,7 @@ input, select, textarea {
 ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
 
 /* Sidebar scrollbar (dark) */
-aside::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); }
+aside::-webkit-scrollbar-thumb { background: var(--border); }
 
 /* ── Tailwind bridge ────────────────────────────────────────────── */
 @theme inline {
@@ -265,19 +328,21 @@ aside::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); }
 }
 
 /* ── Card / panel — plaque opaque, posée à plat ──────────────────── */
+/* Dégradé titane + grain clair, sans liseré : la carte se détache par le ton
+   et l’ombre. La bordure transparente garde la boîte au pixel près. */
 .card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-cartouche);
+  background: var(--grain-card), var(--card-surface);
+  border: 1px solid transparent;
   border-radius: var(--r-md);
-  box-shadow: var(--elev-1);
+  box-shadow: var(--card-lift-sm);
 }
 
-/* Carte héroïque — liseré or, matière sombre */
+/* Carte héroïque — même matière, ombre portée longue */
 .card-hero {
-  background: var(--bg-card);
-  border: 1px solid var(--gold-border);
+  background: var(--grain-card), var(--card-surface);
+  border: 1px solid transparent;
   border-radius: var(--r-lg);
-  box-shadow: var(--elev-gold);
+  box-shadow: var(--card-lift);
 }
 
 /* ── Panneau ivoire — le registre « maintenant » ─────────────────── */
@@ -285,12 +350,12 @@ aside::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); }
 .panel-ivory {
   background: var(--ivory-card);
   color: var(--ink);
-  border: 1px solid rgba(200,169,81,0.35);
+  border: 1px solid transparent;
   border-radius: var(--r-md);
   box-shadow: var(--elev-2);
 }
 
-/* ── Aplat or massif — le registre « agir » ──────────────────────── */
+/* ── Aplat de marque (blanc cassé) — lu par aucun écran à ce jour ── */
 .slab-gold {
   background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 100%);
   color: var(--ink);
@@ -316,8 +381,7 @@ aside::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); }
 }
 .card-interactive:hover {
   transform: translateY(-2px);
-  border-color: var(--gold-border);
-  box-shadow: var(--elev-2);
+  box-shadow: var(--elev-3);
 }
 .card-interactive:active {
   transform: translateY(0);
@@ -353,11 +417,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
    Un seul jeu de tailles pour titre de page / sous-titre, plutôt que des
    valeurs ad hoc (28 à 44px) réparties page par page. */
 .r-h1 {
+  font-family: var(--font-display), 'Arial Narrow', system-ui, sans-serif;
   font-size: var(--fs-h1);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   margin: 0;
 }
+h1, .r-h1 { text-transform: uppercase; }
 .r-h2 {
   /* Le niveau manquant de l’echelle : --fs-h2 etait declaree sans aucun
      consommateur, et .r-h2 n’existait qu’a l’interieur du @media — une regle
@@ -376,13 +442,16 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   margin-top: 8px;
 }
 
-/* ── Display serif — Newsreader : titres et grands chiffres ────── */
+/* ── Display — IBM Plex Sans Condensed : titres et grands chiffres ──
+   Chargée en 600 et 700 seulement (les 800 demandés en ligne retombent sur
+   700). Les titres d’écran passent en CAPITALES ; les titres de cartouche
+   (.display seul) gardent leur casse, sinon les noms de séance criaient. */
 .display,
 h1,
 .r-stat-num {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display), 'Arial Narrow', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
   /* 0.98 collait les hampes aux jambages des que le titre passait sur deux
      lignes — visible sur les noms de mouvement longs. 1.06 reste serre pour
      un grand chiffre et devient lisible pour un titre qui se replie. */
@@ -401,7 +470,7 @@ h1,
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(200,169,81,0.07), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
   animation: shimmer 1.6s infinite;
 }
 @keyframes shimmer { 100% { transform: translateX(100%); } }
@@ -447,22 +516,21 @@ h1,
 .btn-md { height: 40px; padding: 0 18px; font-size: 14px; }
 .btn-lg { height: 48px; padding: 0 24px; font-size: 15px; }
 
-/* Terracotta, et non or : la charte reserve l or a la marque et a la
-   progression, jamais a un bouton d action. La classe disait le contraire de
-   la regle, ce qui explique qu elle n ait jamais ete employee — et que l or ait
-   fini pose a la main sur quatre boutons des ecrans quotidiens. */
+/* Orange, et non blanc casse : la charte reserve le blanc casse (--gold) a
+   la marque et a la progression, jamais a un bouton d action. Texte sombre
+   dessus (--on-accent) : le blanc sur cet orange ne passe pas AA. */
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
 }
-.btn-primary:hover:not(:disabled) { background: var(--crimson-bright); box-shadow: var(--elev-1); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); box-shadow: var(--elev-1); }
 
 .btn-secondary {
-  background: var(--bg-elevated);
-  border-color: var(--border);
+  background: var(--btn-2);
+  border-color: transparent;
   color: var(--text-primary);
 }
-.btn-secondary:hover:not(:disabled) { border-color: var(--border-plus); background: var(--bg-card); }
+.btn-secondary:hover:not(:disabled) { background: var(--btn-2-hover); }
 
 .btn-ghost {
   background: none;
@@ -574,15 +642,15 @@ h1,
 /* ── Nav link hover (injected by Sidebar) ───────────────────────── */
 .nav-link { transition: color 0.12s, background 0.12s; }
 .nav-link:hover:not(.nav-active) {
-  background: rgba(255,255,255,0.04) !important;
+  background: var(--gold-ghost) !important;
   color: var(--sidebar-text-hover) !important;
 }
 
 /* ── Panneaux inline (sans border-radius) ───────────────────────── */
 .panel {
-  background: var(--bg-card);
-  border: 1px solid var(--border-cartouche);
-  box-shadow: var(--elev-1);
+  background: var(--grain-card), var(--card-surface);
+  border: 1px solid transparent;
+  box-shadow: var(--card-lift-sm);
 }
 
 /* ── Responsive ─────────────────────────────────────────────────── */
@@ -629,7 +697,7 @@ h1,
   .r-grid-2 { grid-template-columns: 1fr !important; }
 
   /* Typographie */
-  .r-h1    { font-size: 28px !important; letter-spacing: -0.02em !important; }
+  .r-h1    { font-size: 28px !important; letter-spacing: 0.01em !important; }
   .r-h2    { font-size: 22px !important; }
 
   /* Flexbox utilitaires */
@@ -806,6 +874,9 @@ h1,
   margin-right: -0.055em;
   font-feature-settings: "kern" 1, "liga" 1;
   -webkit-font-smoothing: antialiased;
+  /* Le h1 de la connexion porte .brandmark : la regle h1 { uppercase }
+     ecrirait ΑΡΕΤΗ, lu « APETH ». */
+  text-transform: none;
 }
 
 /* Transcription latine, en rappel sous le logotype des écrans d’accueil :
@@ -881,19 +952,12 @@ h1,
    axe ne tiedit que la surface sous eux.
    ═════════════════════════════════════════════════════════════════════ */
 
-/* Les deux crans ne declarent plus QU’UNE SEULE chose. Le froid, lui, n’a pas
-   de bloc du tout : il EST l’apparence de base. */
-
-/* La braise. */
-html[data-temp="forge"]:not([data-theme="light"]) {
-  --border-cartouche: rgba(201,101,56,0.48);
-}
-
-/* Le métal à température. Alpha plus bas que la braise à dessein : l’or est
-   plus clair que le terracotta, donc à alpha égal il frappait plus fort. */
-html[data-temp="or"]:not([data-theme="light"]) {
-  --border-cartouche: rgba(201,165,53,0.35);
-}
+/* CHARTE TITANE (décembre 2026) : l’axe est EN SOMMEIL. La charte Titane
+   retire tout liseré des cartes — elles se détachent par le ton et l’ombre —
+   et le seul levier que l’axe s’autorisait était justement ce liseré. Les
+   deux crans ne déclarent donc plus rien ; TemperatureSync.tsx continue de
+   poser data-temp, prêt pour un levier qui respecte la nouvelle charte. Les
+   règles ci-dessus restent vraies pour qui voudra le réveiller. */
 
 /* Le passage se fait entre deux ecrans, jamais sous les yeux : une teinte qui
    derive pendant qu’on regarde se lit comme un defaut d’affichage. Seul le

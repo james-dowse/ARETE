@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon from '@/components/TypeIcon'
 import { sizedImage, sizedImageSrcSet } from '@/lib/image'
 import { RichEditor, LibraryPicker } from './lazy'
 import DifficultyImageTint, { DIFFICULTY_TINT_IMG_FILTER } from '@/components/DifficultyImageTint'
@@ -204,7 +205,7 @@ export function MovementRowView({ wm, index, onMovementClick, lastPerf }: { wm: 
         onClick={() => onMovementClick(m.id)}
         style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, cursor: 'pointer' }}
       >
-        <div style={{ width: 36, height: 36, borderRadius: 10, background: `${BIO_TYPE_COLORS[m.bioType] || '#000'}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, flexShrink: 0 }}>{BIO_TYPE_ICONS[m.bioType] || '⚡'}</div>
+        <div style={{ width: 36, height: 36, borderRadius: 10, background: `${BIO_TYPE_COLORS[m.bioType] || '#000'}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, flexShrink: 0 }}><TypeIcon type={m.bioType} fallback={BIO_TYPE_ICONS[m.bioType] || '⚡'} /></div>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontWeight: 700, fontSize: 'var(--fs-body)', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{m.name}</div>
           <div style={{ display: 'flex', gap: 6, marginTop: 3, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -302,7 +303,7 @@ export function MovementRowEdit({ es, original, index, displayNumber, allMovemen
             onClick={() => onMovementClick(m.id)}
             style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0, cursor: 'pointer' }}
           >
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: `${BIO_TYPE_COLORS[m.bioType] || '#000'}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, flexShrink: 0 }}>{BIO_TYPE_ICONS[m.bioType] || '⚡'}</div>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: `${BIO_TYPE_COLORS[m.bioType] || '#000'}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, flexShrink: 0 }}><TypeIcon type={m.bioType} fallback={BIO_TYPE_ICONS[m.bioType] || '⚡'} /></div>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span style={{ textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{m.name}</span>
@@ -564,7 +565,7 @@ export function BlockHeaderView({ block, index, movements, collapsed, onToggle, 
           <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--text-dim)', letterSpacing: 1 }}>BLOC {index + 1}</span>
           {block.bioType && (
             <span style={{ fontSize: 18, fontWeight: 800, letterSpacing: -0.2, color }}>
-              {BIO_TYPE_ICONS[block.bioType]} {block.bioType}
+              <TypeIcon type={block.bioType} fallback={BIO_TYPE_ICONS[block.bioType]} /> {block.bioType}
             </span>
           )}
           {/* Étiquette neutre, et non plus la pastille or : l'or est réservé à la
@@ -867,7 +868,7 @@ export function AddToWeekModal({ workoutId, onClose, onAdded }: { workoutId: str
   const todayIdx = today === 0 ? 6 : today - 1
 
   return (
-    <div onClick={onClose} className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(8,6,2,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: 24 }}>
+    <div onClick={onClose} className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: 24 }}>
       <div onClick={e => e.stopPropagation()} className="modal-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--gold-border)', borderRadius: 'var(--r-lg)', width: '100%', maxWidth: 380, padding: '24px', boxShadow: 'var(--elev-3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -922,7 +923,7 @@ export function AssignFromWorkoutModal({ workout, onClose }: { workout: { id: st
   }
 
   return (
-    <div onClick={onClose} className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(8,6,2,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: 24 }}>
+    <div onClick={onClose} className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: 24 }}>
       <div onClick={e => e.stopPropagation()} className="modal-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--gold-border)', borderRadius: 'var(--r-lg)', width: '100%', maxWidth: 420, padding: '24px 24px 20px', boxShadow: 'var(--elev-3)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
           <div>
@@ -965,7 +966,7 @@ export function AssignFromWorkoutModal({ workout, onClose }: { workout: { id: st
             <button
               onClick={handleAssign}
               disabled={saving}
-              style={{ width: '100%', padding: '10px 16px', background: 'var(--accent)', color: '#F8F4EC', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 13, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1 }}
+              style={{ width: '100%', padding: '10px 16px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 13, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1 }}
             >
               {saving ? 'Assignation…' : 'Assigner'}
             </button>

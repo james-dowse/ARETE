@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon from '@/components/TypeIcon'
 import { useEffect, useState } from 'react'
 import { X, Play, ExternalLink, Heart } from 'lucide-react'
 import { BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, EQUIPMENT_ICONS } from '@/lib/types'
@@ -96,7 +97,7 @@ export default function MovementModal({ movementId, onClose }: Props) {
     <div
       onClick={onClose}
       className="overlay-in"
-      style={{ position: 'fixed', inset: 0, background: 'rgba(8,6,2,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: 24 }}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: 24 }}
     >
       <div
         onClick={e => e.stopPropagation()}
@@ -116,7 +117,7 @@ export default function MovementModal({ movementId, onClose }: Props) {
             {movement && (
               <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 12, padding: '3px 10px', borderRadius: 20, background: `${bioColor}18`, color: bioColor, border: `1px solid ${bioColor}33`, fontWeight: 600 }}>
-                  {BIO_TYPE_ICONS[movement.bioType]} {movement.bioType}
+                  <TypeIcon type={movement.bioType} fallback={BIO_TYPE_ICONS[movement.bioType]} /> {movement.bioType}
                 </span>
                 <span style={{ fontSize: 12, padding: '3px 10px', borderRadius: 20, background: `${cxColor}18`, color: cxColor, border: `1px solid ${cxColor}33`, fontWeight: 600 }}>
                   {movement.complexity}

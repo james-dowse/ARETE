@@ -79,16 +79,47 @@ Historique et procédure de bascule : [MIGRATION-DB.md](MIGRATION-DB.md).
 
 # Design
 
-La palette **Basalte** (`app/globals.css`) attribue un rôle à chaque teinte —
-et ce rôle prime sur le goût du moment :
+La charte **Titane** (`app/globals.css`, décembre 2026, surfaces reprises de
+l'app RIDA) attribue un rôle à chaque teinte — et ce rôle prime sur le goût du
+moment. Les noms de variables datent de l'ancienne palette Basalte et sont
+gardés (ils sont lus dans des centaines de styles en ligne) : lis-les comme des
+rôles, pas comme des teintes.
 
-- **Terracotta** (`--accent` / `--crimson`) : l'action, le maintenant. Démarrer,
-  Nouveau, série suivante, onglet actif. Une seule action primaire par écran.
-- **Or** (`--gold`) : la marque et la progression. Anneaux, séries, statistiques,
-  durée estimée. Jamais un bouton d'action — l'or utilisé partout ne signifie
-  plus rien, et c'est ce qui rendait « Démarrer » indiscernable de « Planning ».
-- **Mousse** (`--cypress-light` / `--green`) : l'accompli. Séance terminée,
-  badge « Publié », séries validées.
+- **Orange** `#FF8A1F` (`--accent` / `--crimson`) : l'action, le maintenant.
+  Démarrer, Nouveau, série suivante, onglet actif. Une seule action primaire par
+  écran. Variante claire `--crimson-bright` (`#FFA858`) pour l'orange posé en
+  TEXTE (libellés, eyebrows). **Le texte posé SUR l'orange est sombre** :
+  `--on-accent` (`#2A1300`) — le blanc sur cet orange ne passe pas AA.
+- **Blanc cassé** `#F4F4F5` (`--gold`) : la marque et la progression. Anneaux,
+  séries, statistiques, durée estimée. Jamais un bouton d'action. Texte posé
+  dessus : `--ink`.
+- **Vert** `#5FD08A` (`--cypress-light` / `--green`) : l'accompli. Séance
+  terminée, badge « Publié », séries validées. Texte posé dessus : `--ink`.
+- Ambre `--orange` / `--dirty-*` : avertissements et modifications non
+  enregistrées, distinct de l'orange d'action.
+
+Surfaces (thème sombre, le défaut) : sol `--bg-canvas` `#1B1B1E` avec un grain
+très léger (`--grain-desk`, première couche de fond, ne capte aucun clic) ;
+barre latérale `#252528` ; **cartes** = `.card` / `.panel` / `.card-hero`,
+dégradé `--card-surface` + grain `--grain-card` + ombre `--card-lift`
+(`--card-lift-sm` pour les petites), **sans liseré** — elles se détachent par
+le ton et l'ombre ; `--bg-card` (`#28282B`) est l'aplat des tuiles posées sur
+le sol, des fenêtres et des pastilles ; `--bg-elevated` (`#19191B`) ce qui est
+en CREUX dans une carte (champs, pistes) ; `--btn-2` / `--btn-2-hover` les
+boutons secondaires ; `--border` `#3E3E42` les traits, `--track` les pistes.
+Texte `#F4F4F5` / `#B9B9BE` / `#A6A6AC` — ne descends pas plus sombre que
+`--text-dim`, il doit garder 4,5:1 sur le haut du dégradé de carte.
+Rayons : contrôles 10px (`--r-sm`), cartes 16px (`--r-md`), pastilles 999px.
+Polices : IBM Plex Sans (`--font-inter`, nom historique) pour le texte ; IBM
+Plex Sans Condensed (`--font-display`) pour `h1`, `.r-h1`, `.display` et
+`.r-stat-num` — les titres d'écran (`h1`, `.r-h1`) en CAPITALES.
+
+Thème clair (`html[data-theme="light"]`) : gris neutres clairs, mêmes rôles ;
+`--gold` devient quasi-noir, l'orange se dédouble (`#E86F00` en aplat,
+`#B45309` en texte), `--ink` passe au clair. La barre latérale et la barre
+d'onglets mobile restent sombres (classe `.surface-dark`, qui redéclare les
+rôles en valeurs sombres — à utiliser pour toute surface toujours sombre, comme
+le hero du tableau de bord).
 
 Trois règles de mise en page qui reviennent :
 
@@ -112,8 +143,8 @@ règles, dans cet ordre d’importance :
 - **Bas de casse, toujours.** En capitales, ΑΡΕΤΗ est graphiquement
   identique à un « APETH » latin (le rhô est un P, l’êta un H) : le lecteur
   y voit une coquille, pas du grec. Seul le bas de casse se lit comme grec.
-- **EB Garamond, sous-ensembles `greek` + `greek-ext` uniquement.** Karla et
-  Newsreader ne portent aucun glyphe grec ; sans cette police, le mot
+- **EB Garamond, sous-ensembles `greek` + `greek-ext` uniquement.** IBM Plex Sans
+  et sa version condensée ne portent aucun glyphe grec ; sans cette police, le mot
   retombe sur une sérif système différente à chaque OS. L’esprit doux de ἀ
   (U+1F00) vit dans `greek-ext` : les deux sous-ensembles sont nécessaires,
   aucun autre ne l’est. Toute racine de rendu qui déclare son propre `<html>`
@@ -127,10 +158,10 @@ règles, dans cet ordre d’importance :
 ## Le fil conducteur : la forge
 
 ARETE se lit comme un atelier. Ce n’est pas une image plaquée : le tableau de
-bord dit déjà « Forger », et la palette encode une thermodynamique — terracotta
-la braise (ce qui est chaud, le maintenant), or le métal à température (la marque,
-la progression), mousse la pièce trempée (l’accompli), basalte la pierre sur
-laquelle on travaille. La forge n’invente pas ces rôles : elle explique pourquoi
+bord dit déjà « Forger », et la palette encode une thermodynamique — l’orange
+la braise (ce qui est chaud, le maintenant), le blanc cassé le métal chauffé à
+blanc (la marque, la progression), le vert la pièce trempée (l’accompli), le
+titane l’enclume sur laquelle on travaille. La forge n’invente pas ces rôles : elle explique pourquoi
 ils sont justes.
 
 **La forge gouverne ce que l’application fait. Elle ne gouverne presque jamais ce

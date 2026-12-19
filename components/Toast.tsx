@@ -5,7 +5,7 @@ type ToastVariant = 'success' | 'error' | 'info'
 interface ToastItem { id: number; message: string; variant: ToastVariant }
 
 const VARIANT_STYLE: Record<ToastVariant, { bg: string; color: string; border: string }> = {
-  success: { bg: 'var(--green)', color: 'var(--ink, #0E0C08)', border: 'transparent' },
+  success: { bg: 'var(--green)', color: 'var(--ink)', border: 'transparent' },
   error:   { bg: 'var(--bg-elevated)', color: 'var(--red)', border: 'var(--red)' },
   info:    { bg: 'var(--bg-elevated)', color: 'var(--accent)', border: 'var(--accent)' },
 }

@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon from '@/components/TypeIcon'
 import { BIO_TYPES, COMPLEXITIES, EQUIPMENT_TYPES, EQUIPMENT_ICONS, BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS } from '@/lib/types'
 import { useToast } from '@/components/Toast'
 import { useState, useMemo, useRef, useEffect } from 'react'
@@ -315,7 +316,7 @@ export default function AdminClient({
       {activeTab === 'mouvements' && (<>
 
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 28 }}>
           <div>
             <h1 className="r-h1">Administration</h1>
             <p className="r-subtitle">
@@ -327,9 +328,9 @@ export default function AdminClient({
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8,
                   padding: '4px 10px', borderRadius: 20, fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer',
-                  background: importResult.errorCount > 0 ? 'rgba(185,28,28,0.1)' : 'rgba(134,160,107,0.12)',
-                  border: `1px solid ${importResult.errorCount > 0 ? 'rgba(185,28,28,0.3)' : 'rgba(134,160,107,0.3)'}`,
-                  color: importResult.errorCount > 0 ? 'var(--red)' : 'var(--cypress-light, #86A06B)',
+                  background: importResult.errorCount > 0 ? 'rgba(185,28,28,0.1)' : 'color-mix(in srgb, var(--cypress-light) 12%, transparent)',
+                  border: `1px solid ${importResult.errorCount > 0 ? 'rgba(185,28,28,0.3)' : 'color-mix(in srgb, var(--cypress-light) 30%, transparent)'}`,
+                  color: importResult.errorCount > 0 ? 'var(--red)' : 'var(--cypress-light)',
                 }}
               >
                 <AlertTriangle size={12} />
@@ -338,7 +339,7 @@ export default function AdminClient({
               </button>
             )}
           </div>
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', whiteSpace: 'nowrap' }}>
             <input ref={importRef} type="file" accept=".xlsx,.xls" onChange={handleImport} style={{ display: 'none' }} />
             <a href="/api/movements/export" download
               style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border-cartouche)', borderRadius: 9, fontWeight: 700, fontSize: 'var(--fs-body)', cursor: 'pointer', textDecoration: 'none' }}>
@@ -360,7 +361,7 @@ export default function AdminClient({
           {bioStats.map(({ bt, count }) => (
             <button key={bt} onClick={() => setBioFilter(bioFilter === bt ? '' : bt)}
               style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 20, border: `1px solid ${bioFilter === bt ? BIO_TYPE_COLORS[bt] : 'var(--border)'}`, background: bioFilter === bt ? `${BIO_TYPE_COLORS[bt]}18` : 'var(--bg-card)', color: bioFilter === bt ? BIO_TYPE_COLORS[bt] : 'var(--text-muted)', fontSize: 'var(--fs-sm)', cursor: 'pointer' }}>
-              {BIO_TYPE_ICONS[bt]} {bt}
+              <TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /> {bt}
               <span style={{ fontWeight: 700, color: BIO_TYPE_COLORS[bt] }}>{count}</span>
             </button>
           ))}
@@ -404,7 +405,7 @@ export default function AdminClient({
 
         {/* ── Bulk action bar ── */}
         {selected.size > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: '10px 16px', background: 'rgba(200,165,95,0.08)', border: '1px solid rgba(200,165,95,0.25)', borderRadius: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: '10px 16px', background: 'color-mix(in srgb, var(--gold) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--gold) 25%, transparent)', borderRadius: 10, flexWrap: 'wrap' }}>
             <CheckSquare size={15} color="var(--gold)" />
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--gold)', marginRight: 4 }}>
               {selected.size} sélectionné{selected.size > 1 ? 's' : ''}
@@ -515,7 +516,7 @@ export default function AdminClient({
                   const usage = usageMap[m.id] || 0
                   const rowBg = isEditing ? 'var(--dirty)' : idx % 2 === 0 ? 'transparent' : 'rgba(0,0,0,0.025)'
                   return (
-                    <tr key={m.id} onDoubleClick={() => { if (!isEditing) startEdit(m) }} style={{ borderBottom: '1px solid var(--border)', background: selected.has(m.id) ? 'rgba(200,165,95,0.06)' : rowBg, transition: 'background 0.1s', cursor: isEditing ? 'default' : 'pointer' }}>
+                    <tr key={m.id} onDoubleClick={() => { if (!isEditing) startEdit(m) }} style={{ borderBottom: '1px solid var(--border)', background: selected.has(m.id) ? 'color-mix(in srgb, var(--gold) 6%, transparent)' : rowBg, transition: 'background 0.1s', cursor: isEditing ? 'default' : 'pointer' }}>
                       {/* Checkbox */}
                       <td style={{ padding: '8px 8px 8px 14px' }} onClick={e => e.stopPropagation()}>
                         <input
@@ -540,7 +541,7 @@ export default function AdminClient({
                         {isEditing
                           ? <EditableCell value={editBuf.bioType ?? ''} options={BIO_TYPES} onChange={v => setEditBuf(b => ({ ...b, bioType: v }))} onKeyDown={e => handleEditKey(e, m.id)} />
                           : <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: BIO_TYPE_COLORS[m.bioType] || 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>
-                              {BIO_TYPE_ICONS[m.bioType]} {m.bioType}
+                              <TypeIcon type={m.bioType} fallback={BIO_TYPE_ICONS[m.bioType]} /> {m.bioType}
                             </span>}
                       </td>
 
@@ -676,7 +677,7 @@ export default function AdminClient({
         )}
         {pendingBulkUpdate && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div onClick={() => { setPendingBulkUpdate(null); setStagedBioType(''); setStagedComplexity('') }} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(8,6,2,0.45)' }} />
+            <div onClick={() => { setPendingBulkUpdate(null); setStagedBioType(''); setStagedComplexity('') }} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)' }} />
             <div className="modal-in" style={{ position: 'relative', zIndex: 1, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-lg)', padding: '24px 28px', width: 400, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--elev-3)', textAlign: 'center' }}>
               <div style={{ fontSize: 32, marginBottom: 12 }}>✏️</div>
               <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>
@@ -685,7 +686,7 @@ export default function AdminClient({
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16, alignItems: 'center' }}>
                 {pendingBulkUpdate.bioType && (
                   <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-                    Type → <span style={{ fontWeight: 700, color: BIO_TYPE_COLORS[pendingBulkUpdate.bioType] }}>{BIO_TYPE_ICONS[pendingBulkUpdate.bioType]} {pendingBulkUpdate.bioType}</span>
+                    Type → <span style={{ fontWeight: 700, color: BIO_TYPE_COLORS[pendingBulkUpdate.bioType] }}><TypeIcon type={pendingBulkUpdate.bioType} fallback={BIO_TYPE_ICONS[pendingBulkUpdate.bioType]} /> {pendingBulkUpdate.bioType}</span>
                   </div>
                 )}
                 {pendingBulkUpdate.complexity && (
@@ -717,7 +718,7 @@ export default function AdminClient({
 
         {showBulkDeleteConfirm && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div onClick={() => setShowBulkDeleteConfirm(false)} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(8,6,2,0.45)' }} />
+            <div onClick={() => setShowBulkDeleteConfirm(false)} className="overlay-in" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)' }} />
             <div className="modal-in" style={{ position: 'relative', zIndex: 1, background: 'var(--bg-card)', border: '1px solid var(--border-cartouche)', borderRadius: 'var(--r-lg)', padding: '24px 28px', width: 400, maxWidth: 'calc(100vw - 32px)', boxShadow: 'var(--elev-3)', textAlign: 'center' }}>
               <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
               <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Supprimer {selected.size} mouvements ?</div>

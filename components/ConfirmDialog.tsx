@@ -39,7 +39,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     <ConfirmContext.Provider value={confirmFn}>
       {children}
       {state && (
-        <div onClick={() => close(false)} className="overlay-in" style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(8,6,2,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <div onClick={() => close(false)} className="overlay-in" style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
           <div onClick={e => e.stopPropagation()} className="modal-in" style={{ background: 'var(--bg-card)', border: `1px solid ${state.danger ? 'rgba(192,57,43,0.35)' : 'var(--gold-border)'}`, borderRadius: 'var(--r-lg)', width: '100%', maxWidth: 400, padding: '24px 24px 20px', boxShadow: 'var(--elev-3)' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 18 }}>
               <div style={{ flexShrink: 0, width: 34, height: 34, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: state.danger ? 'rgba(192,57,43,0.12)' : 'var(--gold-ghost)' }}>

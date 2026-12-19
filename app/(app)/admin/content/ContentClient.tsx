@@ -87,7 +87,7 @@ function ContentForm({ content, onSaved }: { content: SiteContent; onSaved: (c: 
       <button
         onClick={save}
         disabled={saving}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 16px', background: saved ? 'var(--green, #3a7)' : 'var(--gold)', color: '#1D1813', border: 'none', borderRadius: 6, fontSize: 13, fontWeight: 700, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1 }}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 16px', background: saved ? 'var(--green)' : 'var(--gold)', color: 'var(--ink)', border: 'none', borderRadius: 6, fontSize: 13, fontWeight: 700, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1 }}
       >
         {saved ? <Check size={14} /> : <Save size={14} />}
         {saved ? 'Enregistré' : 'Enregistrer'}

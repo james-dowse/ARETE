@@ -13,9 +13,9 @@ interface Resource {
 }
 
 const CATEGORIES: { value: string; label: string; color: string; border: string; bg: string }[] = [
-  { value: 'sport', label: 'Sport', color: '#C96538', border: 'rgba(201,101,56,0.4)', bg: 'rgba(201,101,56,0.14)' },
+  { value: 'sport', label: 'Sport', color: 'var(--crimson-bright)', border: 'color-mix(in srgb, var(--crimson) 40%, transparent)', bg: 'color-mix(in srgb, var(--crimson) 14%, transparent)' },
   { value: 'sante', label: 'Santé', color: '#7BA88C', border: 'rgba(123,168,140,0.4)', bg: 'rgba(123,168,140,0.14)' },
-  { value: 'nutrition', label: 'Nutrition', color: '#C9A535', border: 'rgba(201,165,53,0.4)', bg: 'rgba(201,165,53,0.14)' },
+  { value: 'nutrition', label: 'Nutrition', color: 'var(--orange)', border: 'color-mix(in srgb, var(--orange) 40%, transparent)', bg: 'color-mix(in srgb, var(--orange) 14%, transparent)' },
 ]
 
 function catMeta(value: string) {
@@ -46,7 +46,7 @@ function ResourceModal({ resource, onClose, onSaved }: { resource: Resource | nu
   }
 
   return (
-    <div onClick={onClose} className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(8,6,2,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: 24 }}>
+    <div onClick={onClose} className="overlay-in" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200, padding: 24 }}>
       <div onClick={e => e.stopPropagation()} className="modal-in" style={{ background: 'var(--bg-card)', border: '1px solid var(--gold-border)', borderRadius: 'var(--r-lg)', width: '100%', maxWidth: 420, padding: 24, boxShadow: 'var(--elev-3)', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -79,7 +79,7 @@ function ResourceModal({ resource, onClose, onSaved }: { resource: Resource | nu
 
         {error && <div style={{ fontSize: 12, color: 'var(--crimson-bright)' }}>{error}</div>}
 
-        <button onClick={save} disabled={saving} style={{ padding: '11px', background: 'var(--accent)', color: '#F8F4EC', border: 'none', borderRadius: 9, fontWeight: 700, fontSize: 14, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1 }}>
+        <button onClick={save} disabled={saving} style={{ padding: '11px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 9, fontWeight: 700, fontSize: 14, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1 }}>
           {saving ? 'Enregistrement…' : resource ? 'Enregistrer' : 'Ajouter'}
         </button>
       </div>
@@ -114,7 +114,7 @@ export default function ResourcesClient({ initialResources, isAdmin }: { initial
           <p className="r-subtitle">Articles sport, santé et nutrition sélectionnés pour toi</p>
         </div>
         {isAdmin && (
-          <button onClick={() => setModalResource(null)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 20px', background: 'var(--accent)', color: '#F8F4EC', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+          <button onClick={() => setModalResource(null)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 20px', background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
             <Plus size={14} /> Ajouter un lien
           </button>
         )}

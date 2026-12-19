@@ -270,7 +270,7 @@ export default function ProfileClient() {
         <button
           onClick={handleSave} disabled={saving}
           className="btn btn-md"
-          style={{ background: saved ? 'var(--green)' : 'var(--accent)', color: saved ? '#fff' : 'var(--on-accent)', cursor: saving ? 'wait' : 'pointer' }}
+          style={{ background: saved ? 'var(--green)' : 'var(--accent)', color: saved ? 'var(--ink)' : 'var(--on-accent)', cursor: saving ? 'wait' : 'pointer' }}
         >
           {saved
             ? <><Check size={15} /> Enregistré</>

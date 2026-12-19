@@ -22,8 +22,8 @@ export default function PrintLayout({ children }: { children: React.ReactNode })
           @page { margin: 16mm 14mm; }
           body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fff; color: #111; font-size: 13px; line-height: 1.5; padding: 32px 40px; max-width: 800px; margin: 0 auto; }
 
-          .brand-bar { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 2px solid #C9A535; }
-          .brand-word { font-family: var(--font-brand), 'EB Garamond', Georgia, serif; font-size: 20px; font-weight: 500; letter-spacing: 0.05em; color: #C9A535; }
+          .brand-bar { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 2px solid #E86F00; }
+          .brand-word { font-family: var(--font-brand), 'EB Garamond', Georgia, serif; font-size: 20px; font-weight: 500; letter-spacing: 0.05em; color: #18181B; }
           .brand-sub { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 0.08em; }
 
           .cover { display: block; width: 100%; height: 160px; object-fit: cover; border-radius: 10px; margin-bottom: 18px; border: 1px solid #e5e7eb; }
@@ -35,7 +35,7 @@ export default function PrintLayout({ children }: { children: React.ReactNode })
           .description { font-size: 12.5px; color: #444; white-space: pre-line; margin-bottom: 16px; line-height: 1.6; max-width: 640px; }
           .bio-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
           .chip { font-size: 10px; padding: 2px 9px; border-radius: 20px; font-weight: 600; }
-          .tag-chip { font-size: 10px; padding: 2px 9px; border-radius: 20px; background: #fdf3d0; color: #a07800; border: 1px solid #e8c84a; }
+          .tag-chip { font-size: 10px; padding: 2px 9px; border-radius: 20px; background: #fff1e3; color: #9A4A00; border: 1px solid #f5b77a; }
           .section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase; color: #888; margin-bottom: 10px; margin-top: 20px; }
           .block { border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 12px; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
           .block-header { background: #f9fafb; padding: 8px 14px; font-size: 11px; font-weight: 700; color: #555; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -64,7 +64,7 @@ export default function PrintLayout({ children }: { children: React.ReactNode })
           .notes-box p { margin: 0 0 6px; }
           .notes-box p:last-child { margin: 0; }
           .page-footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #e5e7eb; font-size: 10px; color: #aaa; display: flex; justify-content: space-between; }
-          .print-btn { position: fixed; top: 16px; right: 16px; padding: 9px 20px; background: var(--gold); color: #000; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+          .print-btn { position: fixed; top: 16px; right: 16px; padding: 9px 20px; background: #FF8A1F; color: #2A1300; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
           @media print {
             .print-btn { display: none !important; }
             body { padding: 0; }

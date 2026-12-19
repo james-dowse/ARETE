@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon from '@/components/TypeIcon'
 import { Fragment, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { BIO_TYPE_COLORS, BIO_TYPE_ICONS, COMPLEXITY_COLORS, effectiveDifficulty } from '@/lib/types'
@@ -86,7 +87,7 @@ export default function PrintPage() {
       <div className="bio-chips">
         {bioTypes.map(bt => (
           <span key={bt} className="chip" style={{ background: `${BIO_TYPE_COLORS[bt]}18`, color: BIO_TYPE_COLORS[bt], border: `1px solid ${BIO_TYPE_COLORS[bt]}40` }}>
-            {BIO_TYPE_ICONS[bt]} {bt}
+            <TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /> {bt}
           </span>
         ))}
         {workout.tags && workout.tags.split(',').map(t => t.trim()).filter(Boolean).map(tag => (

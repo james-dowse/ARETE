@@ -1,4 +1,5 @@
 'use client'
+import TypeIcon from '@/components/TypeIcon'
 import React from 'react'
 import { RichEditor, MovementModal, LibraryPicker, CutModal, CombineModal } from './lazy'
 import ResumeSessionBanner from '@/components/ResumeSessionBanner'
@@ -209,7 +210,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         <div style={{
           height: 2, borderRadius: 2,
           background: vise ? 'var(--accent)' : 'transparent',
-          boxShadow: vise ? '0 0 0 3px rgba(180,85,45,0.18)' : 'none',
+          boxShadow: vise ? '0 0 0 3px color-mix(in srgb, var(--crimson) 18%, transparent)' : 'none',
           transition: 'background 90ms',
         }} />
       </div>
@@ -262,7 +263,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
         <div style={{
           height: 3, borderRadius: 2,
           background: vise ? 'var(--gold)' : 'transparent',
-          boxShadow: vise ? '0 0 0 3px rgba(201,165,53,0.20)' : 'none',
+          boxShadow: vise ? '0 0 0 3px color-mix(in srgb, var(--gold) 20%, transparent)' : 'none',
           transition: 'background 90ms',
         }} />
       </div>
@@ -1201,7 +1202,7 @@ export default function WorkoutDetailClient({ workout: initial, backTo, isAdmin,
           )}
           {bioTypes.map(bt => (
             <span key={bt} className={!editMode && !typesOuverts ? 'wd-hide-mobile' : undefined} style={{ padding: '6px 16px', borderRadius: 20, fontSize: 15, fontWeight: 600, background: `${BIO_TYPE_COLORS[bt] || '#000'}10`, color: BIO_TYPE_COLORS[bt] || 'var(--text-muted)', border: `1px solid ${BIO_TYPE_COLORS[bt] || '#000'}20` }}>
-              {BIO_TYPE_ICONS[bt]} {bt}
+              <TypeIcon type={bt} fallback={BIO_TYPE_ICONS[bt]} /> {bt}
             </span>
           ))}
         </div>
