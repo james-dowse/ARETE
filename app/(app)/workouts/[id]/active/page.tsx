@@ -1229,7 +1229,7 @@ export default function ActivePage() {
               jumeaux auraient fait jouer la seance a la roulette. */}
           <button onClick={() => setShowFinish(true)}
             style={{ minHeight: 44, padding: '0 var(--sp-3)', borderRadius: 'var(--r-sm)', background: 'transparent', border: '1px solid var(--border-plus)', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>
-            Sortir
+            Terminer
           </button>
           <div style={{ flex: 1, minWidth: 0, textAlign: 'center' }}>
             <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -1685,7 +1685,7 @@ export default function ActivePage() {
       {showFinish && !pickerAjout && (
         <Modal onClose={() => setShowFinish(false)} maxWidth={420}>
           <div style={{ padding: 'var(--sp-5)' }}>
-            <div className="display" style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, marginBottom: 'var(--sp-2)' }}>Enregistrer et sortir ?</div>
+            <div className="display" style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, marginBottom: 'var(--sp-2)' }}>Terminer la séance ?</div>
             <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: 'var(--sp-4)' }}>
               {doneSets} série{doneSets > 1 ? 's' : ''} sur {totalSets()} · {fmt(elapsed)}
               {allDone ? ' · séance complète.' : ` · ${pct}% de la séance.`}
