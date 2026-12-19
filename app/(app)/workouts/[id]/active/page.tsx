@@ -37,6 +37,54 @@ const SETUP_OPTIONS = [0, 3, 5, 10]
 // est omis pour ces mouvements, et « + charge » reste a un appui pour le gilet.
 const isBodyweight = (eq?: string | null) => (eq ?? '').trim().toLowerCase() === 'poids corps'
 
+// Une charge n'est pas toujours un nombre de kilos : une traction se fait au
+// poids du corps, un gainage ou une mobilité n'ont pas de charge du tout. Ces
+// deux choix restent des chaînes dans la saisie, et `num` les rejette : ils
+// partent en base comme une charge nulle (`weight` null = « poids du corps /
+// sans charge », voir le schéma), sans fausser moyennes ni records. Ce qu'ils
+// changent, c'est que la série se lit « renseignée » au lieu de « oubliée ».
+const CHARGE_PC = 'PC'
+const CHARGE_NA = 'N/A'
+const estSansKilos = (v?: string | null) => { const t = (v ?? '').trim(); return t === CHARGE_PC || t === CHARGE_NA }
+
+function ChargeField({ value, onChange, placeholder, ariaLabel, style, enterKeyHint }: {
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+  ariaLabel: string
+  style: React.CSSProperties
+  enterKeyHint?: 'next' | 'done'
+}) {
+  const special = estSansKilos(value)
+  const v = value.trim()
+  // Le sélecteur natif, invisible, couvre le chevron : sur téléphone c'est la
+  // roue du système qui s'ouvre, plus sûre au doigt qu'un menu fait main.
+  return (
+    <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+      {special ? (
+        <span title={v === CHARGE_PC ? 'Poids du corps' : 'Sans charge'}
+          style={{ ...style, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', paddingRight: 22, fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+          {v === CHARGE_PC ? 'P. corps' : 'N/A'}
+        </span>
+      ) : (
+        <input type="text" inputMode="decimal" enterKeyHint={enterKeyHint}
+          aria-label={ariaLabel} placeholder={placeholder} value={value}
+          onChange={e => onChange(e.target.value)}
+          style={{ ...style, boxSizing: 'border-box', paddingRight: 22 }} />
+      )}
+      <select aria-label={`Type de charge — ${ariaLabel}`}
+        value={special ? v : 'kg'}
+        onChange={e => onChange(e.target.value === 'kg' ? '' : e.target.value)}
+        style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 24, opacity: 0, cursor: 'pointer' }}>
+        <option value="kg">Charge en kg</option>
+        <option value={CHARGE_PC}>Poids du corps</option>
+        <option value={CHARGE_NA}>N/A (sans charge)</option>
+      </select>
+      <span aria-hidden="true" style={{ position: 'absolute', right: 7, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'var(--text-dim)', fontSize: 10 }}>▾</span>
+    </span>
+  )
+}
+
 // Nom de la source, pour les plateformes qui n'exposent aucune vignette
 // (Instagram, TikTok) : on annonce ou l'on envoie plutot que d'ouvrir un cadre
 // 16/9 noir a la place d'une demonstration qui n'arrivera jamais.
@@ -1287,11 +1335,11 @@ export default function ActivePage() {
                       {Array.from({ length: rounds }).map((_, i) => (
                         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-1)' }}>
                           <span className="tnum" style={{ fontSize: 'var(--fs-micro)', color: 'var(--text-dim)', fontWeight: 800 }}>T{i + 1}</span>
-                          <input type="text" inputMode="decimal"
-                            aria-label={`Charge tour ${i + 1} — ${wm.movement.name}`}
+                          <ChargeField
+                            ariaLabel={`Charge tour ${i + 1} — ${wm.movement.name}`}
                             placeholder="kg" value={perfLog[wm.id]?.[i]?.weight ?? ''}
-                            onChange={e => setLog(wm.id, i, 'weight', e.target.value)}
-                            style={{ ...fieldStyle, width: 70 }} />
+                            onChange={v => setLog(wm.id, i, 'weight', v)}
+                            style={{ ...fieldStyle, width: 88 }} />
                         </div>
                       ))}
                     </div>
@@ -1340,12 +1388,12 @@ export default function ActivePage() {
                         + charge
                       </button>
                     ) : (
-                      <input type="text" inputMode="decimal" enterKeyHint="next"
-                        aria-label={`Charge — ${wm.movement.name}`}
+                      <ChargeField enterKeyHint="next"
+                        ariaLabel={`Charge — ${wm.movement.name}`}
                         placeholder={lastPerf[wm.movement.id]?.last?.weight != null ? String(lastPerf[wm.movement.id]!.last!.weight) : 'kg'}
                         value={typed.trim()}
-                        onChange={e => setLog(wm.id, 0, 'weight', e.target.value)}
-                        style={{ ...fieldStyle, width: 74, flexShrink: 0 }} />
+                        onChange={v => setLog(wm.id, 0, 'weight', v)}
+                        style={{ ...fieldStyle, width: 88, flexShrink: 0 }} />
                     )}
                   </div>
                 )
@@ -1465,12 +1513,12 @@ export default function ActivePage() {
                           {(() => {
                             const carried = isCircuit && i > 0 ? rows[i - 1]?.weight?.trim() : ''
                             return (
-                            <input type="text" inputMode="decimal" enterKeyHint="next"
-                              aria-label={`Charge série ${i + 1} — ${currentWm.movement.name}`}
+                            <ChargeField enterKeyHint="next"
+                              ariaLabel={`Charge série ${i + 1} — ${currentWm.movement.name}`}
                               placeholder={carried || (lp?.last?.weight != null ? String(lp.last.weight) : (bw ? '+ lest' : 'kg'))}
                               value={row?.weight?.trim() ? row.weight : ''}
-                              onChange={e => setLog(currentWm.id, i, 'weight', e.target.value)}
-                              style={{ ...fieldStyle, width: 74,
+                              onChange={v => setLog(currentWm.id, i, 'weight', v)}
+                              style={{ ...fieldStyle, width: 88,
                                 // L'or sur la seule serie qui bat le record, pas
                                 // sur toutes : c'est un fait precis, pas un decor.
                                 ...(isPR && num(row?.weight) != null && num(row?.weight) === topTyped
@@ -1479,10 +1527,10 @@ export default function ActivePage() {
                             )
                           })()}
                           {currentWm.duration != null ? (
-                            <span style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', fontWeight: 700, whiteSpace: 'nowrap' }}>kg&nbsp;·&nbsp;{currentWm.duration}s</span>
+                            <span style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', fontWeight: 700, whiteSpace: 'nowrap' }}>{estSansKilos(row?.weight) ? '' : 'kg\u00a0·\u00a0'}{currentWm.duration}s</span>
                           ) : (
                             <>
-                              <span style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', fontWeight: 700 }}>kg&nbsp;×</span>
+                              <span style={{ color: 'var(--text-dim)', fontSize: 'var(--fs-sm)', fontWeight: 700 }}>{estSansKilos(row?.weight) ? '×' : 'kg\u00a0×'}</span>
                               <input type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done"
                                 aria-label={`Répétitions série ${i + 1} — ${currentWm.movement.name}`}
                                 placeholder={lp?.last?.reps != null ? String(lp.last.reps) : 'reps'}
